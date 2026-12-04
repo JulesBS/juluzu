@@ -5,12 +5,13 @@
 @GOTCHAS.md
 
 ## What this is
-Jules's personal portfolio site, planned to live at juluzu.com. Nothing is built yet: the stack is not chosen and the repo holds only docs and tooling.
+Jules's personal portfolio site, planned to live at juluzu.com. A creative, effects-heavy static site: Astro, with GSAP + ScrollTrigger (animation), Lenis (smooth scroll) and Three.js (WebGL). So far only a placeholder page that proves the three work together. Hosting is not chosen.
 
 ## Invariants
 - The repo is public (github.com/JulesBS/juluzu). Never commit secrets, env files, client work under NDA, or private contact details.
-- No stack is chosen. Don't add a framework, package manager or build tool without Jules picking it; record the choice in DECISIONS.md in the same commit.
-- Once a stack exists, replace the "Build & test" section below with the real commands in that same commit. It must never describe commands that don't run.
+- The stack is Astro + npm (see DECISIONS.md). Don't add or swap a framework, package manager or build tool without Jules picking it; record the choice in DECISIONS.md in the same commit.
+- Keep the "Build & test" section below true: change it in the same commit that changes a command. It must never describe commands that don't run.
+- Every effect needs a `prefers-reduced-motion` fallback and must stay usable on a phone.
 - `.claude/hooks/sk-*.sh` are copied from the starter kit unchanged. Don't edit them here.
 
 ## Workflow
@@ -21,13 +22,20 @@ Everything is committed and pushed straight to `main`. No feature branches, no p
 - A revert cannot undo actions outside the repo (domain or DNS settings, hosting config, published content, sent messages, deleted data). Confirm with Jules before any of those.
 
 ## Build & test
-None yet. There is no code, no manifest and no build, test or deploy command. `main` deploys nowhere.
+Needs Node 22.23.4 or newer (Astro 7 refuses older).
+- `npm install` — install dependencies.
+- `npm run dev` — dev server at http://localhost:4321 (also `.claude/launch.json`, name `juluzu-dev`).
+- `npm run check` — type-check `.astro` and TypeScript files.
+- `npm run build` — static build into `dist/`. `npm run preview` serves it.
+
+There are no tests and no deploy command. `main` deploys nowhere.
 
 ## Where things live
 - `STATE.md` — where we are right now. Read this first.
 - `GOTCHAS.md` — known traps. Imported above, so it's always present.
 - `DECISIONS.md` — why things are the way they are. Read before changing an existing approach.
 - `BACKLOG.md` — deferred work. Read when picking up something new.
+- `src/pages/` — Astro pages. `public/` — files served as-is.
 - `.claude/skills/` — procedures, loaded when needed.
 
 ## Documentation contract

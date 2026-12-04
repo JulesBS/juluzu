@@ -14,3 +14,9 @@ Thumbs.db
 .claude/.starter-kit/
 .claude/settings.local.json
 # --- end starter kit ---
+
+# Astro
+dist/
+.astro/
+node_modules/
+npm-debug.log*
