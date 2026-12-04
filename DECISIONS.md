@@ -24,12 +24,22 @@
 **Over:** pnpm (not installed); staying on Node 22.20.0 with Astro 6.
 **Because:** npm was already there and every host supports it. Starting a new site one major version behind would only postpone the same Node update.
 
-## 2026-12-04 — Creative direction: exploded view
-**Chose:** The site behaves like an exploded diagram: interfaces separate into tokens, components and screens on scroll. Look: paper sheets on a green cutting mat, yellow marker accent, Anybody (display) + Hanken Grotesk (text), both self-hosted.
-**Over:** A 3D "spatial room" with the camera gliding between floating case studies; an editorial "print meets shader" layout.
-**Because:** It turns Jules's rarest story, the three-layer AI-ready design system, into the main visual idea, and its motion follows the scroll instead of taking it over. The spatial room was the closest to scroll hijacking and the hardest to keep fast on phones.
+## 2026-12-04 — Creative direction: a presentation in steps, on four surfaces
+**Chose:** The site is one presentation ("step 1 of 7": one object, one caption, a next button), the format Jules designed at JigSpace, and it can re-skin itself live as a web page, an iPhone app, a Vision Pro window or a desktop editor from one set of tokens. Brand look: international orange (#D93B12, the flight-test colour) with white Anybody type; the other three surfaces follow their platform.
+**Over:** The first "exploded view on a cutting mat" prototype (Jules: "terrible"); a "model kit" and a "lacquer box" metaphor (too gimmicky, borrowed objects); a site where everything is selectable with a rule-driven context menu (Jules chose the surface switcher over it).
+**Because:** Both ideas come from his real work, so the site demonstrates the skill instead of depicting it: nobody else could use this format without imitating his product. It also puts real work (the layered jet engine render, the product on each device) at the centre.
 
-## 2026-12-04 — The layer stack is HTML with CSS 3D, not WebGL
-**Chose:** Build the exploded stack from real DOM elements with CSS 3D transforms, scrubbed by GSAP ScrollTrigger.
-**Over:** Rendering it in Three.js.
-**Because:** The layers are interface, and DOM keeps text and edges sharp at any size, costs almost nothing on phones and needs no fallback. Three.js stays installed for effects that need it (image and material effects in case studies) but nothing uses it yet.
+## 2026-12-04 — The page scrolls natively; the presentation follows it
+**Chose:** The page is seven screens tall and the presentation is fixed in the viewport. The step position is the scroll position, scrubbed, so the object moves with every pixel scrolled. Next, Back and the arrow keys scroll to a step. Nothing snaps.
+**Over:** A fixed page that listens to the wheel and jumps between steps; scroll-snap.
+**Because:** Jules hates scroll hijacking. A fixed stage is a long pin, which the invariant warns about, but here every scroll movement changes the picture and the scrollbar is the playhead. If it still feels hijacked to him, this is the entry to revisit.
+
+## 2026-12-04 — The stage is HTML and images with CSS 3D, not WebGL
+**Chose:** Scenes are real DOM and layered images (the engine render ships as separate layers: body, air flow, loose parts) moved with CSS 3D transforms driven by a few CSS variables.
+**Over:** Rendering in Three.js.
+**Because:** Interface stays sharp and re-skins with the tokens, it costs little on phones and needs no fallback. Three.js stays installed but nothing uses it.
+
+## 2026-12-04 — Unconfirmed claims are left out
+**Chose:** The copy only states what Jules's CV or public material supports: nine years, every platform, shown in Apple's Vision Pro keynote (June 2023).
+**Over:** "Three Apple keynotes" and "nominated for an Apple Design Award", which were in the first prototype.
+**Because:** The repo is public and those two were never confirmed. Add them back once Jules confirms the wording.

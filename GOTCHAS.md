@@ -8,3 +8,8 @@
 - The repo is public: anything committed is visible at once, and stays in history even after a revert.
 - Astro 7 needs Node 22.23.4+. On this Mac the right Node is Homebrew's (`/opt/homebrew/bin/node`); an older 22.20.0 still sits in `/usr/local/bin`.
 - A fixed `z-index: -1` WebGL canvas is hidden if `body` has a background. Put the page background on `html` only.
+- A CSS variable given a default on a child (`.screens { --v: 0 }`) beats the value the script sets on a parent. Put defaults on the element the script writes to.
+- Opacity below 1 on a `preserve-3d` parent flattens its children. Fade the leaf layers, not the 3D group.
+- `backdrop-filter` on a parent stops a child's own `backdrop-filter` from seeing the page. The app's glass sits on `.app::before` so its ornaments can blur too.
+- A fixed child of an element with `transform` or `translate` is positioned against that element, not the viewport. The token panel lives outside `.app` for that reason.
+- If the dev server reports a missing import for a file that was just created, restart it.

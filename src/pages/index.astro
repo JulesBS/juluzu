@@ -1,399 +1,355 @@
 ---
 import '@fontsource-variable/anybody/wdth.css';
 import '@fontsource-variable/hanken-grotesk';
-import ExplodedStack from '../components/ExplodedStack.astro';
+import '../styles/tokens.css';
+import '../styles/site.css';
 
-// Prototype of the "exploded view" direction. Copy comes from Jules's CV; the mock interface in
-// the stack is an invented 3D presentation editor, not a copy of any real product.
-const layers = [
+// The site is one presentation, told in steps, in the format Jules designed at JigSpace.
+// It can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop). The markup never
+// changes between them: only the tokens in src/styles/tokens.css do.
+
+// Shown in the last step. Leave a value empty to hide its link.
+const contact = {
+	email: '',
+	linkedin: '',
+	github: 'https://github.com/JulesBS',
+};
+
+const steps = [
 	{
-		id: 'tokens',
-		title: 'It starts with tokens',
-		text: 'Colour, spacing and type, each named once. The same values feed native Apple UI, Unity and the web, so one change lands everywhere.',
+		id: 'hello',
+		name: 'Hello',
+		title: 'I make complicated products easy to operate.',
+		body: [
+			'I’m Jules Bertron, a design lead in Osaka. For nine years I designed every screen of JigSpace, the app that explains how things work in 3D, one step at a time.',
+			'This site works the same way. Scroll, or press next.',
+		],
 	},
 	{
-		id: 'components',
-		title: 'Tokens become components',
-		text: 'Buttons, sliders, menus, and every state they can be in. Built only from tokens, so nothing drifts between platforms.',
+		id: 'format',
+		name: 'Take it apart',
+		title: 'Take it apart, one step at a time.',
+		body: [
+			'A jet engine is hard to describe and easy to show. A JigSpace presentation is one object, one short caption and a next button.',
+			'I designed how that feels to build and to watch: what you can touch, what moves, and what happens when you get it wrong.',
+		],
 	},
 	{
-		id: 'screen',
-		title: 'Components become the product',
-		text: 'The screens people use, on iPhone, Apple Vision Pro, desktop, Android and the web. Assembled from components, never drawn from scratch.',
+		id: 'surfaces',
+		name: 'Every surface',
+		title: 'One product, six platforms.',
+		body: [
+			'iPhone, iPad, Apple Vision Pro, Mac and PC, Android and the web. I designed all of them: the same product and the same rules, at home on each device.',
+			'This site does it too. Pick a surface:',
+		],
+		switcher: true,
 	},
 	{
-		id: 'all',
-		title: 'Layered so AI agents can build with it',
-		text: 'Agents build new interface from the first two layers and read the third for context. They reach the system through Figma’s MCP server and REST API.',
+		id: 'stage',
+		name: 'Apple’s stage',
+		title: 'On stage when Apple revealed Vision Pro.',
+		body: [
+			'In June 2023, Apple showed JigSpace in the keynote that introduced Vision Pro. I designed the visionOS app: windows in your room, an F1 car in front of you, and controls you work by looking and pinching.',
+		],
+		action: { surface: 'vision', label: 'See this site as a Vision Pro app' },
+	},
+	{
+		id: 'system',
+		name: 'One system',
+		title: 'One design system under all of it.',
+		body: [
+			'Colour, spacing, type and materials are named once, as tokens. Components are built only from tokens, and screens only from components. Change a token and every platform follows.',
+			'Open Tokens at the top to see this site’s own values, live. Then switch surface and watch them change.',
+		],
+		switcher: true,
+	},
+	{
+		id: 'work',
+		name: 'How I work',
+		title: 'How I work.',
+		list: [
+			'I write behaviour down as rules, then ask people to break them before anything is built.',
+			'When the right tool does not exist, I build it.',
+			'I brief AI agents like junior designers: a tight scope, clear examples, and I check the work.',
+			'English and French. Happiest in a small team making something new.',
+		],
+	},
+	{
+		id: 'next',
+		name: 'Next step',
+		title: 'Next step: talk.',
+		body: [
+			'I’m open to founding, lead and senior product design roles, remote from Osaka. Case studies are being written. Until they land, ask me about any of this.',
+		],
+		contact: true,
 	},
 ];
 
-const work = [
-	['JigSpace for iPhone and iPad', 'Native iOS app'],
-	['JigSpace for Apple Vision Pro', 'visionOS, shown at the WWDC 2023 reveal'],
-	['JigSpace for desktop and Android', 'One Unity app for PC, Mac and Android'],
-	['JigSpace on the web', '3D viewer and dashboard'],
-	['The design system', 'From Adobe XD to Figma to tokens to agents'],
+const surfaces = [
+	{ id: 'web', label: 'Web' },
+	{ id: 'ios', label: 'iPhone' },
+	{ id: 'vision', label: 'Vision Pro' },
+	{ id: 'desktop', label: 'Desktop' },
+];
+
+// Where each loose engine part sits in the engine image, in percent of the image.
+// Measured from the layered render. dx, dy, dz say how far it travels when taken apart.
+const parts = [
+	{ id: 'cowl', l: 17.37, t: 13.54, w: 76.67, h: 28.97, dx: 2, dy: -11, dz: 12 },
+	{ id: 'blades', l: 39.43, t: 32.82, w: 20.61, h: 43.08, dx: -4, dy: 3, dz: 30 },
+	{ id: 'pipe', l: 56.4, t: 52.46, w: 11.14, h: 25.59, dx: 8, dy: 9, dz: 20 },
+	{ id: 'hub', l: 14.43, t: 53.44, w: 17.24, h: 15.18, dx: -8, dy: 3, dz: 24 },
+	{ id: 'ring', l: 2.41, t: 57.9, w: 11.71, h: 12.41, dx: -9, dy: 6, dz: 34 },
+];
+
+const tokens = [
+	{ key: 'background', label: 'Background', kind: 'color' },
+	{ key: 'text', label: 'Text', kind: 'color' },
+	{ key: 'accent', label: 'Accent', kind: 'color' },
+	{ key: 'material', label: 'Material', kind: 'text' },
+	{ key: 'titleFont', label: 'Title font', kind: 'text' },
+	{ key: 'titleSize', label: 'Title size', kind: 'text' },
+	{ key: 'bodySize', label: 'Body size', kind: 'text' },
+	{ key: 'panelRadius', label: 'Panel radius', kind: 'text' },
+	{ key: 'controlRadius', label: 'Control radius', kind: 'text' },
+	{ key: 'controlHeight', label: 'Control height', kind: 'text' },
 ];
 ---
 
-<html lang="en">
+<html lang="en" data-surface="web">
 	<head>
 		<meta charset="utf-8" />
-		<meta name="viewport" content="width=device-width, initial-scale=1" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="robots" content="noindex" />
-		<meta name="description" content="Jules Bertron, design lead for 3D and spatial products, based in Osaka." />
+		<meta name="theme-color" content="#d93b12" />
+		<meta
+			name="description"
+			content="Jules Bertron, design lead in Osaka. Nine years designing JigSpace on iPhone, Apple Vision Pro, desktop and the web."
+		/>
 		<title>Jules Bertron, design lead</title>
+		<link rel="preload" as="image" href="/work/engine-engine.webp" type="image/webp" />
+		<noscript>
+			<style>
+				.app {
+					position: static !important;
+					display: block !important;
+					height: auto !important;
+					width: auto !important;
+				}
+				.stage,
+				.stepper,
+				.steps,
+				.inspector,
+				.track {
+					display: none !important;
+				}
+				.caption {
+					display: block !important;
+					padding: 6rem 1.5rem 3rem !important;
+				}
+				.caption article {
+					opacity: 1 !important;
+					visibility: visible !important;
+					margin-bottom: 3rem;
+				}
+			</style>
+		</noscript>
 	</head>
 	<body>
-		<header class="top">
-			<a href="/" class="mark">Juluzu</a>
-			<nav>
-				<a href="#work">Work</a>
-				<a href="#about">About</a>
-			</nav>
-		</header>
+		<div class="env" aria-hidden="true"></div>
 
-		<main>
-			<section class="takeapart">
-				<div class="hero">
-					<h1 data-headline>Jules Bertron designs 3D and spatial products.</h1>
-					<p class="lede">
-						Design lead in Osaka. Nine years owning every surface of JigSpace, from the first sketch to the shipped
-						interface.
-					</p>
-					<p class="hint">Scroll to take an interface apart.</p>
-				</div>
-
-				<ExplodedStack />
-
-				<div class="layers" data-layers>
+		<header class="bar">
+			<a href="/" class="mark">Jules Bertron</a>
+			<div class="bar-tools">
+				<div class="switch" role="group" aria-label="Surface" data-switch>
 					{
-						layers.map((l) => (
-							<article data-layer={l.id}>
-								<h2>{l.title}</h2>
-								<p>{l.text}</p>
-							</article>
+						surfaces.map((s) => (
+							<button type="button" data-surface-to={s.id} aria-pressed={s.id === 'web' ? 'true' : 'false'}>
+								{s.label}
+							</button>
 						))
 					}
 				</div>
-			</section>
+				<button type="button" class="chip" data-tokens-toggle aria-expanded="false" aria-controls="inspector">Tokens</button>
+			</div>
+		</header>
 
-			<section class="work" id="work">
-				<h2>Work</h2>
-				<p class="note">Case studies are being written. Until they land, this is what I designed.</p>
-				<ul>
+		<main class="app" data-app data-step="0">
+			<nav class="steps" aria-label="Steps">
+				<p class="steps-head">Steps</p>
+				<ol>
 					{
-						work.map(([name, detail]) => (
+						steps.map((s, i) => (
 							<li>
-								<span>{name}</span>
-								<span>{detail}</span>
+								<button type="button" data-goto={i} aria-label={`Step ${i + 1}: ${s.name}`} aria-current={i === 0 ? 'step' : undefined}>
+									<span class="steps-n">{i + 1}</span>
+									<span class="steps-t">{s.name}</span>
+								</button>
 							</li>
 						))
 					}
-				</ul>
-			</section>
+				</ol>
+			</nav>
 
-			<section class="about" id="about">
-				<h2>About</h2>
-				<div>
-					<p>
-						I was the designer at JigSpace for nine years, a 3D presentation platform featured in three Apple keynotes and
-						nominated for an Apple Design Award. I designed the whole product on every platform and grew the design team
-						from one to three.
-					</p>
-					<p>I work in English and French, and I am happiest in small teams building something new.</p>
+			<div class="stage" data-stage aria-hidden="true">
+				<div class="floor"></div>
+				<div class="world">
+					<!-- Steps 1 and 2: the jet engine, whole and then taken apart. -->
+					<div class="scene scene-engine" data-scene data-from="0" data-to="1">
+						<div class="engine" data-engine>
+							<img class="eng-base" src="/work/engine-engine.webp" alt="" width="1596" height="1365" fetchpriority="high" />
+							<img class="eng-flow" src="/work/engine-flow.webp" alt="" width="1596" height="1365" />
+							{
+								parts.map((p) => (
+									<img
+										class="eng-part"
+										src={`/work/engine-${p.id}.webp`}
+										alt=""
+										style={`left:${p.l}%;top:${p.t}%;width:${p.w}%;height:${p.h}%;--dx:${p.dx};--dy:${p.dy};--dz:${p.dz}`}
+									/>
+								))
+							}
+							<span class="tag" style="left:52%;top:9%">Cowling</span>
+							<span class="tag" style="left:24%;top:40%">Fan blades</span>
+						</div>
+					</div>
+
+					<!-- Steps 3 and 4: the product on its surfaces, then the Vision Pro app alone. -->
+					<div class="scene scene-screens" data-scene data-from="2" data-to="3" hidden>
+						<div class="screens">
+							<figure class="shot shot-desktop">
+								<img src="/work/desktop-pump.webp" alt="" width="1600" height="1079" loading="lazy" />
+							</figure>
+							<figure class="shot shot-vision">
+								<img src="/work/vision-f1.webp" alt="" width="1800" height="1014" loading="lazy" />
+							</figure>
+							<figure class="shot shot-ipad">
+								<img src="/work/ipad-reef.webp" alt="" width="1300" height="991" loading="lazy" />
+							</figure>
+						</div>
+					</div>
+
+					<!-- Step 5: this site's own interface, split into tokens, components and screen. -->
+					<div class="scene scene-system" data-scene data-from="4" data-to="4" hidden>
+						<div class="plates">
+							<div class="plate plate-tokens">
+								<span class="plate-name">Tokens</span>
+								<div class="swatches">
+									<i style="background:var(--env-color)"></i>
+									<i style="background:var(--tint)"></i>
+									<i style="background:var(--panel-ink)"></i>
+									<i style="background:var(--panel-bg)"></i>
+								</div>
+								<div class="specimen">Aa</div>
+								<div class="bars"><i></i><i></i><i></i><i></i></div>
+							</div>
+							<div class="plate plate-components">
+								<span class="plate-name">Components</span>
+								<div class="demo-row">
+									<span class="btn btn-quiet demo">Back</span>
+									<span class="btn btn-primary demo">Next</span>
+								</div>
+								<div class="switch demo-switch"><span data-on>Web</span><span>iPhone</span><span>Vision</span></div>
+							</div>
+							<div class="plate plate-screen">
+								<span class="plate-name">Screen</span>
+								<div class="mini">
+									<div class="mini-stage"></div>
+									<div class="mini-text"><b></b><i></i><i></i><i></i></div>
+									<div class="mini-next"></div>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<!-- Step 6: a hospital ventilator, taken apart in JigSpace. -->
+					<div class="scene scene-work" data-scene data-from="5" data-to="5" hidden>
+						<div class="cutout">
+							<img src="/work/pb560.webp" alt="" width="1400" height="1124" loading="lazy" />
+							<span class="tag" style="left:8%;top:20%">Hospital ventilator</span>
+						</div>
+					</div>
+
+					<!-- Step 7: Jules. -->
+					<div class="scene scene-next" data-scene data-from="6" data-to="6" hidden>
+						<figure class="portrait">
+							<img src="/work/jules.webp" alt="" width="900" height="1197" loading="lazy" />
+						</figure>
+					</div>
 				</div>
-			</section>
+			</div>
+
+			<div class="caption" aria-live="polite">
+				{
+					steps.map((s, i) => (
+						<article data-caption={i} data-active={i === 0 ? '' : undefined}>
+							{i === 0 ? <h1>{s.title}</h1> : <h2>{s.title}</h2>}
+							{s.body?.map((p) => <p>{p}</p>)}
+							{s.list && <ul>{s.list.map((l) => <li>{l}</li>)}</ul>}
+							{s.switcher && (
+								<div class="switch" role="group" aria-label="Surface" data-switch>
+									{surfaces.map((x) => (
+										<button type="button" data-surface-to={x.id} aria-pressed={x.id === 'web' ? 'true' : 'false'}>
+											{x.label}
+										</button>
+									))}
+								</div>
+							)}
+							{s.action && (
+								<button type="button" class="btn btn-quiet" data-surface-to={s.action.surface} data-surface-action>
+									{s.action.label}
+								</button>
+							)}
+							{s.contact && (
+								<p class="links">
+									{contact.email && <a href={`mailto:${contact.email}`}>Email me</a>}
+									{contact.linkedin && <a href={contact.linkedin}>LinkedIn</a>}
+									{contact.github && <a href={contact.github}>GitHub</a>}
+								</p>
+							)}
+						</article>
+					))
+				}
+			</div>
+
+			<div class="stepper">
+				<button type="button" class="btn btn-quiet btn-icon" data-prev aria-label="Previous step" disabled>
+					<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
+						><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg
+					>
+				</button>
+				<p class="count"><span data-count>1</span> of {steps.length}</p>
+				<button type="button" class="btn btn-primary" data-next>
+					<span data-next-label>Next: {steps[1].name}</span>
+				</button>
+			</div>
+
+			<aside class="inspector" id="inspector" data-inspector aria-label="Design tokens" hidden>
+				<p class="inspector-head">Tokens <span data-surface-name>Web</span></p>
+				<dl>
+					{
+						tokens.map((t) => (
+							<div data-token={t.key} data-kind={t.kind}>
+								<dt>{t.label}</dt>
+								<dd>
+									{t.kind === 'color' && <i />}
+									<span />
+								</dd>
+							</div>
+						))
+					}
+				</dl>
+				<p class="inspector-note">Read from the page as you see it. Nothing here is typed in.</p>
+			</aside>
 		</main>
 
-		<footer>© 2026 Jules Bertron</footer>
+		<!-- The page is as tall as the presentation is long. Scrolling it plays the steps. -->
+		<div class="track" data-track style={`--steps:${steps.length}`}></div>
+
+		<script type="application/json" id="step-names" set:html={JSON.stringify(steps.map((s) => s.name))} />
+		<script>
+			import '../scripts/player.ts';
+		</script>
 	</body>
 </html>
-
-<style is:global>
-	:root {
-		--mat: #1d4739;
-		--mat-line: rgb(255 255 255 / 0.07);
-		--mat-line-strong: rgb(255 255 255 / 0.13);
-		--sheet: #f5f3ea;
-		--ink: #0f2019;
-		--marker: #f4d23c;
-		--display: 'Anybody Variable', system-ui, sans-serif;
-		--text: 'Hanken Grotesk Variable', system-ui, sans-serif;
-		--gutter: clamp(1.25rem, 5vw, 5rem);
-	}
-	/* A cutting mat: fine grid every 40px, a stronger line every 200px. */
-	html {
-		background-color: var(--mat);
-		background-image:
-			linear-gradient(var(--mat-line-strong) 1px, transparent 1px),
-			linear-gradient(90deg, var(--mat-line-strong) 1px, transparent 1px),
-			linear-gradient(var(--mat-line) 1px, transparent 1px),
-			linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
-		background-size:
-			200px 200px,
-			200px 200px,
-			40px 40px,
-			40px 40px;
-		color: var(--sheet);
-		font-family: var(--text);
-		font-size: clamp(1rem, 0.95rem + 0.25vw, 1.2rem);
-		line-height: 1.5;
-		scroll-padding-top: 5rem;
-	}
-	body {
-		margin: 0;
-	}
-	a {
-		color: inherit;
-		text-underline-offset: 0.2em;
-	}
-	:focus-visible {
-		outline: 3px solid var(--marker);
-		outline-offset: 3px;
-		border-radius: 2px;
-	}
-</style>
-
-<style>
-	.top {
-		position: fixed;
-		inset: 0 0 auto 0;
-		z-index: 10;
-		display: flex;
-		justify-content: space-between;
-		align-items: baseline;
-		padding: 1.2rem var(--gutter);
-		pointer-events: none;
-	}
-	.top a {
-		pointer-events: auto;
-		text-decoration: none;
-	}
-	.top a:hover {
-		text-decoration: underline;
-	}
-	.mark {
-		font-family: var(--display);
-		font-stretch: 130%;
-		font-weight: 800;
-		font-size: 1.15rem;
-	}
-	nav {
-		display: flex;
-		gap: 1.5rem;
-	}
-
-	/* --- hero + exploded view: text scrolls natively on the left, the stack stays in view on the right --- */
-	.takeapart {
-		display: grid;
-		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-		padding-left: var(--gutter);
-	}
-	.hero {
-		grid-column: 1;
-		min-height: 100svh;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-		box-sizing: border-box;
-		padding-block: 6rem 3rem;
-	}
-	.takeapart :global(.stage) {
-		grid-column: 2;
-		grid-row: 1 / span 2;
-		position: sticky;
-		top: 0;
-		height: 100svh;
-		align-self: start;
-	}
-	.layers {
-		grid-column: 1;
-		padding-bottom: 30svh;
-	}
-	h1 {
-		--wdth: 112;
-		margin: 0;
-		font-family: var(--display);
-		font-variation-settings: 'wdth' var(--wdth);
-		font-weight: 800;
-		font-size: clamp(2.4rem, 5.4vw, 5.6rem);
-		line-height: 0.96;
-		letter-spacing: -0.015em;
-		text-wrap: balance;
-	}
-	.lede {
-		max-width: 34ch;
-		margin: 2rem 0 0;
-		font-size: 1.2em;
-	}
-	.hint {
-		margin: 2.5rem 0 0;
-		padding-left: 0.9rem;
-		border-left: 3px solid var(--marker);
-		color: var(--marker);
-		font-weight: 600;
-	}
-	article {
-		min-height: 62svh;
-		max-width: 30rem;
-		display: flex;
-		flex-direction: column;
-		justify-content: center;
-	}
-	h2 {
-		margin: 0 0 0.8rem;
-		font-family: var(--display);
-		font-stretch: 112%;
-		font-weight: 700;
-		font-size: clamp(1.6rem, 2.6vw, 2.5rem);
-		line-height: 1.05;
-		text-wrap: balance;
-	}
-	article p {
-		margin: 0;
-		max-width: 38ch;
-	}
-
-	/* --- work + about: two paper sheets laid on the mat --- */
-	.work,
-	.about {
-		margin: 0 var(--gutter) clamp(1.5rem, 4vw, 3rem);
-		padding: clamp(1.5rem, 5vw, 4rem);
-		border-radius: 0.6rem;
-		background: var(--sheet);
-		color: var(--ink);
-		box-shadow: 0.5rem 0.8rem 1.6rem rgb(8 30 22 / 0.3);
-	}
-	.note {
-		margin: 0 0 2rem;
-		max-width: 44ch;
-	}
-	ul {
-		list-style: none;
-		margin: 0;
-		padding: 0;
-	}
-	li {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		gap: 1rem;
-		padding: 1.1rem 0;
-		border-top: 1px solid rgb(15 32 25 / 0.2);
-	}
-	li span:first-child {
-		font-family: var(--display);
-		font-stretch: 105%;
-		font-weight: 700;
-		font-size: 1.25em;
-		line-height: 1.15;
-	}
-	.about {
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-		gap: 1rem 2rem;
-	}
-	.about p {
-		margin: 0 0 1rem;
-		max-width: 56ch;
-		font-size: 1.15em;
-	}
-	footer {
-		padding: 2rem var(--gutter) 3rem;
-		opacity: 0.7;
-		font-size: 0.9em;
-	}
-
-	@media (max-width: 800px) {
-		.takeapart {
-			display: block;
-			padding-inline: var(--gutter);
-		}
-		.hero {
-			min-height: 78svh;
-			padding-block: 6rem 2rem;
-		}
-		/* On a phone the stack sticks to the top half and the text scrolls beneath it. */
-		.takeapart :global(.stage) {
-			top: 0;
-			height: 50svh;
-			margin-inline: calc(var(--gutter) * -1);
-			z-index: 2;
-			background: linear-gradient(var(--mat) 88%, transparent);
-		}
-		article {
-			min-height: 48svh;
-			justify-content: flex-start;
-			padding-top: 2rem;
-		}
-		li,
-		.about {
-			grid-template-columns: 1fr;
-			gap: 0.3rem;
-		}
-	}
-</style>
-
-<script>
-	import gsap from 'gsap';
-	import { ScrollTrigger } from 'gsap/ScrollTrigger';
-	import Lenis from 'lenis';
-
-	const stage = document.querySelector<HTMLElement>('[data-stage]')!;
-	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-	gsap.registerPlugin(ScrollTrigger);
-
-	// Which sheet the text beside it is describing. Works with or without motion.
-	// On a phone the stack covers the top half, so the reading line sits lower down.
-	const line = window.matchMedia('(max-width: 800px)').matches ? '72%' : '38%';
-	document.querySelectorAll<HTMLElement>('[data-layer]').forEach((el) => {
-		ScrollTrigger.create({
-			trigger: el,
-			start: `top ${line}`,
-			end: `bottom ${line}`,
-			onToggle: (self) => {
-				if (self.isActive) stage.dataset.active = el.dataset.layer;
-				else if (stage.dataset.active === el.dataset.layer) delete stage.dataset.active;
-			},
-		});
-	});
-
-	if (!reduceMotion) {
-		// Light smoothing only, driven by GSAP's ticker so everything shares one clock.
-		// lerp 1 = native scroll; Lenis's default 0.1 feels like scroll hijacking. Keep it high.
-		const lenis = new Lenis({ lerp: 0.35 });
-		lenis.on('scroll', ScrollTrigger.update);
-		gsap.ticker.add((time) => lenis.raf(time * 1000));
-		gsap.ticker.lagSmoothing(0);
-
-		// The stack opens as the first layer text arrives, stays open, and closes after the last.
-		// Scrubbed: its position is tied to the scroll position, so it never takes over the wheel.
-		gsap
-			.timeline({
-				defaults: { ease: 'none' },
-				scrollTrigger: { trigger: '[data-layers]', start: 'top 90%', end: 'bottom 75%', scrub: 0.4 },
-			})
-			.to(stage, { '--e': 1, duration: 2, ease: 'power2.inOut' })
-			.to(stage, { '--e': 1, duration: 6 })
-			.to(stage, { '--e': 0, duration: 2, ease: 'power2.inOut' });
-
-		// The one load moment: the headline unfolds from condensed to wide.
-		gsap.from('[data-headline]', { '--wdth': 55, opacity: 0, duration: 1.3, ease: 'expo.out' });
-
-		// With a mouse, the stack leans a few degrees toward the pointer.
-		if (window.matchMedia('(pointer: fine)').matches) {
-			window.addEventListener('pointermove', (e) => {
-				gsap.to(stage, {
-					'--px': (e.clientX / window.innerWidth - 0.5) * 7,
-					'--py': (0.5 - e.clientY / window.innerHeight) * 5,
-					duration: 0.8,
-					ease: 'power2.out',
-					overwrite: 'auto',
-				});
-			});
-		}
-	}
-</script>

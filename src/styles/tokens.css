@@ -1,0 +1,286 @@
+/*
+ * Tokens. One set of names, four sets of values, one per surface.
+ * Components in site.css are written only against these names, so switching
+ * data-surface on <html> re-skins the whole site without touching the markup.
+ */
+
+:root {
+	--brand: #d93b12; /* international orange, the flight-test colour */
+	--brand-deep: #b12a08;
+	--font-brand: 'Anybody Variable', system-ui, sans-serif;
+	--font-read: 'Hanken Grotesk Variable', system-ui, sans-serif;
+	--font-system: system-ui, -apple-system, 'SF Pro Text', 'Hanken Grotesk Variable', sans-serif;
+	--gutter: clamp(1.25rem, 4vw, 4rem);
+	--px: 0;
+	--py: 0;
+}
+
+/* ---------- Web: the brand at full volume ---------- */
+[data-surface='web'] {
+	--material: 'Flat colour';
+	--env-color: #d93b12;
+	--env: radial-gradient(90% 80% at 74% 46%, #e4481d 0%, #d93b12 46%, #c5330d 100%);
+	--ink: #fff;
+	--ink-2: rgb(255 255 255 / 0.92);
+	--tint: #d93b12;
+	--grid: rgb(255 255 255 / 0.2);
+
+	--app-bg: transparent;
+	--app-radius: 0px;
+	--app-border: 0px solid transparent;
+	--app-shadow: none;
+	--app-blur: none;
+
+	--panel-bg: #fff;
+	--panel-ink: #1d0c06;
+	--panel-ink-2: rgb(29 12 6 / 0.66);
+	--panel-line: rgb(29 12 6 / 0.12);
+	--panel-radius: 14px;
+	--panel-shadow: 0 1.5rem 3rem rgb(80 15 0 / 0.28);
+	--panel-blur: none;
+
+	--title-font: var(--font-brand);
+	--title-size: clamp(2.25rem, min(4.7vw, 8.4vh), 5.2rem);
+	--title-weight: 800;
+	--title-wdth: 118;
+	--title-leading: 0.96;
+	--title-track: -0.012em;
+	--body-font: var(--font-read);
+	--body-size: clamp(1.06rem, 0.9rem + 0.45vw, 1.32rem);
+	--body-weight: 500;
+	--body-leading: 1.45;
+	--ui-font: var(--font-read);
+	--ui-size: 1rem;
+	--ui-weight: 650;
+
+	--control-h: 3.25rem;
+	--control-radius: 999px;
+	--control-pad: 1.5rem;
+	--btn-bg: #fff;
+	--btn-ink: var(--brand-deep);
+	--btn-border: transparent;
+	--btn2-bg: transparent;
+	--btn2-ink: #fff;
+	--btn2-border: rgb(255 255 255 / 0.7);
+	--pbtn-bg: var(--brand);
+	--pbtn-ink: #fff;
+	--pbtn2-bg: transparent;
+	--pbtn2-ink: var(--panel-ink);
+	--pbtn2-border: rgb(29 12 6 / 0.3);
+
+	--seg-bg: transparent;
+	--seg-border: rgb(255 255 255 / 0.7);
+	--seg-radius: 999px;
+	--seg-h: 2.25rem;
+	--seg-ink: #fff;
+	--seg-on-bg: #fff;
+	--seg-on-ink: var(--brand-deep);
+	--seg-on-shadow: none;
+	--focus: #fff;
+}
+
+/* ---------- iPhone: light, roomy, system type ---------- */
+[data-surface='ios'] {
+	--material: 'Opaque sheet';
+	--env-color: #f2f2f7;
+	--env: linear-gradient(#e9eaef, #d5d7de);
+	--ink: #000;
+	--ink-2: rgb(60 60 67 / 0.86);
+	--tint: #d93b12;
+	--grid: rgb(60 60 67 / 0.14);
+
+	--app-bg: #f2f2f7;
+	--app-radius: 3.4rem;
+	--app-border: 0.7rem solid #0c0c0e;
+	--app-shadow: 0 2.5rem 5rem rgb(20 22 40 / 0.28), 0 0 0 2px #3a3a40;
+	--app-blur: none;
+
+	--panel-bg: #fff;
+	--panel-ink: #000;
+	--panel-ink-2: rgb(60 60 67 / 0.7);
+	--panel-line: rgb(60 60 67 / 0.14);
+	--panel-radius: 1.75rem;
+	--panel-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 0.1);
+	--panel-blur: none;
+
+	--title-font: var(--font-system);
+	--title-size: 1.75rem;
+	--title-weight: 700;
+	--title-wdth: 100;
+	--title-leading: 1.2;
+	--title-track: 0.01em;
+	--body-font: var(--font-system);
+	--body-size: 1.0625rem;
+	--body-weight: 400;
+	--body-leading: 1.38;
+	--ui-font: var(--font-system);
+	--ui-size: 1.0625rem;
+	--ui-weight: 600;
+
+	--control-h: 3.125rem;
+	--control-radius: 999px;
+	--control-pad: 1.25rem;
+	--btn-bg: var(--tint);
+	--btn-ink: #fff;
+	--btn-border: transparent;
+	--btn2-bg: rgb(118 118 128 / 0.14);
+	--btn2-ink: var(--brand-deep);
+	--btn2-border: transparent;
+	--pbtn-bg: var(--btn-bg);
+	--pbtn-ink: var(--btn-ink);
+	--pbtn2-bg: var(--btn2-bg);
+	--pbtn2-ink: var(--btn2-ink);
+	--pbtn2-border: transparent;
+
+	--seg-bg: rgb(118 118 128 / 0.16);
+	--seg-border: transparent;
+	--seg-radius: 0.6rem;
+	--seg-h: 2rem;
+	--seg-ink: #000;
+	--seg-on-bg: #fff;
+	--seg-on-ink: #000;
+	--seg-on-shadow: 0 1px 4px rgb(0 0 0 / 0.16);
+	--focus: var(--tint);
+}
+
+/* ---------- Vision Pro: glass in a room ---------- */
+[data-surface='vision'] {
+	--material: 'Glass';
+	--env-color: #4a3b33;
+	--env:
+		radial-gradient(46% 42% at 16% 20%, rgb(255 240 214 / 0.62), transparent 72%),
+		radial-gradient(40% 55% at 88% 34%, rgb(204 128 72 / 0.5), transparent 72%),
+		radial-gradient(60% 40% at 62% 8%, rgb(120 150 170 / 0.35), transparent 70%),
+		radial-gradient(90% 46% at 50% 104%, rgb(24 16 12 / 0.92), transparent 72%), linear-gradient(#6a564a, #2a211d);
+	--ink: #fff;
+	--ink-2: rgb(255 255 255 / 0.82);
+	--tint: #ff6a3d;
+	--grid: transparent;
+
+	--app-bg: rgb(128 128 132 / 0.34);
+	--app-radius: 2.9rem;
+	--app-border: 1.5px solid rgb(255 255 255 / 0.28);
+	--app-shadow: 0 2.5rem 6rem rgb(0 0 0 / 0.42), inset 0 1px 0 rgb(255 255 255 / 0.3);
+	--app-blur: blur(36px) saturate(1.5);
+
+	--panel-bg: rgb(70 70 74 / 0.5);
+	--panel-ink: #fff;
+	--panel-ink-2: rgb(255 255 255 / 0.72);
+	--panel-line: rgb(255 255 255 / 0.16);
+	--panel-radius: 2rem;
+	--panel-shadow: 0 1.5rem 3rem rgb(0 0 0 / 0.36), inset 0 1px 0 rgb(255 255 255 / 0.28);
+	--panel-blur: blur(30px) saturate(1.5);
+
+	--title-font: var(--font-system);
+	--title-size: clamp(1.7rem, 1.2rem + 1.3vw, 2.3rem);
+	--title-weight: 700;
+	--title-wdth: 100;
+	--title-leading: 1.14;
+	--title-track: 0em;
+	--body-font: var(--font-system);
+	--body-size: clamp(1.06rem, 1rem + 0.2vw, 1.19rem);
+	--body-weight: 500;
+	--body-leading: 1.42;
+	--ui-font: var(--font-system);
+	--ui-size: 1.0625rem;
+	--ui-weight: 600;
+
+	--control-h: 3.25rem;
+	--control-radius: 999px;
+	--control-pad: 1.5rem;
+	--btn-bg: rgb(255 255 255 / 0.94);
+	--btn-ink: #1c1c1e;
+	--btn-border: transparent;
+	--btn2-bg: rgb(255 255 255 / 0.16);
+	--btn2-ink: #fff;
+	--btn2-border: transparent;
+	--pbtn-bg: var(--btn-bg);
+	--pbtn-ink: var(--btn-ink);
+	--pbtn2-bg: var(--btn2-bg);
+	--pbtn2-ink: var(--btn2-ink);
+	--pbtn2-border: transparent;
+
+	--seg-bg: rgb(0 0 0 / 0.22);
+	--seg-border: transparent;
+	--seg-radius: 999px;
+	--seg-h: 2.5rem;
+	--seg-ink: rgb(255 255 255 / 0.86);
+	--seg-on-bg: rgb(255 255 255 / 0.3);
+	--seg-on-ink: #fff;
+	--seg-on-shadow: inset 0 1px 0 rgb(255 255 255 / 0.3);
+	--focus: #fff;
+}
+
+/* ---------- Desktop: a dense, dark editor ---------- */
+[data-surface='desktop'] {
+	--material: 'Opaque panel';
+	--env-color: #17181a;
+	--env: #17181a;
+	--ink: #e9e9eb;
+	--ink-2: #b4b5ba;
+	--tint: #f0541f;
+	--grid: rgb(255 255 255 / 0.09);
+
+	--app-bg: #17181a;
+	--app-radius: 0px;
+	--app-border: 0px solid transparent;
+	--app-shadow: none;
+	--app-blur: none;
+
+	--panel-bg: #222326;
+	--panel-ink: #e9e9eb;
+	--panel-ink-2: #a4a5ab;
+	--panel-line: #34363b;
+	--panel-radius: 8px;
+	--panel-shadow: none;
+	--panel-blur: none;
+
+	--title-font: var(--font-read);
+	--title-size: 1.125rem;
+	--title-weight: 650;
+	--title-wdth: 100;
+	--title-leading: 1.25;
+	--title-track: 0em;
+	--body-font: var(--font-read);
+	--body-size: 0.875rem;
+	--body-weight: 450;
+	--body-leading: 1.5;
+	--ui-font: var(--font-read);
+	--ui-size: 0.8125rem;
+	--ui-weight: 600;
+
+	--control-h: 1.875rem;
+	--control-radius: 6px;
+	--control-pad: 0.8rem;
+	--btn-bg: var(--tint);
+	--btn-ink: #fff;
+	--btn-border: transparent;
+	--btn2-bg: #34363b;
+	--btn2-ink: #e9e9eb;
+	--btn2-border: transparent;
+	--pbtn-bg: var(--btn-bg);
+	--pbtn-ink: var(--btn-ink);
+	--pbtn2-bg: var(--btn2-bg);
+	--pbtn2-ink: var(--btn2-ink);
+	--pbtn2-border: transparent;
+
+	--seg-bg: #101113;
+	--seg-border: #34363b;
+	--seg-radius: 7px;
+	--seg-h: 1.75rem;
+	--seg-ink: #a4a5ab;
+	--seg-on-bg: #3a3c42;
+	--seg-on-ink: #fff;
+	--seg-on-shadow: none;
+	--focus: #fff;
+}
+
+/* A dense editor is fine with a mouse, not with a thumb. */
+@media (pointer: coarse) {
+	[data-surface='desktop'] {
+		--control-h: 2.75rem;
+		--seg-h: 2.5rem;
+		--ui-size: 0.9375rem;
+		--body-size: 1rem;
+	}
+}
