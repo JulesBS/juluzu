@@ -1,0 +1,16 @@
+# --- starter kit ---
+# OS
+.DS_Store
+Thumbs.db
+# Editors
+.idea/
+.vscode/
+*.swp
+# Env files and secrets
+.env
+.env.*
+!.env.example
+# Claude local state
+.claude/.starter-kit/
+.claude/settings.local.json
+# --- end starter kit ---
