@@ -124,8 +124,9 @@
 	} else {
 		gsap.registerPlugin(ScrollTrigger);
 
-		// Smooth scroll, driven by GSAP's ticker so everything shares one clock.
-		const lenis = new Lenis();
+		// Light smoothing only, driven by GSAP's ticker so everything shares one clock.
+		// lerp 1 = native scroll; Lenis's default 0.1 feels like scroll hijacking. Keep it high.
+		const lenis = new Lenis({ lerp: 0.35 });
 		lenis.on('scroll', ScrollTrigger.update);
 		gsap.ticker.add((time) => {
 			lenis.raf(time * 1000);

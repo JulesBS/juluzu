@@ -12,6 +12,7 @@ Jules's personal portfolio site, planned to live at juluzu.com. A creative, effe
 - The stack is Astro + npm (see DECISIONS.md). Don't add or swap a framework, package manager or build tool without Jules picking it; record the choice in DECISIONS.md in the same commit.
 - Keep the "Build & test" section below true: change it in the same commit that changes a command. It must never describe commands that don't run.
 - Every effect needs a `prefers-reduced-motion` fallback and must stay usable on a phone.
+- No scroll hijacking: scrolling must feel native. Lenis smoothing stays light (`lerp` 0.35 or higher), and nothing snaps, pins for long, or takes over the wheel.
 - `.claude/hooks/sk-*.sh` are copied from the starter kit unchanged. Don't edit them here.
 
 ## Workflow
