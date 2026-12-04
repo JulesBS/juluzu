@@ -5,7 +5,7 @@
 @GOTCHAS.md
 
 ## What this is
-Jules's personal portfolio site, planned to live at juluzu.com. A creative, effects-heavy static site: Astro, with GSAP + ScrollTrigger (animation), Lenis (smooth scroll) and Three.js (WebGL). So far only a placeholder page that proves the three work together. Hosting is not chosen.
+Jules's personal portfolio site, planned to live at juluzu.com. A creative, effects-heavy static site: Astro, with GSAP + ScrollTrigger (animation), Lenis (smooth scroll) and Three.js (WebGL). The creative direction is the "exploded view": interfaces come apart into layers (tokens, components, screen) as you scroll, laid out on a designer's cutting mat. The home page is a first prototype of it; there are no case study pages yet. Hosting is not chosen.
 
 ## Invariants
 - The repo is public (github.com/JulesBS/juluzu). Never commit secrets, env files, client work under NDA, or private contact details.
@@ -36,7 +36,7 @@ There are no tests and no deploy command. `main` deploys nowhere.
 - `GOTCHAS.md` — known traps. Imported above, so it's always present.
 - `DECISIONS.md` — why things are the way they are. Read before changing an existing approach.
 - `BACKLOG.md` — deferred work. Read when picking up something new.
-- `src/pages/` — Astro pages. `public/` — files served as-is.
+- `src/pages/` — Astro pages. `src/components/ExplodedStack.astro` — the 3D layer stack, driven by one CSS variable (`--e`, 0 assembled to 1 exploded). `public/` — files served as-is.
 - `.claude/skills/` — procedures, loaded when needed.
 
 ## Documentation contract

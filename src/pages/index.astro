@@ -1,7 +1,40 @@
 ---
-// Placeholder page. Its job is to prove the effects pipeline works end to end:
-// Lenis (smooth scroll) + GSAP (animation) + Three.js (WebGL shader).
-// The real design replaces all of this.
+import '@fontsource-variable/anybody/wdth.css';
+import '@fontsource-variable/hanken-grotesk';
+import ExplodedStack from '../components/ExplodedStack.astro';
+
+// Prototype of the "exploded view" direction. Copy comes from Jules's CV; the mock interface in
+// the stack is an invented 3D presentation editor, not a copy of any real product.
+const layers = [
+	{
+		id: 'tokens',
+		title: 'It starts with tokens',
+		text: 'Colour, spacing and type, each named once. The same values feed native Apple UI, Unity and the web, so one change lands everywhere.',
+	},
+	{
+		id: 'components',
+		title: 'Tokens become components',
+		text: 'Buttons, sliders, menus, and every state they can be in. Built only from tokens, so nothing drifts between platforms.',
+	},
+	{
+		id: 'screen',
+		title: 'Components become the product',
+		text: 'The screens people use, on iPhone, Apple Vision Pro, desktop, Android and the web. Assembled from components, never drawn from scratch.',
+	},
+	{
+		id: 'all',
+		title: 'Layered so AI agents can build with it',
+		text: 'Agents build new interface from the first two layers and read the third for context. They reach the system through Figma’s MCP server and REST API.',
+	},
+];
+
+const work = [
+	['JigSpace for iPhone and iPad', 'Native iOS app'],
+	['JigSpace for Apple Vision Pro', 'visionOS, shown at the WWDC 2023 reveal'],
+	['JigSpace for desktop and Android', 'One Unity app for PC, Mac and Android'],
+	['JigSpace on the web', '3D viewer and dashboard'],
+	['The design system', 'From Adobe XD to Figma to tokens to agents'],
+];
 ---
 
 <html lang="en">
@@ -10,58 +43,296 @@
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="robots" content="noindex" />
-		<title>Juluzu</title>
+		<meta name="description" content="Jules Bertron, design lead for 3D and spatial products, based in Osaka." />
+		<title>Jules Bertron, design lead</title>
 	</head>
 	<body>
-		<canvas id="bg" aria-hidden="true"></canvas>
+		<header class="top">
+			<a href="/" class="mark">Juluzu</a>
+			<nav>
+				<a href="#work">Work</a>
+				<a href="#about">About</a>
+			</nav>
+		</header>
+
 		<main>
-			<section>
-				<h1 data-reveal>Juluzu</h1>
-				<p data-reveal>Jules Bertron — portfolio in progress.</p>
+			<section class="takeapart">
+				<div class="hero">
+					<h1 data-headline>Jules Bertron designs 3D and spatial products.</h1>
+					<p class="lede">
+						Design lead in Osaka. Nine years owning every surface of JigSpace, from the first sketch to the shipped
+						interface.
+					</p>
+					<p class="hint">Scroll to take an interface apart.</p>
+				</div>
+
+				<ExplodedStack />
+
+				<div class="layers" data-layers>
+					{
+						layers.map((l) => (
+							<article data-layer={l.id}>
+								<h2>{l.title}</h2>
+								<p>{l.text}</p>
+							</article>
+						))
+					}
+				</div>
 			</section>
-			<section>
-				<p data-scroll-fade>Scroll, motion and WebGL are wired up.</p>
+
+			<section class="work" id="work">
+				<h2>Work</h2>
+				<p class="note">Case studies are being written. Until they land, this is what I designed.</p>
+				<ul>
+					{
+						work.map(([name, detail]) => (
+							<li>
+								<span>{name}</span>
+								<span>{detail}</span>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+
+			<section class="about" id="about">
+				<h2>About</h2>
+				<div>
+					<p>
+						I was the designer at JigSpace for nine years, a 3D presentation platform featured in three Apple keynotes and
+						nominated for an Apple Design Award. I designed the whole product on every platform and grew the design team
+						from one to three.
+					</p>
+					<p>I work in English and French, and I am happiest in small teams building something new.</p>
+				</div>
 			</section>
 		</main>
+
+		<footer>© 2026 Jules Bertron</footer>
 	</body>
 </html>
 
-<style>
+<style is:global>
 	:root {
-		color-scheme: dark;
+		--mat: #1d4739;
+		--mat-line: rgb(255 255 255 / 0.07);
+		--mat-line-strong: rgb(255 255 255 / 0.13);
+		--sheet: #f5f3ea;
+		--ink: #0f2019;
+		--marker: #f4d23c;
+		--display: 'Anybody Variable', system-ui, sans-serif;
+		--text: 'Hanken Grotesk Variable', system-ui, sans-serif;
+		--gutter: clamp(1.25rem, 5vw, 5rem);
 	}
-	/* Background sits on html only: a background on body would paint over the z-index:-1 canvas. */
+	/* A cutting mat: fine grid every 40px, a stronger line every 200px. */
 	html {
-		background: #0b0b0d;
+		background-color: var(--mat);
+		background-image:
+			linear-gradient(var(--mat-line-strong) 1px, transparent 1px),
+			linear-gradient(90deg, var(--mat-line-strong) 1px, transparent 1px),
+			linear-gradient(var(--mat-line) 1px, transparent 1px),
+			linear-gradient(90deg, var(--mat-line) 1px, transparent 1px);
+		background-size:
+			200px 200px,
+			200px 200px,
+			40px 40px,
+			40px 40px;
+		color: var(--sheet);
+		font-family: var(--text);
+		font-size: clamp(1rem, 0.95rem + 0.25vw, 1.2rem);
+		line-height: 1.5;
+		scroll-padding-top: 5rem;
 	}
 	body {
 		margin: 0;
-		color: #f2efe9;
-		font-family: system-ui, sans-serif;
 	}
-	#bg {
+	a {
+		color: inherit;
+		text-underline-offset: 0.2em;
+	}
+	:focus-visible {
+		outline: 3px solid var(--marker);
+		outline-offset: 3px;
+		border-radius: 2px;
+	}
+</style>
+
+<style>
+	.top {
 		position: fixed;
-		inset: 0;
-		width: 100%;
-		height: 100%;
-		z-index: -1;
+		inset: 0 0 auto 0;
+		z-index: 10;
+		display: flex;
+		justify-content: space-between;
+		align-items: baseline;
+		padding: 1.2rem var(--gutter);
+		pointer-events: none;
 	}
-	section {
-		min-height: 100svh;
+	.top a {
+		pointer-events: auto;
+		text-decoration: none;
+	}
+	.top a:hover {
+		text-decoration: underline;
+	}
+	.mark {
+		font-family: var(--display);
+		font-stretch: 130%;
+		font-weight: 800;
+		font-size: 1.15rem;
+	}
+	nav {
+		display: flex;
+		gap: 1.5rem;
+	}
+
+	/* --- hero + exploded view: text scrolls natively on the left, the stack stays in view on the right --- */
+	.takeapart {
 		display: grid;
-		place-content: center;
-		text-align: center;
-		padding: 2rem;
+		grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+		padding-left: var(--gutter);
+	}
+	.hero {
+		grid-column: 1;
+		min-height: 100svh;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		box-sizing: border-box;
+		padding-block: 6rem 3rem;
+	}
+	.takeapart :global(.stage) {
+		grid-column: 2;
+		grid-row: 1 / span 2;
+		position: sticky;
+		top: 0;
+		height: 100svh;
+		align-self: start;
+	}
+	.layers {
+		grid-column: 1;
+		padding-bottom: 30svh;
 	}
 	h1 {
-		font-size: clamp(3rem, 14vw, 12rem);
+		--wdth: 112;
 		margin: 0;
-		letter-spacing: -0.04em;
-		line-height: 0.9;
+		font-family: var(--display);
+		font-variation-settings: 'wdth' var(--wdth);
+		font-weight: 800;
+		font-size: clamp(2.4rem, 5.4vw, 5.6rem);
+		line-height: 0.96;
+		letter-spacing: -0.015em;
+		text-wrap: balance;
 	}
-	p {
-		font-size: clamp(1rem, 2vw, 1.5rem);
-		opacity: 0.8;
+	.lede {
+		max-width: 34ch;
+		margin: 2rem 0 0;
+		font-size: 1.2em;
+	}
+	.hint {
+		margin: 2.5rem 0 0;
+		padding-left: 0.9rem;
+		border-left: 3px solid var(--marker);
+		color: var(--marker);
+		font-weight: 600;
+	}
+	article {
+		min-height: 62svh;
+		max-width: 30rem;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+	h2 {
+		margin: 0 0 0.8rem;
+		font-family: var(--display);
+		font-stretch: 112%;
+		font-weight: 700;
+		font-size: clamp(1.6rem, 2.6vw, 2.5rem);
+		line-height: 1.05;
+		text-wrap: balance;
+	}
+	article p {
+		margin: 0;
+		max-width: 38ch;
+	}
+
+	/* --- work + about: two paper sheets laid on the mat --- */
+	.work,
+	.about {
+		margin: 0 var(--gutter) clamp(1.5rem, 4vw, 3rem);
+		padding: clamp(1.5rem, 5vw, 4rem);
+		border-radius: 0.6rem;
+		background: var(--sheet);
+		color: var(--ink);
+		box-shadow: 0.5rem 0.8rem 1.6rem rgb(8 30 22 / 0.3);
+	}
+	.note {
+		margin: 0 0 2rem;
+		max-width: 44ch;
+	}
+	ul {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+	}
+	li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 1rem;
+		padding: 1.1rem 0;
+		border-top: 1px solid rgb(15 32 25 / 0.2);
+	}
+	li span:first-child {
+		font-family: var(--display);
+		font-stretch: 105%;
+		font-weight: 700;
+		font-size: 1.25em;
+		line-height: 1.15;
+	}
+	.about {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+		gap: 1rem 2rem;
+	}
+	.about p {
+		margin: 0 0 1rem;
+		max-width: 56ch;
+		font-size: 1.15em;
+	}
+	footer {
+		padding: 2rem var(--gutter) 3rem;
+		opacity: 0.7;
+		font-size: 0.9em;
+	}
+
+	@media (max-width: 800px) {
+		.takeapart {
+			display: block;
+			padding-inline: var(--gutter);
+		}
+		.hero {
+			min-height: 78svh;
+			padding-block: 6rem 2rem;
+		}
+		/* On a phone the stack sticks to the top half and the text scrolls beneath it. */
+		.takeapart :global(.stage) {
+			top: 0;
+			height: 50svh;
+			margin-inline: calc(var(--gutter) * -1);
+			z-index: 2;
+			background: linear-gradient(var(--mat) 88%, transparent);
+		}
+		article {
+			min-height: 48svh;
+			justify-content: flex-start;
+			padding-top: 2rem;
+		}
+		li,
+		.about {
+			grid-template-columns: 1fr;
+			gap: 0.3rem;
+		}
 	}
 </style>
 
@@ -69,84 +340,60 @@
 	import gsap from 'gsap';
 	import { ScrollTrigger } from 'gsap/ScrollTrigger';
 	import Lenis from 'lenis';
-	import * as THREE from 'three';
 
+	const stage = document.querySelector<HTMLElement>('[data-stage]')!;
 	const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-	// --- WebGL background: one full-screen shader plane ---
-	const canvas = document.querySelector<HTMLCanvasElement>('#bg')!;
-	const renderer = new THREE.WebGLRenderer({ canvas, antialias: false });
-	renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-	const scene = new THREE.Scene();
-	const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
-	const uniforms = {
-		uTime: { value: 0 },
-		uScroll: { value: 0 },
-		uRes: { value: new THREE.Vector2(1, 1) },
-	};
-	scene.add(
-		new THREE.Mesh(
-			new THREE.PlaneGeometry(2, 2),
-			new THREE.ShaderMaterial({
-				uniforms,
-				vertexShader: /* glsl */ `
-					void main() { gl_Position = vec4(position, 1.0); }
-				`,
-				fragmentShader: /* glsl */ `
-					precision highp float;
-					uniform float uTime;
-					uniform float uScroll;
-					uniform vec2 uRes;
-					void main() {
-						vec2 uv = gl_FragCoord.xy / uRes;
-						vec2 p = (uv - 0.5) * vec2(uRes.x / uRes.y, 1.0);
-						float t = uTime * 0.15 + uScroll * 1.5;
-						float w = sin(p.x * 3.0 + t) + sin(p.y * 4.0 - t * 1.3) + sin((p.x + p.y) * 2.5 + t * 0.7);
-						float glow = smoothstep(0.2, 1.0, w * 0.33 + 0.5);
-						vec3 base = vec3(0.043, 0.043, 0.051);
-						vec3 tint = mix(vec3(0.85, 0.2, 0.15), vec3(0.2, 0.3, 0.9), uv.y + uScroll * 0.5);
-						gl_FragColor = vec4(base + tint * glow * 0.35, 1.0);
-					}
-				`,
-			}),
-		),
-	);
-	const resize = () => {
-		renderer.setSize(window.innerWidth, window.innerHeight, false);
-		renderer.getDrawingBufferSize(uniforms.uRes.value);
-	};
-	resize();
-	window.addEventListener('resize', resize);
+	gsap.registerPlugin(ScrollTrigger);
 
-	if (reduceMotion) {
-		// One static frame, native scrolling, no animation.
-		renderer.render(scene, camera);
-	} else {
-		gsap.registerPlugin(ScrollTrigger);
+	// Which sheet the text beside it is describing. Works with or without motion.
+	// On a phone the stack covers the top half, so the reading line sits lower down.
+	const line = window.matchMedia('(max-width: 800px)').matches ? '72%' : '38%';
+	document.querySelectorAll<HTMLElement>('[data-layer]').forEach((el) => {
+		ScrollTrigger.create({
+			trigger: el,
+			start: `top ${line}`,
+			end: `bottom ${line}`,
+			onToggle: (self) => {
+				if (self.isActive) stage.dataset.active = el.dataset.layer;
+				else if (stage.dataset.active === el.dataset.layer) delete stage.dataset.active;
+			},
+		});
+	});
 
+	if (!reduceMotion) {
 		// Light smoothing only, driven by GSAP's ticker so everything shares one clock.
 		// lerp 1 = native scroll; Lenis's default 0.1 feels like scroll hijacking. Keep it high.
 		const lenis = new Lenis({ lerp: 0.35 });
 		lenis.on('scroll', ScrollTrigger.update);
-		gsap.ticker.add((time) => {
-			lenis.raf(time * 1000);
-			uniforms.uTime.value = time;
-			uniforms.uScroll.value = lenis.progress || 0;
-			renderer.render(scene, camera);
-		});
+		gsap.ticker.add((time) => lenis.raf(time * 1000));
 		gsap.ticker.lagSmoothing(0);
 
-		gsap.from('[data-reveal]', {
-			yPercent: 60,
-			opacity: 0,
-			duration: 1.2,
-			ease: 'expo.out',
-			stagger: 0.12,
-		});
-		gsap.from('[data-scroll-fade]', {
-			opacity: 0,
-			y: 40,
-			scrollTrigger: { trigger: '[data-scroll-fade]', start: 'top 85%', end: 'top 55%', scrub: true },
-		});
+		// The stack opens as the first layer text arrives, stays open, and closes after the last.
+		// Scrubbed: its position is tied to the scroll position, so it never takes over the wheel.
+		gsap
+			.timeline({
+				defaults: { ease: 'none' },
+				scrollTrigger: { trigger: '[data-layers]', start: 'top 90%', end: 'bottom 75%', scrub: 0.4 },
+			})
+			.to(stage, { '--e': 1, duration: 2, ease: 'power2.inOut' })
+			.to(stage, { '--e': 1, duration: 6 })
+			.to(stage, { '--e': 0, duration: 2, ease: 'power2.inOut' });
+
+		// The one load moment: the headline unfolds from condensed to wide.
+		gsap.from('[data-headline]', { '--wdth': 55, opacity: 0, duration: 1.3, ease: 'expo.out' });
+
+		// With a mouse, the stack leans a few degrees toward the pointer.
+		if (window.matchMedia('(pointer: fine)').matches) {
+			window.addEventListener('pointermove', (e) => {
+				gsap.to(stage, {
+					'--px': (e.clientX / window.innerWidth - 0.5) * 7,
+					'--py': (0.5 - e.clientY / window.innerHeight) * 5,
+					duration: 0.8,
+					ease: 'power2.out',
+					overwrite: 'auto',
+				});
+			});
+		}
 	}
 </script>
