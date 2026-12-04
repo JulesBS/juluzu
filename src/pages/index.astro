@@ -10,8 +10,7 @@ import '../styles/site.css';
 
 // Shown in the last step. Leave a value empty to hide its link.
 const contact = {
-	email: '',
-	linkedin: '',
+	email: 'bertron.simpson@gmail.com',
 	github: 'https://github.com/JulesBS',
 };
 
@@ -304,7 +303,6 @@ const tokens = [
 							{s.contact && (
 								<p class="links">
 									{contact.email && <a href={`mailto:${contact.email}`}>Email me</a>}
-									{contact.linkedin && <a href={contact.linkedin}>LinkedIn</a>}
 									{contact.github && <a href={contact.github}>GitHub</a>}
 								</p>
 							)}
