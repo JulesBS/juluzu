@@ -27,5 +27,4 @@
 - Hero build ideas not done: tabs and tools in the finished product do nothing yet; it could end by splitting into iPhone, Vision Pro and desktop versions.
 - The 3D engine is procedural and simplified (fan, two compressors, combustor, turbine, casing, cowl). A real model from Jules would look better.
 - `site.css` still holds styles for the old flat engine picture (`.engine`, `.eng-*`), now unused. Remove them.
-- Hero build: the sticky notes, the user flow and the six step captions are invented by Claude to look plausible for a 3D presentation tool. Jules to replace them with real research findings and his real flow if he wants them to be true.
 - Hero build is about eighteen seconds long. If people leave before the engine, shorten the research and layout phases first.

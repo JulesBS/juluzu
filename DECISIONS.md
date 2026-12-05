@@ -70,3 +70,8 @@ Under the picture, one line shows what Jules is asking for at each moment ("Step
 **How:** GSAP timelines on a fixed 1600 x 1000 artboard scaled to fit (`src/scripts/build.ts`, `src/styles/build.css`). The engine is Three.js, built from code with no model file, loaded on demand (`src/scripts/engine3d.ts`). It plays on load, never on scroll. Reduced motion shows the finished, working product with the engine still.
 **Over:** A quieter version with three cursors and a flat render ("way more WOW", "chaotic cursors", "real 3D", "states and layouts change", "guides boxes"); then a version without research, flow or a working ending ("Push it further", "add the UX research steps maybe with a UX Flow").
 **Because:** It is the pitch shown instead of told: zero to one, the judgement calls, and one designer directing many agents.
+
+## 2026-12-05 — The hero's research notes and flow are illustrative
+**Chose:** Keep the sticky notes, the user flow and the six step captions as Claude wrote them: plausible for a 3D presentation tool, not taken from real research.
+**Over:** Replacing them with Jules's real findings and flow.
+**Because:** Jules's call. They illustrate how he works; the page does not present them as a case study.
