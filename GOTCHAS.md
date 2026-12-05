@@ -15,3 +15,4 @@
 - If the dev server reports a missing import for a file that was just created, restart it.
 - A wide absolutely positioned child (the grid floor is 180% wide) widens the whole page on a phone, which pushes fixed bars off screen. `.app` has `overflow-x: clip` for that.
 - `--name: initial` on a custom property makes `var(--name)` invalid, it does not restore the inherited value. Use `--name: inherit`.
+- When the app's Browser pane is hidden, the page in it runs at about 3 frames a second. Animations look broken and timing tests lie. Show the pane before judging motion or measuring frame rate.

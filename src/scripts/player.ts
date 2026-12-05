@@ -276,58 +276,6 @@ function readTokens(flash: boolean) {
 	});
 }
 
-/* ---------- the hero: a screen that builds itself from 0 to 1 ---------- */
-
-const build = document.querySelector<HTMLElement>('[data-build]');
-if (build) {
-	const range = build.querySelector<HTMLInputElement>('[data-build-range]')!;
-	const ver = build.querySelector<HTMLElement>('[data-build-ver]')!;
-	const phase = build.querySelector<HTMLElement>('[data-build-phase]')!;
-	const replay = build.querySelector<HTMLButtonElement>('[data-build-replay]')!;
-	const phases: [number, string][] = [
-		[0.03, 'Blank canvas'],
-		[0.27, 'Sketch'],
-		[0.47, 'Tokens'],
-		[0.7, 'Components'],
-		[0.98, 'First build'],
-		[2, 'Shipped'],
-	];
-	const at = { t: 0 };
-	let tween: gsap.core.Tween | undefined;
-
-	const show = (t: number) => {
-		build.style.setProperty('--t', t.toFixed(4));
-		ver.textContent = `v${(Math.floor(t * 10 + 0.001) / 10).toFixed(1)}`;
-		phase.textContent = phases.find(([end]) => t < end)![1];
-	};
-	const play = () => {
-		tween?.kill();
-		at.t = 0;
-		show(0);
-		range.value = '0';
-		tween = gsap.to(at, {
-			t: 1,
-			duration: 7.5,
-			delay: 0.6,
-			ease: 'none',
-			onUpdate: () => {
-				show(at.t);
-				range.value = String(at.t);
-			},
-		});
-	};
-	// Dragging the control takes over from the playback.
-	range.addEventListener('input', () => {
-		tween?.kill();
-		at.t = Number(range.value);
-		show(at.t);
-	});
-	replay.addEventListener('click', play);
-
-	if (reduceMotion.matches) show(1);
-	else play();
-}
-
 /* ---------- start ---------- */
 
 update();

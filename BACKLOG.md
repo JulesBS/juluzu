@@ -16,11 +16,14 @@
 - Reduced-motion mode (engine stays whole, layers stay lifted, no surface morph, buttons jump instead of gliding) is written but has not been tested with the system setting on.
 - Not yet tested on a real phone or in Safari. Check glass blur, the surface morph (View Transitions) and frame rate there.
 - Test plan agreed with Jules, not yet run: five-second test with founders or heads of product, side by side with the three reference sites, phone performance check.
-- Three.js is installed but unused, and GSAP is only used for the pointer tilt. Use them or remove them.
 - "How I work" is text only. It could carry a picture or a short clip of a real prototype.
 - The skills tiles for systems, AI, code, motion, writing and team use small drawn pictures. Real artefacts (a Lottie file, a Figma screenshot, a Help Center article) would be stronger.
 - The Vision Pro room is drawn with gradients. A real blurred room photo would look closer to the device.
 - The prototypes in `public/proto/` load Three.js and the Inter font from public CDNs. Bundle them locally before the site goes live. Their three live previews are also heavy; swap for screenshots that load on click if the page feels slow.
 - Unused images left in `public/work/`: `pb560.webp`, `desktop-pump.webp`, `ipad-reef.webp`. Delete them if they are not coming back.
 - The three project steps have one picture each. The children's hospital and Snapchat work have none; Jules may have images.
-- Hero build: the screen it draws is a simplified editor, not a pixel copy of the real one. It could end by splitting into iPhone, Vision Pro and desktop versions. It is also untested on the iPhone, Vision Pro and Desktop surfaces.
+- Hero build: frame rate measured at 60 fps in the desktop browser pane only. Check on a real phone and in Safari; if it is slow there, lower the air particle count and the canvas pixel ratio in `engine3d.ts`.
+- Hero build: Three.js adds about 170 KB (compressed) to the page, loaded on demand. Acceptable for now; revisit if the page needs to be lighter.
+- Hero build ideas not done: the engine's own Explode slider and Air flow toggle in the panel could really drive the 3D once it has shipped; it could end by splitting into iPhone, Vision Pro and desktop versions.
+- The 3D engine is procedural and simplified (fan, two compressors, combustor, turbine, casing, cowl). A real model from Jules would look better.
+- `site.css` still holds styles for the old flat engine picture (`.engine`, `.eng-*`), now unused. Remove them.

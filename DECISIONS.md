@@ -34,10 +34,10 @@
 **Over:** The first build: a presentation fixed in the viewport, seven screens of scroll scrubbing through it, with light Lenis smoothing.
 **Because:** Jules tried it and said "Not a fan of the scroll hijack". A fixed stage is a long pin, however smooth.
 
-## 2026-12-04 — The pictures are HTML and images with CSS 3D, not WebGL
-**Chose:** Pictures are real DOM and layered images (the engine render ships as separate layers: body, air flow, loose parts) moved with CSS 3D transforms driven by a few CSS variables.
-**Over:** Rendering in Three.js.
-**Because:** Interface stays sharp and re-skins with the tokens, it costs little on phones and needs no fallback. Three.js stays installed but nothing uses it.
+## 2026-12-04 — Pictures are HTML and images; only the hero's engine is WebGL
+**Chose:** The interface in the hero and the pictures down the page are real DOM and images moved with CSS, driven by a few CSS variables. Three.js is used for one thing: the jet engine in the hero (added 2026-12-05).
+**Over:** Rendering everything in Three.js.
+**Because:** DOM stays sharp, re-skins with the tokens and costs little on phones. The engine is the one place where real 3D earns its weight.
 
 ## 2026-12-05 — Claims follow Jules's own statements
 **Chose:** The copy states what Jules says and his CV says: nine years, seven platforms, design team grown from one to three, two Apple keynotes (iPhone 12 launch 2020, Vision Pro reveal June 2023), nominated for an Apple Design Award, invented some visionOS gestures, designed the Vision Pro remote app.
@@ -59,7 +59,8 @@
 **Over:** Version A told as product features (Jules: "looks like a website to sell Jig"); version B opening on a prototype; a page of leftover artefacts ("weak").
 **Because:** These are Jules's answers, on 2026-12-05, to "what should a founder remember" and "what would you bring up in an interview".
 
-## 2026-12-05 — The hero is a product screen that builds itself from 0 to 1
-**Chose:** The first screen shows a 3D editor assembling itself in about eight seconds: blank canvas, sketch boxes, tokens, components, then the jet engine flying together and its air flow starting. A version counter runs from v0.0 to v1.0, labelled cursors ("Jules", "Tokens agent", "Components agent") do the work, and a 0-to-1 slider lets the visitor drag through it; Replay runs it again. It is DOM and CSS driven by one variable (`--t` on `.build`), so it re-skins with the surface. With reduced motion on it shows the finished state.
-**Over:** Three finished screenshots; a neutral invented screen (Jules wanted "some really cool screen", ending with "the 3D engine coming alive").
-**Because:** Jules asked for the hero to show a product building itself from 0 to 1, after a video of an app assembling itself under many AI agents. It plays on load and is never tied to scroll.
+## 2026-12-05 — The hero is a product that builds itself from 0 to 1, with a real 3D engine
+**Chose:** The first screen shows a 3D editor being built in about thirteen seconds by nineteen labelled cursors (Jules and a crowd of agents): sketch boxes, a rearrangement with guides and a column grid, tokens (corners, three accents tried, type, spacing 24 to 16, a dark-mode check), components, states (toggle, slider, tabs, tool, tooltip, button), one more layout change, then a jet engine assembling in real 3D and starting to run. Two comments from Jules explain the two layout changes. A counter runs v0.0 to v1.0; a slider scrubs it; Replay runs it again; once shipped, the engine can be turned by dragging.
+**How:** One GSAP timeline on a fixed 1600 x 1000 artboard scaled to fit (`src/scripts/build.ts`, `src/styles/build.css`). The engine is Three.js, built from code with no model file, loaded on demand (`src/scripts/engine3d.ts`). It plays on load, never on scroll. Reduced motion shows the finished state with the engine still.
+**Over:** A first, quieter version with three cursors and the flat engine render (Jules: "It needs way more WOW", "chaotic cursors", "real 3D", "states and layouts change", "guides boxes").
+**Because:** It is the pitch shown instead of told: zero to one, design judgement (the comments), and directing many agents.

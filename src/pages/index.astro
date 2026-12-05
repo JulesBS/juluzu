@@ -2,6 +2,7 @@
 import '@fontsource-variable/hanken-grotesk';
 import '../styles/tokens.css';
 import '../styles/site.css';
+import '../styles/build.css';
 import appleLogo from '../logos/apple.svg?raw';
 import audiLogo from '../logos/audi.svg?raw';
 import medtronicLogo from '../logos/medtronic.svg?raw';
@@ -123,32 +124,6 @@ const protos = [
 	{ src: '/proto/pivot-properties.html', title: 'Object properties panel', text: 'Every state of the panel, switchable, built from the Figma component.' },
 ];
 
-// Where each loose engine part sits in the engine image, in percent of the image.
-// Measured from the layered render. dx, dy, dz say how far it sits from its place when taken apart.
-const parts = [
-	{ id: 'cowl', l: 17.37, t: 13.54, w: 76.67, h: 28.97, dx: 2, dy: -11, dz: 12 },
-	{ id: 'blades', l: 39.43, t: 32.82, w: 20.61, h: 43.08, dx: -4, dy: 3, dz: 30 },
-	{ id: 'pipe', l: 56.4, t: 52.46, w: 11.14, h: 25.59, dx: 8, dy: 9, dz: 20 },
-	{ id: 'hub', l: 14.43, t: 53.44, w: 17.24, h: 15.18, dx: -8, dy: 3, dz: 24 },
-	{ id: 'ring', l: 2.41, t: 57.9, w: 11.71, h: 12.41, dx: -9, dy: 6, dz: 34 },
-];
-
-// The hero: a product screen that builds itself from 0 to 1. d is when each piece arrives (0 to 1).
-const buildTiles = [0.1, 0.16, 0.22, 0.28, 0.34];
-const buildTools = [
-	{ d: 0.3, path: 'M4 4l6 14 2-6 6-2z' },
-	{ d: 0.38, path: 'M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3' },
-	{ d: 0.46, path: 'M20 12a8 8 0 1 1-3-6.2M20 4v5h-5' },
-	{ d: 0.54, path: 'M4 7h16v10H4zM8 17v3M16 17v3' },
-	{ d: 0.62, path: 'M5 5h14v14H5zM9 9h6v6H9z' },
-];
-const buildRows = [
-	{ d: 0.62, label: 'Position', kind: 'field' },
-	{ d: 0.7, label: 'Explode', kind: 'slider' },
-	{ d: 0.78, label: 'Air flow', kind: 'toggle' },
-	{ d: 0.86, label: 'Labels', kind: 'toggle' },
-];
-
 const tokens = [
 	{ key: 'background', label: 'Background', kind: 'color' },
 	{ key: 'text', label: 'Text', kind: 'color' },
@@ -240,78 +215,15 @@ const tokens = [
 							<button type="button" class="btn btn-quiet" data-goto="1">See the work</button>
 						</p>
 					</div>
-					<div class="visual visual-hero visual-engine">
-						<!-- A product screen that builds itself: blank, sketch, tokens, components, then the engine. -->
+					<div class="visual visual-hero">
+						<!-- A product that builds itself from 0 to 1. Drawn and driven by src/scripts/build.ts. -->
 						<div class="build" data-build>
-							<div class="build-screen" aria-hidden="true">
-								<div class="b-top">
-									<div class="b b-title b-text" style="--d:0"><span>Jet engine</span></div>
-									<div class="b-tiles">
-										{
-											buildTiles.map((d, i) => (
-												<div class="b b-tile" style={`--d:${d}`} data-on={i === 0 ? '' : undefined}>
-													<i />
-													<b>{i + 1}</b>
-												</div>
-											))
-										}
-										<div class="b b-tile b-add" style="--d:0.4"><b>+</b></div>
-									</div>
-								</div>
-								<div class="b-side">
-									{
-										buildTools.map((t, i) => (
-											<div class="b b-tool" style={`--d:${t.d}`} data-on={i === 0 ? '' : undefined}>
-												<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-													<path d={t.path} />
-												</svg>
-											</div>
-										))
-									}
-								</div>
-								<div class="b b-stage" style="--d:0.2">
-									<div class="b-floor"></div>
-									<div class="b-engine">
-										<div class="engine" data-engine>
-											<img class="eng-base" src="/work/engine-engine.webp" alt="" width="1596" height="1365" />
-											<img class="eng-flow" src="/work/engine-flow.webp" alt="" width="1596" height="1365" />
-											{
-												parts.map((p) => (
-													<img
-														class="eng-part"
-														src={`/work/engine-${p.id}.webp`}
-														alt=""
-														style={`left:${p.l}%;top:${p.t}%;width:${p.w}%;height:${p.h}%;--dx:${p.dx};--dy:${p.dy};--dz:${p.dz}`}
-													/>
-												))
-											}
-										</div>
-									</div>
-									<div class="b b-caption" style="--d:0.9">
-										<span class="b-round">‹</span>
-										<p><b>Step 1 of 9</b> Air is pulled in by the fan.</p>
-										<span class="b-round">›</span>
-									</div>
-								</div>
-								<div class="b b-panel" style="--d:0.5">
-									<div class="b-text b-head"><span>Properties</span></div>
-									{
-										buildRows.map((r) => (
-											<div class="b b-row" style={`--d:${r.d}`}>
-												<span>{r.label}</span>
-												<i class={`b-${r.kind}`} />
-											</div>
-										))
-									}
-									<div class="b b-cta" style="--d:0.95"><span>Add a step</span></div>
-								</div>
-								<span class="cur cur-jules"><i></i>Jules</span>
-								<span class="cur cur-tokens"><i></i>Tokens agent</span>
-								<span class="cur cur-parts"><i></i>Components agent</span>
+							<div class="build-view" data-build-view aria-hidden="true">
+								<img class="build-poster" src="/work/engine-engine.webp" alt="" width="1596" height="1365" />
 							</div>
 							<div class="build-bar">
 								<p class="build-ver"><b data-build-ver>v1.0</b> <span data-build-phase>Shipped</span></p>
-								<input type="range" min="0" max="1" step="0.001" value="1" aria-label="Build progress, from zero to one" data-build-range />
+								<input type="range" min="0" max="1" step="0.0005" value="1" aria-label="Build progress, from zero to one" data-build-range />
 								<button type="button" class="build-replay" data-build-replay>Replay</button>
 							</div>
 						</div>
@@ -609,6 +521,7 @@ const tokens = [
 		<script type="application/json" id="step-names" set:html={JSON.stringify(steps.map((s) => s.name))} />
 		<script>
 			import '../scripts/player.ts';
+			import '../scripts/build.ts';
 		</script>
 	</body>
 </html>

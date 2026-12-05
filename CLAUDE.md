@@ -5,7 +5,7 @@
 @GOTCHAS.md
 
 ## What this is
-Jules's personal portfolio site, planned to live at juluzu.com. A creative, effects-heavy static site: Astro, with GSAP for small animations; Three.js is installed but unused. The site is one normally scrolling page: a presentation told in seven steps, in the step-by-step format Jules designed at JigSpace, and it can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop) that share one markup and differ only in tokens. There are no case study pages yet. Hosting is not chosen.
+Jules's personal portfolio site, planned to live at juluzu.com. A creative, effects-heavy static site: Astro, with GSAP (the hero timeline) and Three.js (the hero's 3D engine). The site is one normally scrolling page: a presentation told in seven steps, in the step-by-step format Jules designed at JigSpace, and it can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop) that share one markup and differ only in tokens. There are no case study pages yet. Hosting is not chosen.
 
 ## Invariants
 - The repo is public (github.com/JulesBS/juluzu). Never commit secrets, env files, client work under NDA, or private contact details.
@@ -41,6 +41,7 @@ There are no tests and no deploy command. `main` deploys nowhere.
 - `src/logos/` — client logos as single-colour SVGs, inlined into the page. `public/logos/` holds logos that only exist as bitmaps, used as a CSS mask. A client with neither is set as text.
 - `src/styles/tokens.css` — one set of token names, four sets of values (one per surface). `src/styles/site.css` — components and one layout per surface, written only against tokens.
 - `src/scripts/player.ts` — watches which step is on screen, drives the scroll-linked pictures, switches surface, fills the token panel from the live page.
+- `src/scripts/build.ts`, `src/styles/build.css` — the hero: a product that builds itself from 0 to 1, as one timeline. `src/scripts/engine3d.ts` — its jet engine, built from code in Three.js.
 - `public/work/` — images of Jules's JigSpace work, exported from his local asset library. `public/` is served as-is.
 - `.claude/skills/` — procedures, loaded when needed.
 
