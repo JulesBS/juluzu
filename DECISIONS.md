@@ -148,3 +148,8 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Over:** The remote as a case study of its own, told as flow, wireframes, final (Jules: "I'm not sure this is very interesting"; and "The VisionOS gestures are good, but they need to be part of a cutting edge design exploration story").
 **Because:** A remote with Back and Next is a small app. Told as the consequence of inventing gestures that first-timers could not learn, it becomes the turn in a story only he has.
 
+## 2026-12-05 — The design system is told as a rebuild for AI agents
+**Chose:** A second case study, `/work/design-system`: the system grew into twelve library files; tokens came first (the live Light / Dark / Tenant panel); an agent could not pick the right component; an audit gave each of the 78 component sets a verdict (36 keep, 9 merge, 33 move out), shown as twelve real lines that filter by verdict; four rules quoted from the naming spec; three layers in two files (the Buttons sheet, the Workshop screen); a review board where a broken variant shows; three prototypes built from it. The audit, the renames, the counts and the rules come from `~/JigSpace/AI Research/jig-step-proto/design-system-naming-spec.md` (dated 2026-06-29). The home step now carries only its text, the lifted layers and a strip linking to the case study; the tokens panel and the two tiles moved into it.
+**Over:** The tokens panel and the component tiles on the home page as finished output (Jules: "just the generated buttons").
+**Because:** "I rebuilt it for AI" is his most current claim, and the audit is the proof of how: real names, real verdicts, a rule a reader can repeat.
+

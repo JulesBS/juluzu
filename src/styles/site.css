@@ -562,19 +562,7 @@ button {
 	font: 600 0.8125rem / 1.2 var(--ui-font);
 }
 
-/* the design system's upper layers: real components, then a real screen made of them */
-.layers figure {
-	aspect-ratio: 1728 / 1117;
-	background: #fff;
-}
-.layers .fit img {
-	object-fit: contain;
-	object-position: 50% 50%;
-	padding: 0 3%;
-}
-
 /* partner work: the partner's mark, what it was, one line */
-.layers,
 .partners {
 	display: grid;
 	gap: var(--tile-gap, 0.75rem);
@@ -585,7 +573,6 @@ button {
 	--tile-title: 1rem;
 	--tile-text: 0.875rem;
 }
-.layers .tile,
 .partners .tile {
 	grid-column: auto;
 	justify-content: flex-start;
@@ -1670,14 +1657,8 @@ button {
 	.mistake-stage {
 		margin-top: 0.2rem;
 	}
-	.layers {
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-	}
 	.partners {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
-	}
-	.layers,
-	.partners {
 		grid-column: 1 / -1;
 		--tile-pad: var(--tile-pad-wide, 1.4rem);
 		--tile-gap: var(--tile-gap-wide, 1rem);

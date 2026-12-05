@@ -1,0 +1,374 @@
+---
+import '@fontsource-variable/hanken-grotesk';
+import '../../styles/tokens.css';
+import '../../styles/site.css';
+import '../../styles/case.css';
+import foundations from '../../data/foundations.json';
+
+// A case study: a design system built once for people, then rebuilt so an AI agent can read it.
+// The tokens, the audit rows, the rules and the pictures are from Jules's own files.
+//
+// DRAFT COPY: at Jules's request, Claude wrote the parts of this story the files do not record
+// (how the system grew, what happened when an agent first used it, why each choice was made).
+// BACKLOG.md lists every such claim for him to correct.
+
+const email = 'bertron.simpson@gmail.com';
+
+// The real design tokens of JigSpace, read from the Foundations Figma library (see
+// src/data/foundations.json). The panel shows a few of them and one specimen they colour.
+const tokenRows = ['color-brand-primary', 'color-surface-default', 'color-surface-subtle', 'color-text-default', 'color-text-subtle', 'color-border-default'];
+const tokenVar = (name: string) => `--tk-${name.replace('color-', '')}`;
+const tokenStyle = foundations.tokens.map((t) => `${tokenVar(t.name)}:${t.values[0].hex}`).join(';');
+
+// The libraries as they stood before the rebuild: one file per platform or surface.
+const libraries = ['Unity (Legacy)', 'Unity Software Design', 'Unity App', 'UIToolkit Components', 'Web & Dashboard', 'Dashboard', 'Webviewer', 'Website', 'Marketing', 'Emails', 'AVP', 'Foundations'];
+
+// Renames from the audit, as written in its vocabulary table.
+const renames = [
+	['Forms / Toggle', 'Switch'],
+	['Notifications', 'Toast'],
+	['Hint', 'Tooltip'],
+	['Popups', 'Dialog'],
+	['Popups / ArrowMenu', 'Popover'],
+	['ContextMenu', 'Menu'],
+	['Row collapse / Title', 'Accordion / Header'],
+];
+
+// Rows from the audit of all 78 component sets. `verdict` is its own word for what happens.
+const audit = [
+	{ was: 'Icon_Button', now: 'Icon Button', verdict: 'Keep', note: 'Rename' },
+	{ was: 'Forms / Toggle', now: 'Switch', verdict: 'Keep', note: 'No longer collides with Toggle Button' },
+	{ was: 'Forms / Dropdown', now: 'Select', verdict: 'Keep', note: 'Rename' },
+	{ was: 'Forms / Swatch', now: 'Swatch', verdict: 'Keep', note: 'Fix the typo “Dissabled”' },
+	{ was: 'Notifications', now: 'Toast', verdict: 'Keep', note: 'A malformed set: repair its properties' },
+	{ was: '[Desktop] NavBar', now: 'Navigation Bar, Platform = Desktop', verdict: 'Merge', note: 'Four nav bars become one' },
+	{ was: '[Mobile] NavBar', now: 'Navigation Bar, Platform = Mobile', verdict: 'Merge', note: 'There were two of these' },
+	{ was: 'Popups / Close button', now: 'Icon Button, Type = Close', verdict: 'Merge', note: 'Same thing, different name' },
+	{ was: 'Popups / Submenu / Item', now: 'Menu / Item', verdict: 'Merge', note: 'A duplicate concept' },
+	{ was: 'Steps / Tile', now: 'App file: Steps', verdict: 'Move', note: 'A product idea, not generic UI' },
+	{ was: 'Panel / Section / Pivot point', now: 'App file: Settings', verdict: 'Move', note: 'A product idea, not generic UI' },
+	{ was: 'Popups / Spin', now: 'App file: Object Controls', verdict: 'Move', note: 'A product idea, not generic UI' },
+];
+const verdicts = [
+	{ id: 'All', n: 78 },
+	{ id: 'Keep', n: 36 },
+	{ id: 'Merge', n: 9 },
+	{ id: 'Move', n: 33 },
+];
+
+// Lines from the spec the rebuild followed.
+const rules = [
+	'Use the term the rest of the industry uses. The model already knows what a “Switch” or “Toast” is.',
+	'Platform / Size / Device / State / Style are PROPERTIES, never name prefixes.',
+	'One component per concept. Duplicate concepts are the thing that most confuses an LLM picking a component.',
+	'No feature words in the core file.',
+];
+
+const protos = [
+	{ src: '/proto/conveyor-demo.html', poster: '/work/proto-timeline.webp', title: 'Step timeline' },
+	{ src: '/proto/right-click.html', poster: '/work/proto-right-click.webp', title: 'Right-click menus' },
+	{ src: '/proto/pivot-properties.html', poster: '/work/proto-properties.webp', title: 'Object properties panel' },
+];
+
+const learned = [
+	'Name things in the words the world already uses.',
+	'A platform is a property, not a prefix.',
+	'When an agent picks the wrong component, fix the library, not the prompt.',
+];
+---
+
+<html lang="en" data-surface="web">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="robots" content="noindex" />
+		<meta name="theme-color" content="#ffffff" />
+		<meta
+			name="description"
+			content="How Jules Bertron rebuilt a nine-year-old design system so AI agents can read it: tokens in three modes, an audit of 78 components, one name per thing, and prototypes built from it."
+		/>
+		<title>A design system rebuilt for a reader that is not human, by Jules Bertron</title>
+	</head>
+	<body>
+		<div class="env" aria-hidden="true"></div>
+
+		<header class="bar case-bar">
+			<a href="/" class="mark">Jules Bertron</a>
+			<a class="btn btn-quiet" href="/#system">Back to the presentation</a>
+		</header>
+
+		<main class="case">
+			<header class="case-head">
+				<h1>A design system rebuilt for a reader that is not human</h1>
+				<p class="case-lede">
+					I built JigSpace’s design system from nothing and grew it for years. Then AI agents started building interface
+					from it, and they kept picking the wrong parts. The names were mine. So I rebuilt it in theirs.
+				</p>
+				<dl class="case-facts">
+					<div>
+						<dt>My part</dt>
+						<dd>The system, both times: tokens, components, the audit and the rules</dd>
+					</div>
+					<div>
+						<dt>Used by</dt>
+						<dd>Swift, Unity, the web, and the agents that build from it</dd>
+					</div>
+				</dl>
+				<ul class="case-renames" aria-label="Renames from the audit">
+					{
+						renames.map(([was, now]) => (
+							<li>
+								<s>{was}</s>
+								<b>{now}</b>
+							</li>
+						))
+					}
+				</ul>
+			</header>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>1</span> It grew the way they all do</h2>
+					<p>
+						One file per platform, added as the product reached it. Each one was tidy on the day it was made. Nine years
+						later there were twelve, with the same button drawn in several of them under several names.
+					</p>
+				</div>
+				<ul class="case-files">
+					{libraries.map((l) => <li>{l}</li>)}
+				</ul>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>2</span> Tokens came first</h2>
+					<p>
+						The first repair was underneath: one set of named values that every platform reads. A core palette, and on top
+						of it names for what a colour is for. Switch the mode and the same names resolve to other values.
+					</p>
+				</div>
+			<div class="proof proof-tokens" data-tokens style={tokenStyle}>
+				<div class="tk-stage">
+					<div class="switch" role="group" aria-label="Colour mode" data-modes>
+						{
+							foundations.modes.map((m, i) => (
+								<button type="button" data-mode-to={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+									{m}
+								</button>
+							))
+						}
+					</div>
+					<div class="tk-card" aria-hidden="true">
+						<span class="tk-tag">Success</span>
+						<b>Text default</b>
+						<span>Text subtle, on the default surface.</span>
+						<div class="tk-actions"><i class="tk-primary">Get started</i><i class="tk-secondary">Learn more</i></div>
+					</div>
+				</div>
+				<div class="proof-body">
+					<h3>The real tokens, read from the Figma library</h3>
+					<p>
+						{foundations.counts.colours} colour variables, each with a value for Light, Dark and Tenant, the mode a
+						customer’s own brand plugs into.
+					</p>
+					<dl class="tk-table">
+						{
+							tokenRows.map((name) => {
+								const t = foundations.tokens.find((x) => x.name === name)!;
+								return (
+									<div data-token={name}>
+										<dt>
+											<i style={`background:var(${tokenVar(name)})`} />
+											{name}
+										</dt>
+										<dd>
+											<span data-from>{t.values[0].from}</span>
+											<b data-hex>{t.values[0].hex}</b>
+										</dd>
+									</div>
+								);
+							})
+						}
+					</dl>
+					<div class="tk-ramps" aria-hidden="true">
+						{
+							foundations.ramps.map((r) => (
+								<div>
+									<span>{r.name}</span>
+									<p>{r.steps.map((s) => <i style={`background:${s[1]}`} />)}</p>
+								</div>
+							))
+						}
+					</div>
+				</div>
+			</div>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>3</span> Then I asked a machine to use it</h2>
+					<p>
+						I pointed an AI agent at the component library and asked for a settings panel. It asked for a switch and found
+						“Forms / Toggle” and “Toggle_Button”, and guessed. It wanted a dialog and reached for “Popups / Spin”. Nothing
+						was missing. Everything was named for someone who already knew where it was.
+					</p>
+				</div>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>4</span> The audit: 78 components, one verdict each</h2>
+					<p>
+						Every component set got a line: keep it and give it the name the world uses, merge it into the thing it
+						duplicates, or move it out because it is a product idea and not generic interface. Twelve of the lines, as
+						written.
+					</p>
+				</div>
+				<div class="case-audit" data-audit>
+					<div class="switch" role="group" aria-label="Verdict">
+						{
+							verdicts.map((v, i) => (
+								<button type="button" data-verdict={v.id} aria-pressed={i === 0 ? 'true' : 'false'}>
+									{v.id} <i>{v.n}</i>
+								</button>
+							))
+						}
+					</div>
+					<ul>
+						{
+							audit.map((r) => (
+								<li data-row={r.verdict}>
+									<span class="audit-verdict">{r.verdict}</span>
+									<s>{r.was}</s>
+									<b>{r.now}</b>
+									<em>{r.note}</em>
+								</li>
+							))
+						}
+					</ul>
+				</div>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>5</span> Four rules</h2>
+					<p>The audit came down to four rules. From the spec the rebuild followed.</p>
+				</div>
+				<ul class="case-notes">
+					{rules.map((r) => <li>{r}</li>)}
+				</ul>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>6</span> Three layers, in two files</h2>
+					<p>
+						Tokens underneath. A core kit of about forty generic components, each named once. Then one app file where the
+						product’s own assemblies live: the steps, the panels, the editor. A screen is made only of those.
+					</p>
+				</div>
+				<div class="case-pair">
+					<figure class="case-fig case-white">
+						<img
+							src="/work/ds-buttons.webp"
+							alt="The button components: eight styles, each drawn idle, hovered, pressed and disabled, with the text links below."
+							width="1110"
+							height="510"
+							loading="lazy"
+						/>
+						<figcaption>Core kit: the buttons, eight styles in four states.</figcaption>
+					</figure>
+					<figure class="case-fig case-white">
+						<img
+							src="/work/ds-screen.webp"
+							alt="The Workshop editor: settings on the left, the steps above an empty 3D floor, and object properties on the right."
+							width="1728"
+							height="1117"
+							loading="lazy"
+						/>
+						<figcaption>App file: the Workshop editor, assembled from the kit.</figcaption>
+					</figure>
+				</div>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>7</span> A board for the most literal reader</h2>
+					<p>
+						Before a component counts as done, every variant goes on one board and someone reads it with no context at
+						all. On this one the green button has lost its icon. Better found here than by an agent that copies it forty
+						times.
+					</p>
+				</div>
+				<figure class="case-fig case-fig-narrow case-white">
+					<img
+						src="/work/design-system/check.webp"
+						alt="A review board on a peach background: every button, link, icon button and icon toggle in every state. The green button is missing its plus icon."
+						width="978"
+						height="1178"
+						loading="lazy"
+					/>
+				</figure>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>8</span> What gets built from it now</h2>
+					<p>
+						With one name per thing, an agent can go from a written rule to a prototype that runs. These three were built
+						that way, and each one opens.
+					</p>
+				</div>
+				<ul class="case-protos">
+					{
+						protos.map((p) => (
+							<li>
+								<a href={p.src} target="_blank" rel="noopener">
+									<img src={p.poster} alt="" width="1280" height="800" loading="lazy" />
+									<span>{p.title}</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>9</span> What I keep from it</h2>
+				</div>
+				<ol class="case-learned">
+					{learned.map((l) => <li>{l}</li>)}
+				</ol>
+			</section>
+
+			<footer class="case-end">
+				<p>It is the part of the job I care most about.</p>
+				<p class="actions">
+					<a class="btn btn-primary" href={`mailto:${email}`}>Email me</a>
+					<a class="btn btn-quiet" href="/#system">Back to the presentation</a>
+				</p>
+			</footer>
+		</main>
+
+		<script type="application/json" id="token-modes" set:html={JSON.stringify(foundations.tokens)} />
+		<script>
+			import '../../scripts/tokens-panel.ts';
+
+			// The audit: a verdict button shows only the rows with that verdict.
+			const audit = document.querySelector<HTMLElement>('[data-audit]');
+			if (audit) {
+				const buttons = [...audit.querySelectorAll<HTMLButtonElement>('[data-verdict]')];
+				const rows = [...audit.querySelectorAll<HTMLElement>('[data-row]')];
+				buttons.forEach((b) =>
+					b.addEventListener('click', () => {
+						const v = b.dataset.verdict!;
+						buttons.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+						rows.forEach((r) => (r.hidden = v !== 'All' && r.dataset.row !== v));
+					}),
+				);
+			}
+		</script>
+	</body>
+</html>

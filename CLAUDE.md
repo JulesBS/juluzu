@@ -5,7 +5,7 @@
 @GOTCHAS.md
 
 ## What this is
-Jules's personal portfolio site, planned to live at juluzu.com. A creative, effects-heavy static site: Astro, with GSAP (the hero timeline) and Three.js (the hero's 3D engine). The site is one normally scrolling page: a presentation told in eight steps, in the step-by-step format Jules designed at JigSpace, and it can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop) that share one markup and differ only in tokens. Each project can have a case study page that tells how the work was made (one so far, `/work/vision-pro`). Hosting is not chosen.
+Jules's personal portfolio site, planned to live at juluzu.com. A creative, effects-heavy static site: Astro, with GSAP (the hero timeline) and Three.js (the hero's 3D engine). The site is one normally scrolling page: a presentation told in eight steps, in the step-by-step format Jules designed at JigSpace, and it can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop) that share one markup and differ only in tokens. Each project can have a case study page that tells how the work was made (two so far: `/work/vision-pro` and `/work/design-system`). Hosting is not chosen.
 
 ## Invariants
 - The repo is public (github.com/JulesBS/juluzu). Never commit secrets, env files, client work under NDA, or private contact details.
@@ -42,6 +42,7 @@ There are no tests and no deploy command. `main` deploys nowhere.
 - `src/pages/work/` — case study pages: how one piece of work was made, in the order it happened, with Jules's own working files. `src/styles/case.css` is their layout. Their pictures are in `public/work/<name>/`.
 - `src/styles/tokens.css` — one set of token names, four sets of values (one per surface). `src/styles/site.css` — components and one layout per surface, written only against tokens.
 - `src/scripts/gestures.ts` — plays the Vision Pro gesture animations (Lottie) while they are on screen; used by the home page and the case study.
+- `src/scripts/tokens-panel.ts` — the Light / Dark / Tenant switch of the real-tokens panel in the design system case study.
 - `src/scripts/player.ts` — watches which step is on screen, drives the scroll-linked pictures, switches surface, sets the browser's theme colour to match it.
 - `src/scripts/build.ts`, `src/styles/build.css` — the hero: a product that builds itself from 0 to 1, as one timeline. `src/scripts/engine3d.ts` — its jet engine, built from code in Three.js.
 - `src/data/foundations.json` — real colour tokens from Jules's Figma library, written by `tools/fig-tokens.mjs` (how to run it is at the top of the file).

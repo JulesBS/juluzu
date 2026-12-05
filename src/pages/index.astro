@@ -8,7 +8,6 @@ import audiLogo from '../logos/audi.svg?raw';
 import medtronicLogo from '../logos/medtronic.svg?raw';
 import stjudeLogo from '../logos/stjude.svg?raw';
 import snapLogo from '../logos/snap.svg?raw';
-import foundations from '../data/foundations.json';
 
 // The site is one presentation, told in steps, in the format Jules designed at JigSpace.
 // It is a normal page: every step is a section, and the page scrolls natively.
@@ -51,12 +50,6 @@ const clients = [
 	{ name: 'Alfa Romeo Sauber F1 Team', logo: '', mask: '/logos/sauber.webp', ratio: 2.306, h: 2.1 },
 	{ name: 'St. Jude Children’s Research Hospital', logo: stjudeLogo, h: 1.5 },
 ];
-
-// The real design tokens of JigSpace, read from the Foundations Figma library (see
-// src/data/foundations.json). The panel shows a few of them and one specimen they colour.
-const tokenRows = ['color-brand-primary', 'color-surface-default', 'color-surface-subtle', 'color-text-default', 'color-text-subtle', 'color-border-default'];
-const tokenVar = (name: string) => `--tk-${name.replace('color-', '')}`;
-const tokenStyle = foundations.tokens.map((t) => `${tokenVar(t.name)}:${t.values[0].hex}`).join(';');
 
 // One-off work made with a single partner. Kept short on purpose: the logo does the talking.
 const partners = [
@@ -385,89 +378,30 @@ const protos = [
 							</div>
 						</div>
 					</div>
-					<div class="proof proof-tokens" data-tokens style={tokenStyle}>
-						<div class="tk-stage">
-							<div class="switch" role="group" aria-label="Colour mode" data-modes>
-								{
-									foundations.modes.map((m, i) => (
-										<button type="button" data-mode-to={i} aria-pressed={i === 0 ? 'true' : 'false'}>
-											{m}
-										</button>
-									))
-								}
-							</div>
-							<div class="tk-card" aria-hidden="true">
-								<span class="tk-tag">Success</span>
-								<b>Text default</b>
-								<span>Text subtle, on the default surface.</span>
-								<div class="tk-actions"><i class="tk-primary">Get started</i><i class="tk-secondary">Learn more</i></div>
-							</div>
-						</div>
-						<div class="proof-body">
-							<h3>The real tokens, read from the Figma library</h3>
-							<p>
-								{foundations.counts.colours} colour variables, each with a value for Light, Dark and Tenant, the mode a
-								customer’s own brand plugs into.
-							</p>
-							<dl class="tk-table">
-								{
-									tokenRows.map((name) => {
-										const t = foundations.tokens.find((x) => x.name === name)!;
-										return (
-											<div data-token={name}>
-												<dt>
-													<i style={`background:var(${tokenVar(name)})`} />
-													{name}
-												</dt>
-												<dd>
-													<span data-from>{t.values[0].from}</span>
-													<b data-hex>{t.values[0].hex}</b>
-												</dd>
-											</div>
-										);
-									})
-								}
-							</dl>
-							<div class="tk-ramps" aria-hidden="true">
-								{
-									foundations.ramps.map((r) => (
-										<div>
-											<span>{r.name}</span>
-											<p>{r.steps.map((s) => <i style={`background:${s[1]}`} />)}</p>
-										</div>
-									))
-								}
-							</div>
-						</div>
-					</div>
-					<ul class="layers">
-						<li class="tile">
-							<figure class="fit">
-								<img
-									src="/work/ds-buttons.webp"
-									alt="The button components: eight styles, each drawn idle, hovered, pressed and disabled, with the text links below."
-									width="1110"
-									height="510"
-									loading="lazy"
-								/>
-							</figure>
-							<h3>Components</h3>
-							<p>2,879 components in 212 sets, built on those tokens. Here, the buttons: eight styles, four states.</p>
-						</li>
-						<li class="tile">
-							<figure>
-								<img
-									src="/work/ds-screen.webp"
-									alt="The Workshop editor: settings on the left, the steps above an empty 3D floor, and object properties on the right."
-									width="1728"
-									height="1117"
-									loading="lazy"
-								/>
-							</figure>
-							<h3>Screens</h3>
-							<p>The Workshop editor, assembled from those components.</p>
-						</li>
-					</ul>
+					<a class="process" href="/work/design-system">
+						<ol>
+							<li>
+								<img src="/work/design-system/check.webp" alt="" width="978" height="1178" loading="lazy" />
+								<span>The audit</span>
+							</li>
+							<li>
+								<img src="/work/ds-buttons.webp" alt="" width="1110" height="510" loading="lazy" />
+								<span>One name per thing</span>
+							</li>
+							<li>
+								<img src="/work/ds-screen.webp" alt="" width="1728" height="1117" loading="lazy" />
+								<span>Three layers</span>
+							</li>
+							<li>
+								<img src="/work/proto-properties.webp" alt="" width="1280" height="800" loading="lazy" />
+								<span>Built by agents</span>
+							</li>
+						</ol>
+						<p>
+							<b>How I rebuilt it for a reader that is not human</b>
+							<span>78 components audited, renamed and split so an AI agent picks the right one. Read the case study.</span>
+						</p>
+					</a>
 				</section>
 
 				<!-- Step 3: one-off work made with a single partner. -->
@@ -787,7 +721,6 @@ const protos = [
 			</div>
 		</dialog>
 
-		<script type="application/json" id="token-modes" set:html={JSON.stringify(foundations.tokens)} />
 		<script type="application/json" id="step-names" set:html={JSON.stringify(steps.map((s) => s.name))} />
 		<script>
 			import '../scripts/player.ts';

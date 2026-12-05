@@ -31,9 +31,8 @@
 - The hero was last checked on the iPhone, Vision Pro and Desktop surfaces before the flow, stage and engine changes of this afternoon. Recheck them.
 - Strong material found in `~/JigSpace` and not used yet: the Remote app in a hand with a Vision Pro wearer behind (`📱 Jig Remote /Marketing/1600x1200.jpg`), about 80 4K headset captures (`🥽 AVP/Renders : Imagery/AppStore Assets/Screenshots/Boosted`), the Vision Pro trailer (`Presskit/JigSpace_Presskit_2024-02`), and the web onboarding hand animations (`🎨 UI/Animations/WV Onboarding`).
 - Partner work: Jules to check the three one-line descriptions, which Claude wrote from little ("Built for the day the team showed its new car.", "3D guides, inside the Snapchat camera.", "Interactive tools to analyse a scan and explain it to the patient."). The St. Jude work has no picture; one would help.
-- Design system step: Jules to confirm what Claude inferred from the Figma files: that "Tenant" is the mode a customer's own brand plugs into; that the counts are fair to quote (114 colour variables in Foundations; 2,879 components in 212 sets in UIToolkit Components, as saved on 2026-09-01); and the two tile captions. The specimen card in the tokens panel is drawn by Claude from the tokens.
 - More real frames can be rendered from Figma the same way as the Buttons sheet and Workshop screen (UIToolkit Components file, key in `~/JigSpace/SAVE FIGMA 2026/manifest.tsv`). Already seen and good: Popover menus (node 893:21643) and the Steps component (529:7402). How many renders the connector allows a month on Jules's seats is not known; five calls worked on 2026-12-05.
-- More case studies in the same form as `/work/vision-pro`. The saved Figma files hold working material for other work (UX pages, wireframes, notes, version specs). Candidates: the design system and its rebuild for AI, nine years of one product told by year (press kits from 2020, 2022, 2023, 2024, old XD files), the St. Jude CT tools. The Design system step on the home page still shows finished output only.
+- More case studies in the same form as `/work/vision-pro` and `/work/design-system`. Candidates: nine years of one product told by year (press kits from 2020, 2022, 2023, 2024, old XD files), the St. Jude CT tools, the F1 launch.
 - The home page says Apple showed JigSpace in two keynotes. Jules's own pitch text (in his private profile export) says three, including the iPhone 12 launch and the Vision Pro reveal. Jules to say which is right.
 - The remote's wireframes name two test headsets after colleagues by first name ("Sam's AVP", "Numa's AVP"), readable at full size in `public/work/vision/remote-wires.webp`. Jules to say whether that is fine in public or should be blurred.
 
@@ -60,5 +59,18 @@ Vision Pro case study (`/work/vision-pro`):
 - Step 7: "A presenter watches the guest, not the phone" as the reason for the buttons-never-move rule. (The rule itself is quoted from his file.)
 - Step 8: the three lessons.
 - The closing line "The app and its remote are on the App Store".
+
+Design system case study (`/work/design-system`):
+- Lede: that agents "kept picking the wrong parts" and that this is why he rebuilt it.
+- Step 1: that the system grew one file per platform and that the same button was drawn in several under several names. (The twelve file names are real, from his Figma backup.)
+- Step 2: that tokens were "the first repair", and that "Tenant" is the mode a customer's own brand plugs into.
+- Step 3: the whole scene of asking an agent for a settings panel and what it picked. (The confusable names are real, from the audit.)
+- Step 4: that the audit is his. The rows, verdicts and counts (78, 36, 9, 33) are from the naming spec in his AI Research folder, which reads as written for him ("your current term"); the notes on each row are shortened by Claude.
+- Step 5: "The audit came down to four rules": the four lines are quoted from the spec, the selection is Claude's.
+- Step 6: "about forty generic components" (the spec says about 44 stay in core) and "a screen is made only of those".
+- Step 7: that every variant goes on a review board before a component counts as done, read by someone with no context. (The board is real; it is named after a colleague in the file, and the page does not name him.)
+- Step 8: that the three prototypes were built by agents from the system.
+- Step 9: the three lessons, and the closing line.
+- The counts quoted from his files as saved on 2026-09-01: 114 colour variables; in the old home page copy, 2,879 components in 212 sets (no longer shown).
 
 Left as gaps on purpose (not drafted): any number, any quote from a customer or colleague, any result for a named company.
