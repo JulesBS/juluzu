@@ -118,10 +118,11 @@ const surfaces = [
 ];
 
 // Working prototypes Jules built. Each file in public/proto is his original, unchanged.
+// A poster is a still of the prototype: phones show only that, wide screens load the live one over it.
 const protos = [
-	{ src: '/proto/conveyor-demo.html', title: 'Step timeline', text: 'Steps, transitions and animation groups, with a 3D scene to test them on.', spec: '/proto/timeline-rules.html' },
-	{ src: '/proto/right-click.html', title: 'Right-click menus', text: 'Every menu of a 3D editor, driven by written rules.', spec: '/proto/right-click-rules.html' },
-	{ src: '/proto/pivot-properties.html', title: 'Object properties panel', text: 'Every state of the panel, switchable, built from the Figma component.' },
+	{ src: '/proto/conveyor-demo.html', poster: '/work/proto-timeline.webp', title: 'Step timeline', text: 'Steps, transitions and animation groups, with a 3D scene to test them on.', spec: '/proto/timeline-rules.html' },
+	{ src: '/proto/right-click.html', poster: '/work/proto-right-click.webp', title: 'Right-click menus', text: 'Every menu of a 3D editor, driven by written rules.', spec: '/proto/right-click-rules.html' },
+	{ src: '/proto/pivot-properties.html', poster: '/work/proto-properties.webp', title: 'Object properties panel', text: 'Every state of the panel, switchable, built from the Figma component.' },
 ];
 ---
 
@@ -432,7 +433,8 @@ const protos = [
 								<li class="tile">
 									<figure class="proto proto-mini" data-proto style="--pw:1280;--ph:800">
 										<div class="proto-view">
-											<iframe src={p.src} title={p.title} loading="lazy" tabindex="-1"></iframe>
+											<img src={p.poster} alt="" width="1280" height="800" loading="lazy" />
+											<iframe data-src={p.src} title={p.title} tabindex="-1"></iframe>
 										</div>
 									</figure>
 									<h3>{p.title}</h3>

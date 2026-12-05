@@ -137,7 +137,24 @@ if (engine && engineVisual) {
 }
 
 // A live prototype is laid out at its own desktop size, then scaled to fit its frame.
+// It is heavy (a 3D scene each), so a phone keeps the still poster; a wide screen loads the
+// live one over it when it comes near the screen.
 if (protos.length) {
+	if (window.matchMedia('(min-width: 861px) and (pointer: fine)').matches) {
+		const load = new IntersectionObserver(
+			(entries) => {
+				for (const entry of entries) {
+					if (!entry.isIntersecting) continue;
+					const frame = entry.target.querySelector<HTMLIFrameElement>('iframe[data-src]');
+					if (frame) frame.src = frame.dataset.src!;
+					load.unobserve(entry.target);
+				}
+			},
+			{ rootMargin: '400px' },
+		);
+		protos.forEach((el) => load.observe(el));
+	}
+
 	const fit = new ResizeObserver((entries) => {
 		for (const entry of entries) {
 			const el = entry.target as HTMLElement;

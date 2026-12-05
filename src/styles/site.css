@@ -546,6 +546,16 @@ button {
 	overflow: hidden;
 	background: #f3f5fb;
 }
+.proto-view img {
+	display: block;
+	width: 100%;
+	height: 100%;
+	object-fit: cover;
+}
+/* The live prototype is loaded over its poster on wide screens only (see player.ts). */
+.proto iframe:not([src]) {
+	display: none;
+}
 .proto iframe {
 	position: absolute;
 	inset: 0 auto auto 0;

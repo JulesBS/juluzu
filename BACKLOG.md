@@ -19,7 +19,7 @@
 - "How I work" is text only. It could carry a picture or a short clip of a real prototype.
 - The skills tiles for systems, AI, code, motion, writing and team use small drawn pictures. Real artefacts (a Lottie file, a Figma screenshot, a Help Center article) would be stronger.
 - The Vision Pro room is drawn with gradients. A real blurred room photo would look closer to the device.
-- The prototypes in `public/proto/` load Three.js and the Inter font from public CDNs. Bundle them locally before the site goes live. Their three live previews are also heavy; swap for screenshots that load on click if the page feels slow.
+- The prototypes in `public/proto/` load Three.js and the Inter font from public CDNs. Bundle them locally before the site goes live. Phones show a still poster of each; wide screens load the live one when it nears the screen. The posters in `public/work/proto-*.webp` were rendered with headless Chrome at 1280 by 800; render them again if a prototype changes.
 - Unused images left in `public/work/`: `pb560.webp`, `desktop-pump.webp`, `ipad-reef.webp`. Delete them if they are not coming back.
 - The three project steps have one picture each. The children's hospital and Snapchat work have none; Jules may have images.
 - Hero build: frame rate measured at 60 fps in the desktop browser pane only. Check on a real phone and in Safari; if it is slow there, the first things to lower in `engine3d.ts` are the shadow map size (2048), the air particle count and the canvas pixel ratio.
