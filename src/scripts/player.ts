@@ -21,9 +21,7 @@ const protos = [...document.querySelectorAll<HTMLElement>('[data-proto]')];
 const systemVisual = document.querySelector<HTMLElement>('.visual-system')!;
 
 const N = sections.length;
-const SYSTEM_STEP = sections.findIndex((el) => el.id === 'system');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-const wide = window.matchMedia('(min-width: 861px)');
 let step = 0;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -95,9 +93,6 @@ function setStep(i: number) {
 	prev.disabled = i === 0;
 	nextLabel.textContent = i === N - 1 ? 'Back to the start' : `Next: ${names[i + 1]}`;
 
-	// The token panel opens by itself on the step that talks about tokens, and closes after.
-	// On a phone it would cover the text, so there it stays closed.
-	if (wide.matches) showInspector(i === SYSTEM_STEP);
 }
 
 /* ---------- buttons and keys: the only things that move the page ---------- */
@@ -191,12 +186,7 @@ document.addEventListener('click', (e) => {
 });
 
 /* ---------- token panel: values are read from the live page ---------- */
-
-function showInspector(show: boolean) {
-	inspector.hidden = !show;
-	root.toggleAttribute('data-tokens-open', show);
-	if (show) readTokens(false);
-}
+// The panel is only shown on the Desktop surface, docked as the app's side panel.
 
 function toHex(color: string) {
 	const m = color.match(/[\d.]+/g);

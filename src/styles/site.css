@@ -1519,10 +1519,6 @@ button {
 			inset 0.5s cubic-bezier(0.3, 0.75, 0.2, 1),
 			width 0.5s cubic-bezier(0.3, 0.75, 0.2, 1);
 	}
-	[data-surface='vision'][data-tokens-open] .shell {
-		inset: 3rem 19rem 0 0;
-		width: min(72rem, 100vw - 30rem);
-	}
 	[data-surface='vision'] .app {
 		border-radius: var(--app-radius);
 		--pad: 2.75rem;
@@ -1541,14 +1537,6 @@ button {
 	}
 	[data-surface='vision'] .step-hello {
 		padding-top: 2.5rem;
-	}
-	/* The token panel opens as a second window beside the first, turned toward you. */
-	[data-surface='vision'] .inspector {
-		inset: 3rem 2.25rem 0 auto;
-		margin: auto 0;
-		height: fit-content;
-		transform: perspective(70rem) rotateY(-9deg);
-		transform-origin: 100% 50%;
 	}
 	[data-surface='vision'] .stepper,
 	[data-surface='vision'] .steps {
