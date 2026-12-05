@@ -14,8 +14,6 @@
 - Reduced-motion mode (engine stays whole, layers stay lifted, no surface morph, buttons jump instead of gliding) is written but has not been tested with the system setting on.
 - Not yet tested on a real phone or in Safari. Check glass blur, the surface morph (View Transitions) and frame rate there.
 - Test plan agreed with Jules, not yet run: five-second test with founders or heads of product, side by side with the three reference sites, phone performance check.
-- "How I work" is text only. It could carry a picture or a short clip of a real prototype.
-- The skills tiles for systems, AI, code, motion, writing and team use small drawn pictures. Real artefacts (a Lottie file, a Figma screenshot, a Help Center article) would be stronger.
 - The Vision Pro room is drawn with gradients. A real blurred room photo would look closer to the device.
 - The prototypes in `public/proto/` load Three.js and the Inter font from public CDNs. Bundle them locally before the site goes live. Phones show a still poster of each; wide screens load the live one when it nears the screen. The posters in `public/work/proto-*.webp` were rendered with headless Chrome at 1280 by 800; render them again if a prototype changes.
 - Unused images left in `public/work/`: `pb560.webp`, `desktop-pump.webp`, `ipad-reef.webp`. Delete them if they are not coming back.
@@ -23,7 +21,7 @@
 - Hero build: Three.js adds about 170 KB (compressed) to the page, loaded on demand. Acceptable for now; revisit if the page needs to be lighter.
 - Hero build ideas not done: tabs and tools in the finished product do nothing yet; it could end by splitting into iPhone, Vision Pro and desktop versions.
 - The 3D engine is procedural and simplified (fan, two compressors, combustor, turbine, casing, cowl). A real model from Jules would look better.
-- `site.css` still holds styles for the old flat engine picture (`.engine`, `.eng-*`), now unused. Remove them.
+- `site.css` holds styles nothing uses any more: the old flat engine picture (`.engine`, `.eng-*`), the drawn skill pictures (`.tile-art`, `.art-*`, `.tile-product` and its siblings) and the old How I work list (`.how`). Remove them.
 - Hero build is about twenty-two seconds long. That is long for a first screen. If people leave before the engine, shorten research, layout and the dark-mode hold (`HOLD` in `build.ts`) first.
 - Hero build: the frame rate dips to about 55 for a moment while the token sheet types itself in. Fine on this Mac; check on slower machines.
 - iPhone surface: the status bar shows the time and the island only. Signal and battery icons would finish it.
@@ -83,5 +81,10 @@ Nine years case study (`/work/nine-years`):
 - 2023 and 2024: the wording; the keynote and the launch are public.
 - 2026: "third way of making it".
 - The lede, the three lines under "What nine years gives you" (including "the audience changed three times"), and the closing line.
+
+What I do and How I work (home page):
+- What I do: the three added skills (Illustration, 3D rendering, Things you can hold) and their lines; that the render, the compass and the "What's new" visual are his own work; "Team merch, down to an engraved compass"; and using the review board as the picture for Leading a team.
+- How I work: "The work goes through the same four moves every time"; that a reviewer checks every set of rules; "Three that came out of those rules" for the prototypes. The quoted lines are real: the rules are from `public/proto/right-click-rules.html` and `timeline-rules.html`, the reviewer's lines from his reviewer skill file, the brief from the `CLAUDE.md` of his step-viewer prototype.
+- Next step: "in English or French" and "happiest in a small team making something new" moved here from the old How I work list.
 
 Left as gaps on purpose (not drafted): any number, any quote from a customer or colleague, any result for a named company.

@@ -158,3 +158,8 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Over:** Telling the nine years in a paragraph, or as a static timeline. The hero promises zero to one with an invented product; this shows the real one, and it moves the same way (a slider).
 **Because:** Staying nine years is the claim nobody else can make, and the pictures by year exist. The pictures and their dates are from his files; what happened at each stop is drafted.
 
+## 2026-12-05 — What I do and How I work are shown with real artefacts
+**Chose:** What I do is twelve equal tiles, each with a real artefact from Jules's files: product screens, the editor, the Buttons sheet, renames from the audit, a prototype that opens, a gesture animation that plays, the 2019 pencil sketch, the App Store page, a "What's new" visual, a render, an engraved compass, the review board. Three were added (Illustration, 3D rendering, Things you can hold); tiles that have a case study or a prototype behind them are links. How I work is four moves in order, each with the real file beside it: three rules quoted from his rules documents, the literal reviewer's checklist quoted from his reviewer skill, three lines from a brief he gave an agent, then the three prototypes.
+**Over:** Six tiles with small drawn pictures standing in for skills, and four statements about how he works with nothing behind them.
+**Because:** The same lesson as the case studies: a claim lands when the thing itself is next to it. The reviewer is modelled on a colleague and is not named on the page.
+

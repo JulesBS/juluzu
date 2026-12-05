@@ -78,55 +78,21 @@ const partners = [
 	},
 ];
 
+// What the job covered, each with a real artefact from Jules's files. `kind` says what the
+// tile shows: a picture, a playing gesture animation, or renames from the design system audit.
 const range = [
-	{
-		id: 'product',
-		title: 'Product design, end to end',
-		text: 'Research, flows, UI, specs and QA for every release, working directly with the founders and engineers.',
-		img: { src: '/work/explore.webp', w: 1300, h: 992 },
-	},
-	{
-		id: 'spatial',
-		title: '3D and spatial interaction',
-		text: 'Editors, gestures and AR controls that people who are not 3D artists can use.',
-		img: { src: '/work/editor-car.webp', w: 1300, h: 992 },
-	},
-	{
-		id: 'systems',
-		title: 'Design systems',
-		text: 'From Adobe XD to Figma to tokens shared by Swift, Unity and the web.',
-	},
-	{
-		id: 'ai',
-		title: 'Designing with AI',
-		text: 'A three-layer Figma system that AI agents prototype and build from.',
-	},
-	{
-		id: 'code',
-		title: 'Prototyping in code',
-		text: 'SwiftUI, Unity UI Toolkit, HTML and CSS. I built this site with AI agents.',
-	},
-	{
-		id: 'motion',
-		title: 'Motion',
-		text: 'Lottie animations, transitions and onboarding.',
-	},
-	{
-		id: 'brand',
-		title: 'Brand and marketing',
-		text: 'App Store pages, the website, pitch decks, launch visuals and team merch.',
-		img: { src: '/work/store-iphone.webp', w: 1400, h: 647 },
-	},
-	{
-		id: 'writing',
-		title: 'UX writing',
-		text: 'In-app copy, the Help Center and release notes.',
-	},
-	{
-		id: 'team',
-		title: 'Leading a team',
-		text: 'Hired and mentored two designers. Set up critiques and developer handoff.',
-	},
+	{ title: 'Product design, end to end', text: 'Research, flows, UI, specs and QA for every release, with the founders and engineers.', img: { src: '/work/explore.webp', w: 1300, h: 992 } },
+	{ title: '3D and spatial interaction', text: 'Editors, gestures and AR controls that people who are not 3D artists can use.', img: { src: '/work/editor-car.webp', w: 1300, h: 992 }, href: '/work/vision-pro' },
+	{ title: 'Design systems', text: 'From Adobe XD to Figma to tokens shared by Swift, Unity and the web.', img: { src: '/work/ds-buttons.webp', w: 1110, h: 510, fit: true }, href: '/work/design-system' },
+	{ title: 'Designing with AI', text: 'A library renamed and split so AI agents pick the right component.', kind: 'renames', href: '/work/design-system' },
+	{ title: 'Prototyping in code', text: 'SwiftUI, Unity UI Toolkit, HTML and CSS. This one runs: open it.', img: { src: '/work/proto-timeline.webp', w: 1280, h: 800 }, href: '/proto/conveyor-demo.html', out: true },
+	{ title: 'Motion', text: 'Lottie animations, transitions and onboarding. This is one of the Vision Pro hints.', kind: 'gesture' },
+	{ title: 'Illustration', text: 'In pencil first, then in colour. The 2019 welcome screen.', img: { src: '/work/years/2019-sketch.webp', w: 1616, h: 600 }, href: '/work/nine-years' },
+	{ title: 'Brand and marketing', text: 'App Store pages, the website, pitch decks and launch visuals.', img: { src: '/work/store-iphone.webp', w: 1400, h: 647, fit: true } },
+	{ title: 'UX writing', text: 'In-app copy, the Help Center, and every release’s “What’s new”.', img: { src: '/work/range/whats-new.webp', w: 1200, h: 740 } },
+	{ title: '3D rendering', text: 'Product renders for launches, press kits and the App Store.', img: { src: '/work/range/render.webp', w: 1200, h: 675 } },
+	{ title: 'Things you can hold', text: 'Team merch, down to an engraved compass.', img: { src: '/work/range/merch.webp', w: 1200, h: 594 } },
+	{ title: 'Leading a team', text: 'Hired and mentored two designers. Set up critiques and developer handoff.', img: { src: '/work/design-system/check.webp', w: 978, h: 1178 } },
 ];
 
 // The mistakes, in the order of the build at the top of the page: each one is filed under the
@@ -167,11 +133,42 @@ const mistakes = [
 
 const tools = ['Figma', 'Xcode and SwiftUI', 'Unity UI Toolkit', 'Affinity Designer', 'Illustrator', 'Claude Code', 'Codex'];
 
-const how = [
-	'I write behaviour down as rules, then ask people to break them before anything is built.',
-	'When the right tool does not exist, I build it.',
-	'I brief AI agents like junior designers: a tight scope, clear examples, and I check the work.',
-	'English and French. Happiest in a small team making something new.',
+// How the work gets made, in the order it happens: a rule, someone to break it, a brief, a build.
+// Every line in a card is quoted from Jules's own files (his rules documents, his reviewer
+// checklist, a brief he gave an agent).
+const habits = [
+	{
+		title: 'I write behaviour down as rules.',
+		text: 'A screen shows one state. A rule covers all of them. These three are from the Workshop’s rules.',
+		file: 'right-click-rules, timeline-rules',
+		lines: [
+			'Right-clicking on an unselected object ALWAYS selects it first, then shows its context menu.',
+			'There is always exactly one focus step (never none).',
+			'Clicking a handle when in Default mode auto-enters Edit mode.',
+		],
+		link: { href: '/proto/right-click-rules.html', label: 'Read the rules' },
+	},
+	{
+		title: 'Then someone tries to break them.',
+		text: 'A reviewer whose only job is to take every word literally. This is the checklist they work from.',
+		file: 'the literal reviewer',
+		lines: [
+			'Zero common sense. If it’s not written, it doesn’t exist.',
+			'Two possible interpretations = two bugs.',
+			'What happens at 0? At 1? At the boundary? When two rules conflict?',
+		],
+		marks: ['Breaks stuff', 'Gonna ask about this', 'Gap', 'Nitpick'],
+	},
+	{
+		title: 'I brief AI agents like junior designers.',
+		text: 'A tight scope, the vocabulary spelled out, and I check the work. From a brief I gave one.',
+		file: 'CLAUDE.md',
+		lines: [
+			'A single-page interactive 3D step viewer prototype. This is a UI/UX research prototype.',
+			'focusStep: the “anchor” step for multi-selection (like active cell in Google Sheets).',
+			'Everything is contained in index.html.',
+		],
+	},
 ];
 
 // The hand gestures of the Vision Pro app, as its own tutorial draws them. Each file in
@@ -552,42 +549,25 @@ const protos = [
 					<ul class="range">
 						{
 							range.map((r) => (
-								<li class={`tile tile-${r.id}`}>
+								<li class="tile">
 									{r.img && (
-										<figure>
+										<figure class:list={{ fit: r.img.fit }}>
 											<img src={r.img.src} alt="" width={r.img.w} height={r.img.h} loading="lazy" />
 										</figure>
 									)}
-									{r.id === 'systems' && (
-										<div class="tile-art art-systems" aria-hidden="true">
-											<i /><i /><i /><i /><b>Aa</b>
-										</div>
+									{r.kind === 'gesture' && (
+										<figure class="well">
+											<div class="gesture" data-gesture="/work/gestures/pull-apart.json" aria-hidden="true" />
+										</figure>
 									)}
-									{r.id === 'ai' && (
-										<div class="tile-art art-ai" aria-hidden="true">
-											<i>Tokens</i><i>Components</i><i>Screens</i>
-										</div>
+									{r.kind === 'renames' && (
+										<figure class="well well-dark" aria-hidden="true">
+											<p><s>Forms / Toggle</s> <b>Switch</b></p>
+											<p><s>Notifications</s> <b>Toast</b></p>
+											<p><s>Hint</s> <b>Tooltip</b></p>
+										</figure>
 									)}
-									{r.id === 'code' && (
-										<pre class="tile-art art-code" aria-hidden="true">{`Button("Next step") {\n  step += 1\n}\n.buttonStyle(.jig)`}</pre>
-									)}
-									{r.id === 'motion' && (
-										<div class="tile-art art-motion" aria-hidden="true">
-											<i /><i /><i />
-										</div>
-									)}
-									{r.id === 'writing' && (
-										<div class="tile-art art-writing" aria-hidden="true">
-											<s>An error occurred.</s>
-											<span>This file is too big. Try one under 100 MB.</span>
-										</div>
-									)}
-									{r.id === 'team' && (
-										<div class="tile-art art-team" aria-hidden="true">
-											<i /><i /><i />
-										</div>
-									)}
-									<h3>{r.title}</h3>
+									<h3>{r.href ? <a href={r.href} target={r.out ? '_blank' : undefined} rel={r.out ? 'noopener' : undefined}>{r.title}</a> : r.title}</h3>
 									<p>{r.text}</p>
 								</li>
 							))
@@ -632,13 +612,44 @@ const protos = [
 					<div class="text">
 						<h2>How I work.</h2>
 						<p>
-							I work in Xcode, Unity and the browser myself, so what I design can be built. When a mock-up cannot answer the
-							question, I build the behaviour and hand engineers something that runs.
+							I work in Xcode, Unity and the browser myself, so what I design can be built. The work goes through the same
+							four moves every time.
 						</p>
 					</div>
-					<ul class="how">
-						{how.map((l) => <li>{l}</li>)}
-					</ul>
+					<ol class="habits">
+						{
+							habits.map((h) => (
+								<li>
+									<div class="habit-text">
+										<h3>{h.title}</h3>
+										<p>{h.text}</p>
+										{h.link && (
+											<a href={h.link.href} target="_blank" rel="noopener">
+												{h.link.label}
+											</a>
+										)}
+									</div>
+									<div class="habit-card">
+										<p class="habit-file">{h.file}</p>
+										<ul>
+											{h.lines.map((l) => <li>{l}</li>)}
+										</ul>
+										{h.marks && (
+											<p class="habit-marks">
+												{h.marks.map((m, i) => <span data-mark={i}>{m}</span>)}
+											</p>
+										)}
+									</div>
+								</li>
+							))
+						}
+						<li class="habit-build">
+							<div class="habit-text">
+								<h3>And I hand over something that runs.</h3>
+								<p>When a mock-up cannot answer the question, I build the behaviour. Three that came out of those rules.</p>
+							</div>
+						</li>
+					</ol>
 					<ul class="protos">
 						{
 							protos.map((p) => (
@@ -668,8 +679,9 @@ const protos = [
 					<div class="text">
 						<h2>Next step: talk.</h2>
 						<p>
-							I’m open to founding, lead and senior product design roles, remote from Osaka. If you are going from zero to one,
-							I have already made the mistakes.
+							I’m open to founding, lead and senior product design roles, remote from Osaka, in English or French. I am
+							happiest in a small team making something new. If you are going from zero to one, I have already made the
+							mistakes.
 						</p>
 						<p class="actions">
 							{contact.email && <a class="btn btn-primary" href={`mailto:${contact.email}`}>Email me</a>}
