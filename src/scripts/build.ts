@@ -120,10 +120,11 @@ function init(build: HTMLElement) {
 			${head(36, 104, 'Colour')}
 			${TOKEN_COLOURS.map(([name, v, hex], i) => put('sw', 36 + (i % 3) * 170, 134 + Math.floor(i / 3) * 168, 150, 148, `<i style="background:var(${v})"></i><span>${name}</span><b>${hex}</b>`)).join('')}
 			${head(580, 104, 'Type')}
-			${put('spec spec-display', 580, 134, 492, 92, '<span>Jet engine</span><b>Display 64 / 700</b>')}
-			${put('spec spec-title', 580, 236, 492, 66, '<span>Jet engine</span><b data-tok-title>Title 40 / 400</b>')}
-			${put('spec spec-body', 580, 312, 492, 48, '<span>Air is pulled in by the fan.</span><b>Body 24 / 500</b>')}
-			${put('spec spec-label', 580, 370, 492, 36, '<span>Step 1 of 6</span><b>Label 16 / 600</b>')}
+			${put('spec spec-display', 580, 134, 492, 92, '<span>Header title</span><b>64 / 750</b>')}
+			${put('spec spec-title', 580, 236, 492, 66, '<span>Heading 1</span><b data-tok-title>40 / 400</b>')}
+			${put('spec spec-h2', 580, 312, 492, 52, '<span>Heading 2</span><b>28 / 650</b>')}
+			${put('spec spec-body', 580, 374, 492, 44, '<span>Body text</span><b>20 / 500</b>')}
+			${put('spec spec-label', 580, 428, 492, 34, '<span>Label</span><b>16 / 600</b>')}
 			${head(36, 492, 'Icons')}
 			${TOOL_ICONS.map((d, i) => put('ic', 36 + i * 80, 522, 64, 64, icon(d), i % 2 === 0)).join('')}
 			${head(580, 492, 'Space')}
@@ -136,6 +137,12 @@ function init(build: HTMLElement) {
 		</div></div>`,
 	);
 	const tokp = rail.querySelector<HTMLElement>('.tokp')!;
+	// where each kind of thing starts in `picks`
+	const P_SPEC = 6;
+	const P_ICON = P_SPEC + 5;
+	const P_GAP = P_ICON + 3;
+	const P_RAD = P_GAP + 1;
+	const P_PILL = P_RAD + 1;
 	// WCAG contrast between two colours, so the badges shown in dark mode are true for these values.
 	const luminance = (hex: string) => {
 		const [r, g, b] = [1, 3, 5].map((i) => {
@@ -151,7 +158,7 @@ function init(build: HTMLElement) {
 	const specs = [...tokp.querySelectorAll<HTMLElement>('.spec')];
 	specs.forEach((sp, i) => {
 		// the label style is set in the muted colour, the others in ink; all on the dark surface
-		const ratio = contrast(TOKEN_COLOURS[i === 3 ? 3 : 2][3], TOKEN_COLOURS[1][3]);
+		const ratio = contrast(TOKEN_COLOURS[i === 4 ? 3 : 2][3], TOKEN_COLOURS[1][3]);
 		sp.insertAdjacentHTML('beforeend', `<em class="cr">${ratio}:1 AA</em>`);
 	});
 	TOOL_ICONS.forEach((d, i) => node(`tool${i}`, 'tool', icon(d), '', rail));
@@ -602,22 +609,22 @@ function init(build: HTMLElement) {
 	// type: the title gets its weight
 	content('title', 5.35);
 	type(nodes.title.querySelector('span'), 5.35);
-	work('type', 7, 5.5, 0.6);
+	work('type', P_SPEC + 1, 5.5, 0.6);
 	tl.to([nodes.title, rail], { '--tw': 700, '--tl': '-0.025em', duration: 0.3 }, 5.7);
-	work('type', 6, 6.15, 0.25);
+	work('type', P_SPEC, 6.15, 0.25);
 	// spacing: 24 becomes 16, on the sheet and in the interface
 	gsap.set(meas2, { x: 1144, y: 470 });
 	tl.to(meas2, { opacity: 1, duration: 0.15 }, 5.75).to(meas2, { opacity: 0, duration: 0.2 }, 6.25);
 	tl.to(st, { gap: 16, duration: 0.4, ease: 'power2.inOut' }, 5.95);
 	tl.to(meas2, { x: 1148, '--mw': '16px', duration: 0.4, ease: 'power2.inOut' }, 5.95);
-	work('spacing', 13, 5.75, 0.6);
+	work('spacing', P_GAP, 5.75, 0.6);
 	at('spacing', 6.4, 1148, 500);
 	follow('rail', SHEET_TIGHT, 5.95, 0.4);
 	(['stage', 'steps', 'panel', 'caption'] as const).forEach((id) => follow(id, L2b[id], 5.95, 0.4));
-	work('grid', 14, 5.9, 0.3);
-	work('structure', 10, 5.3, 0.3);
-	work('layout', 15, 5.6, 0.3);
-	work('layout', 17, 6.1, 0.3);
+	work('grid', P_RAD, 5.9, 0.3);
+	work('structure', P_ICON, 5.3, 0.3);
+	work('layout', P_PILL, 5.6, 0.3);
+	work('layout', P_PILL + 2, 6.1, 0.3);
 
 	// 6.3  Dark mode. The switch is on the sheet; the whole interface follows, and the panel on the
 	// right shows the CSS behind it. The timeline holds here (see HOLD) while the values change,
@@ -853,8 +860,8 @@ function init(build: HTMLElement) {
 	// In dark mode four cursors have a job, and each waits where its job starts.
 	const ROLE_SPOT: Record<string, [number, number]> = {
 		theme: SWITCH,
-		a11y: [picks[6].x + 120, picks[6].y + 20],
-		components: [picks[15].x, picks[15].y + 8],
+		a11y: [picks[P_SPEC].x + 120, picks[P_SPEC].y + 20],
+		components: [picks[P_PILL].x, picks[P_PILL].y + 8],
 		jules: [1300, 200],
 	};
 	cast.forEach((c) => {
@@ -958,9 +965,9 @@ function init(build: HTMLElement) {
 
 	// Contrast: a ratio appears beside each text style as it is checked
 	specs.forEach((sp, i) => {
-		const t = 0.4 + i * 0.26;
-		go('a11y', picks[6 + i].x + 120, picks[6 + i].y + 16, t - 0.14);
-		choose('a11y', 6 + i, t, 0.22);
+		const t = 0.38 + i * 0.22;
+		go('a11y', picks[P_SPEC + i].x + 120, picks[P_SPEC + i].y + 16, t - 0.14);
+		choose('a11y', P_SPEC + i, t, 0.2);
 		dark.to(sp.querySelector('.cr'), { '--cr': 1, duration: 0.18, ease: 'back.out(2.5)' }, t + 0.08);
 	});
 	go('a11y', ROLE_SPOT.a11y[0], ROLE_SPOT.a11y[1], END_HOLD - 0.4, 0.4);
@@ -968,9 +975,9 @@ function init(build: HTMLElement) {
 	// Components: the buttons are pressed, the toggle flipped
 	[0, 1, 2].forEach((k) => {
 		const t = 0.5 + k * 0.3;
-		go('components', picks[15 + k].x, picks[15 + k].y + 8, t - 0.14);
-		choose('components', 15 + k, t, 0.2);
-		dark.to(pick(15 + k), { scale: 0.92, duration: 0.07, yoyo: true, repeat: 1 }, t);
+		go('components', picks[P_PILL + k].x, picks[P_PILL + k].y + 8, t - 0.14);
+		choose('components', P_PILL + k, t, 0.2);
+		dark.to(pick(P_PILL + k), { scale: 0.92, duration: 0.07, yoyo: true, repeat: 1 }, t);
 	});
 	{
 		const toggle = tokp.querySelector<HTMLElement>('.made .ctl-toggle')!;
@@ -1085,7 +1092,7 @@ function init(build: HTMLElement) {
 			else if (dk >= flipAt(i) && t < TF + 0.03) v = TOKEN_COLOURS[i][3];
 			if (b.textContent !== v) b.textContent = v;
 		});
-		tokTitle.textContent = t < 5.85 ? 'Title 40 / 400' : 'Title 40 / 700';
+		tokTitle.textContent = t < 5.85 ? '40 / 400' : '40 / 700';
 		tokGap.textContent = String(Math.round(st.gap));
 		tokp.style.setProperty('--gapv', `${st.gap.toFixed(1)}px`);
 		tokMode.textContent = t >= 6.34 && t < TF + 0.03 ? 'Dark' : 'Light';

@@ -510,8 +510,12 @@
 	font: var(--tw, 400) 40px / 1.4 var(--font-read);
 	letter-spacing: var(--tl, 0em);
 }
+.spec-h2 span {
+	font: 650 28px / 1.6 var(--font-read);
+	letter-spacing: -0.02em;
+}
 .spec-body span {
-	font: 500 24px / 1.7 var(--font-read);
+	font: 500 20px / 1.8 var(--font-read);
 }
 .spec-label span {
 	font: 600 16px / 2 var(--font-read);
