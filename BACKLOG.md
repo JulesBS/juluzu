@@ -28,3 +28,4 @@
 - The 3D engine is procedural and simplified (fan, two compressors, combustor, turbine, casing, cowl). A real model from Jules would look better.
 - `site.css` still holds styles for the old flat engine picture (`.engine`, `.eng-*`), now unused. Remove them.
 - Hero build is about eighteen seconds long. If people leave before the engine, shorten the research and layout phases first.
+- iPhone surface: the status bar shows the time and the island only. Signal and battery icons would finish it.

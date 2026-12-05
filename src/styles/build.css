@@ -14,8 +14,23 @@
 	display: grid;
 	place-items: center;
 }
+/* Narrow (a phone, the iPhone frame): the build takes the full width and its own height. */
+.step > .visual-hero {
+	height: auto;
+	container-type: inline-size;
+}
 .build {
-	width: min(100cqw, calc((100cqh - 6.2rem) * 1.6));
+	width: 100%;
+}
+/* Wide: it fits the height it is given, so the whole first screen stays in view. */
+@container app (min-width: 760px) {
+	.step > .visual-hero {
+		height: var(--visual-h);
+		container-type: size;
+	}
+	.build {
+		width: min(100cqw, calc((100cqh - 6.2rem) * 1.6));
+	}
 }
 .build-view {
 	position: relative;
@@ -1261,6 +1276,13 @@
 }
 /* In a narrow app (a phone, or the iPhone frame) the stage name gives its room to the slider. */
 @container app (max-width: 759px) {
+	.build-prompt {
+		align-items: flex-start;
+		height: auto;
+		min-height: 3.6rem;
+		white-space: normal;
+		font-size: 0.9375rem;
+	}
 	.build-ver {
 		width: 2.6rem;
 	}

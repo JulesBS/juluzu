@@ -1200,6 +1200,9 @@ button {
 .how {
 	grid-template-columns: minmax(0, 1fr);
 }
+.art-code {
+	font-size: 0.6875rem;
+}
 .engine {
 	--obj-w: 108cqw;
 	--obj-h: 104cqh;
@@ -1288,6 +1291,9 @@ button {
 	}
 	.how {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+	.art-code {
+		font-size: 0.8125rem;
 	}
 	.engine {
 		--obj-w: 118cqw;
@@ -1450,8 +1456,29 @@ button {
 		grid-row: 1;
 		background: var(--app-bg);
 		border-radius: calc(var(--app-radius) - 0.7rem) calc(var(--app-radius) - 0.7rem) 0 0;
-		padding-top: 2.5rem;
 		scrollbar-width: none;
+	}
+	/* The status bar: the time, the island, and the page scrolling underneath. */
+	[data-surface='ios'] .app::before {
+		content: '9:41';
+		position: sticky;
+		top: 0;
+		z-index: 4;
+		display: block;
+		height: 3rem;
+		margin-bottom: 0.25rem;
+		padding: 0.95rem 0 0 2.1rem;
+		box-sizing: border-box;
+		background:
+			radial-gradient(0.875rem at 0.875rem 50%, #000 98%, transparent) calc(50% - 2.325rem) 0.6rem / 1.75rem 1.75rem no-repeat,
+			radial-gradient(0.875rem at 0.875rem 50%, #000 98%, transparent) calc(50% + 2.325rem) 0.6rem / 1.75rem 1.75rem no-repeat,
+			linear-gradient(#000, #000) 50% 0.6rem / 4.65rem 1.75rem no-repeat,
+			linear-gradient(rgb(242 242 247 / 0.92), rgb(242 242 247 / 0.78));
+		border-radius: 0;
+		backdrop-filter: blur(14px) saturate(1.6);
+		-webkit-backdrop-filter: blur(14px) saturate(1.6);
+		color: #000;
+		font: 600 0.9375rem / 1 var(--font-system);
 	}
 	[data-surface='ios'] .steps {
 		grid-row: 2;
@@ -1495,11 +1522,14 @@ button {
 	}
 
 	/* Vision Pro: a glass window in a room, with its controls as ornaments */
+	[data-surface='vision'] {
+		--frame-h: min(40rem, 100svh - 13rem);
+	}
 	[data-surface='vision'] .shell {
 		inset: 3rem 0 0 0;
 		margin: auto;
 		width: min(72rem, 100vw - 13rem);
-		height: min(40rem, 100svh - 13rem);
+		height: var(--frame-h);
 		grid-template-rows: minmax(0, 1fr);
 		transition:
 			inset 0.5s cubic-bezier(0.3, 0.75, 0.2, 1),
@@ -1513,9 +1543,20 @@ button {
 		border-radius: var(--app-radius);
 		--pad: 2.75rem;
 		--step-pad-wide: 3.25rem;
-		--visual-hero: 24rem;
+		--visual-hero: calc(var(--frame-h) - 16.5rem);
 		--visual-wide: 22rem;
 		scrollbar-width: none;
+		/* content fades out at the window's edges instead of being cut */
+		-webkit-mask-image: linear-gradient(transparent, #000 2rem, #000 calc(100% - 4rem), transparent);
+		mask-image: linear-gradient(transparent, #000 2rem, #000 calc(100% - 4rem), transparent);
+	}
+	/* One step fills the window, the way a visionOS app shows one thing at a time. */
+	[data-surface='vision'] .step {
+		min-height: var(--frame-h);
+		padding-bottom: 4.75rem;
+	}
+	[data-surface='vision'] .step-hello {
+		padding-top: 2.5rem;
 	}
 	/* The token panel opens as a second window beside the first, turned toward you. */
 	[data-surface='vision'] .inspector {
@@ -1575,6 +1616,11 @@ button {
 		grid-template-columns: 13.5rem minmax(0, 1fr);
 		grid-template-rows: minmax(0, 1fr) auto;
 		grid-template-areas: 'steps app' 'steps stepper';
+	}
+	[data-surface='desktop'] .app,
+	[data-surface='desktop'] .steps {
+		scrollbar-color: #3f4147 transparent;
+		scrollbar-width: thin;
 	}
 	[data-surface='desktop'] .app {
 		grid-area: app;

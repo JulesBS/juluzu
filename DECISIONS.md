@@ -75,3 +75,8 @@ Under the picture, one line shows what Jules is asking for at each moment ("Step
 **Chose:** Keep the sticky notes, the user flow and the six step captions as Claude wrote them: plausible for a 3D presentation tool, not taken from real research.
 **Over:** Replacing them with Jules's real findings and flow.
 **Because:** Jules's call. They illustrate how he works; the page does not present them as a case study.
+
+## 2026-12-05 — On Vision Pro, one step fills the window
+**Chose:** On the wide Vision Pro surface each step is at least as tall as the glass window, and content fades out at the window's top and bottom edges. The window still scrolls natively.
+**Over:** Steps at their natural height, which left the next step's heading cut off under the bottom ornament.
+**Because:** A visionOS window shows one thing at a time. The iPhone surface got a status bar the page scrolls under, and Desktop got dark scrollbars, for the same reason: each surface should feel like its platform.
