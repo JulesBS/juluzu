@@ -8,7 +8,6 @@ import gsap from 'gsap';
 const root = document.documentElement;
 const app = document.querySelector<HTMLElement>('[data-app]')!;
 const inspector = document.querySelector<HTMLElement>('[data-inspector]')!;
-const tokensToggle = document.querySelector<HTMLButtonElement>('[data-tokens-toggle]')!;
 const prev = document.querySelector<HTMLButtonElement>('[data-prev]')!;
 const next = document.querySelector<HTMLButtonElement>('[data-next]')!;
 const nextLabel = document.querySelector<HTMLElement>('[data-next-label]')!;
@@ -96,10 +95,9 @@ function setStep(i: number) {
 	prev.disabled = i === 0;
 	nextLabel.textContent = i === N - 1 ? 'Back to the start' : `Next: ${names[i + 1]}`;
 
-	// The token panel opens by itself on the step that talks about tokens, and closes after,
-	// unless the visitor opened or closed it by hand.
-	// On a phone it would cover the text, so there it only opens by hand.
-	if (!inspectorPinned && wide.matches) showInspector(i === SYSTEM_STEP);
+	// The token panel opens by itself on the step that talks about tokens, and closes after.
+	// On a phone it would cover the text, so there it stays closed.
+	if (wide.matches) showInspector(i === SYSTEM_STEP);
 }
 
 /* ---------- buttons and keys: the only things that move the page ---------- */
@@ -194,19 +192,11 @@ document.addEventListener('click', (e) => {
 
 /* ---------- token panel: values are read from the live page ---------- */
 
-let inspectorPinned = false;
-
 function showInspector(show: boolean) {
 	inspector.hidden = !show;
 	root.toggleAttribute('data-tokens-open', show);
-	tokensToggle.setAttribute('aria-expanded', String(show));
 	if (show) readTokens(false);
 }
-
-tokensToggle.addEventListener('click', () => {
-	inspectorPinned = true;
-	showInspector(Boolean(inspector.hidden));
-});
 
 function toHex(color: string) {
 	const m = color.match(/[\d.]+/g);

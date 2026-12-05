@@ -154,8 +154,7 @@ const tokens = [
 			<style>
 				.stepper,
 				.steps,
-				.inspector,
-				[data-tokens-toggle] {
+				.inspector {
 					display: none !important;
 				}
 			</style>
@@ -176,7 +175,6 @@ const tokens = [
 						))
 					}
 				</div>
-				<button type="button" class="chip" data-tokens-toggle aria-expanded="false" aria-controls="inspector">Tokens</button>
 			</div>
 		</header>
 
@@ -271,7 +269,7 @@ const tokens = [
 						</p>
 						<p>
 							It is the part of the job I care most about, and I know what breaks at scale. This site runs on the same idea:
-							open Tokens at the top, then switch surface.
+							switch surface and its tokens change with it.
 						</p>
 						<div class="switch" role="group" aria-label="Surface" data-switch>
 							{

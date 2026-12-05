@@ -98,22 +98,6 @@ button {
 	color: var(--seg-on-ink);
 	box-shadow: var(--seg-on-shadow);
 }
-.chip {
-	min-height: calc(var(--seg-h) + 6px);
-	padding: 0 1em;
-	border-radius: var(--seg-radius);
-	background: var(--seg-bg);
-	box-shadow: inset 0 0 0 1.5px var(--seg-border);
-	color: var(--seg-ink);
-	font: var(--ui-weight) 0.875rem / 1 var(--ui-font);
-	backdrop-filter: var(--panel-blur);
-	-webkit-backdrop-filter: var(--panel-blur);
-}
-.chip[aria-expanded='true'] {
-	background: var(--seg-on-bg);
-	color: var(--seg-on-ink);
-}
-
 /* ---------- buttons ---------- */
 .btn {
 	position: relative;
@@ -1698,9 +1682,6 @@ button {
 		border-radius: 0;
 		box-shadow: none;
 		border-left: 1px solid var(--panel-line);
-	}
-	[data-surface='desktop'] [data-tokens-toggle] {
-		display: none;
 	}
 }
 
