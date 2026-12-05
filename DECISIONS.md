@@ -80,3 +80,8 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Chose:** On the wide Vision Pro surface each step is at least as tall as the glass window, and content fades out at the window's top and bottom edges. The window still scrolls natively.
 **Over:** Steps at their natural height, which left the next step's heading cut off under the bottom ornament.
 **Because:** A visionOS window shows one thing at a time. The iPhone surface got a status bar the page scrolls under, and Desktop got dark scrollbars, for the same reason: each surface should feel like its platform.
+
+## 2026-12-05 — The 3D stage is flat, with a dotted floor
+**Chose:** The editor's 3D view has a flat light background and a floor of dots running back to a horizon. The engine's shadow falls on it.
+**Over:** A soft blue-grey gradient backdrop with a faint line grid.
+**Because:** Jules: "The final scene is a bit too AI-slop. Have a dotted grid on the floor instead of the whole page gradient." A first try at a heat-tinted combustor using an iridescent material came out bright magenta for the same reason and was replaced by a painted steel-to-straw-to-blue gradient.

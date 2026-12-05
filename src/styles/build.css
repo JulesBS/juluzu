@@ -378,26 +378,27 @@
 .stage-sky {
 	position: absolute;
 	inset: 0;
-	background:
-		radial-gradient(70% 60% at 50% 42%, color-mix(in srgb, #2a2e3a calc(var(--dark) * 100%), #fff) 0%, transparent 70%),
-		linear-gradient(color-mix(in srgb, #181a20 calc(var(--dark) * 100%), #e9edf5), color-mix(in srgb, #101115 calc(var(--dark) * 100%), #d5dbe8));
+	background: color-mix(in srgb, #16171c calc(var(--dark) * 100%), #f7f8fa);
 	opacity: var(--k);
 }
+/* The floor: a grid of dots running back to the horizon. No backdrop gradient. */
 .stage-floor {
 	position: absolute;
-	left: -30%;
-	right: -30%;
-	bottom: -6%;
-	height: 62%;
+	left: -40%;
+	right: -40%;
+	bottom: -2%;
+	height: 104%;
 	transform-origin: 50% 100%;
-	transform: perspective(900px) rotateX(66deg);
-	background-image:
-		linear-gradient(color-mix(in srgb, var(--a-ink) 12%, transparent) 1.5px, transparent 1.5px),
-		linear-gradient(90deg, color-mix(in srgb, var(--a-ink) 12%, transparent) 1.5px, transparent 1.5px);
-	background-size: 64px 64px;
+	/* A long lens, so the floor reaches up to a horizon about halfway up the stage. */
+	transform: perspective(2000px) rotateX(58deg);
+	background-image: radial-gradient(circle, color-mix(in srgb, var(--a-ink) 46%, transparent) 0 3.8px, transparent 4.8px);
+	background-size: 56px 56px;
 	background-position: 50% 100%;
-	-webkit-mask-image: radial-gradient(60% 80% at 50% 70%, #000 20%, transparent 76%);
-	mask-image: radial-gradient(60% 80% at 50% 70%, #000 20%, transparent 76%);
+	/* fades toward the horizon and toward the sides */
+	-webkit-mask-image: linear-gradient(to top, #000 25%, transparent 96%), linear-gradient(to right, transparent 12%, #000 34%, #000 66%, transparent 88%);
+	-webkit-mask-composite: source-in;
+	mask-image: linear-gradient(to top, #000 25%, transparent 96%), linear-gradient(to right, transparent 12%, #000 34%, #000 66%, transparent 88%);
+	mask-composite: intersect;
 	opacity: var(--k);
 }
 /* The engine is drawn at one fixed size and centred, so the stage can change size around it. */

@@ -75,6 +75,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	key.shadow.normalBias = 0.03;
 	key.shadow.radius = 5;
 	scene.add(key);
+	scene.add(new THREE.HemisphereLight(0xffffff, 0xcfd5e2, 0.55));
 	const rim = new THREE.DirectionalLight(0x9fc4ff, 1.4);
 	rim.position.set(6, 2, -6);
 	scene.add(rim);
@@ -88,7 +89,8 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		dark: () => new THREE.MeshStandardMaterial({ color: 0x2b2e35, roughness: 0.45, metalness: 0.9, side: THREE.DoubleSide }),
 		bronze: () => new THREE.MeshStandardMaterial({ color: 0xc19350, roughness: 0.34, metalness: 1 }),
 		copper: () => new THREE.MeshStandardMaterial({ color: 0xcf7f3c, roughness: 0.3, metalness: 1 }),
-		hot: () => new THREE.MeshStandardMaterial({ color: 0x4a3f3c, roughness: 0.5, metalness: 0.8, emissive: 0xff7a2a, emissiveIntensity: 0, side: THREE.DoubleSide }),
+		// metal that has been very hot; its heat colours are painted on per vertex, see the combustor
+		hot: () => new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.34, metalness: 1, emissive: 0xff7a2a, emissiveIntensity: 0, side: THREE.DoubleSide }),
 	};
 	const lineColor = new THREE.Color(accent);
 
@@ -201,32 +203,58 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		add(turbine, disc(rIn, 0.14, x), tmDisc, turbineSpin);
 		bladeRing(turbine, turbineSpin, tm, x, rIn, rOut, 44, 0.16, 0.9, -0.5);
 	});
+	add(
+		turbine,
+		lathe([
+			[0.2, 1.42],
+			[0.3, 1.5],
+			[0.36, 2.3],
+			[0.2, 2.38],
+		]),
+		tmDisc,
+		turbineSpin,
+		false,
+	);
 	spinners.push({ obj: turbineSpin, speed: 1 });
 
 	// 3. Combustor
 	const combustor = part([0, 2.6, 0], [0.8, 0, 0]);
 	const hot = M.hot();
-	add(
-		combustor,
-		lathe(
-			[
-				[0.4, 0.66],
-				[0.6, 0.72],
-				[0.66, 1.0],
-				[0.6, 1.28],
-				[0.4, 1.34],
-			],
-			0,
-			48,
-		),
-		hot,
+	const chamber = lathe(
+		[
+			[0.38, 0.64],
+			[0.52, 0.66],
+			[0.62, 0.74],
+			[0.66, 0.9],
+			[0.66, 1.12],
+			[0.6, 1.28],
+			[0.46, 1.36],
+			[0.38, 1.36],
+		],
+		0,
+		48,
 	);
+	{
+		// Heat tint: steel at the cool end, then straw, then the blue-violet of metal that has run hot.
+		const ramp = [new THREE.Color(0x8d9096), new THREE.Color(0xb9995c), new THREE.Color(0x7a6a8c), new THREE.Color(0x565f86), new THREE.Color(0x7f838b)];
+		const cp = chamber.attributes.position;
+		const cols = new Float32Array(cp.count * 3);
+		const c = new THREE.Color();
+		for (let i = 0; i < cp.count; i++) {
+			const t = clamp((cp.getX(i) - 0.64) / 0.72) * (ramp.length - 1);
+			const k = Math.min(ramp.length - 2, Math.floor(t));
+			c.copy(ramp[k]).lerp(ramp[k + 1], t - k);
+			cols.set([c.r, c.g, c.b], i * 3);
+		}
+		chamber.setAttribute('color', new THREE.BufferAttribute(cols, 3));
+	}
+	add(combustor, chamber, hot);
 	const nozzleMat = M.copper();
 	for (let i = 0; i < 14; i++) {
 		const g = new THREE.CylinderGeometry(0.035, 0.035, 0.26, 10);
 		g.rotateZ(-Math.PI / 2);
 		const a = (i / 14) * Math.PI * 2;
-		g.translate(0.62, Math.cos(a) * 0.55, Math.sin(a) * 0.55);
+		g.translate(0.6, Math.cos(a) * 0.5, Math.sin(a) * 0.5);
 		add(combustor, g, nozzleMat, combustor.group, false);
 	}
 
@@ -242,6 +270,18 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		add(hpc, disc(0.34, 0.1, x), hDisc, hpcSpin, i === 0);
 		bladeRing(hpc, hpcSpin, hm, x, 0.34, rOut, 38, 0.11, 0.8, 0.4);
 	}
+	add(
+		hpc,
+		lathe([
+			[0.18, -0.52],
+			[0.31, -0.46],
+			[0.31, 0.44],
+			[0.18, 0.5],
+		]),
+		hDisc,
+		hpcSpin,
+		false,
+	);
 	spinners.push({ obj: hpcSpin, speed: 1 });
 
 	// 5. Low-pressure compressor
@@ -255,6 +295,18 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		add(lpc, disc(0.36, 0.12, x), lDisc, lpcSpin, i === 0);
 		bladeRing(lpc, lpcSpin, lm2, x, 0.36, 0.98 - i * 0.05, 34, 0.15, 0.75, 0.45);
 	}
+	add(
+		lpc,
+		lathe([
+			[0.18, -1.34],
+			[0.33, -1.28],
+			[0.33, -0.68],
+			[0.18, -0.62],
+		]),
+		lDisc,
+		lpcSpin,
+		false,
+	);
 	spinners.push({ obj: lpcSpin, speed: 0.45 });
 
 	// 6. Core casing, cut open toward the viewer
@@ -316,6 +368,28 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 				false,
 			);
 		});
+		const boltSpots: [number, number][] = [
+			[-1.42, 1.135],
+			[-0.62, 1.155],
+			[1.42, 0.955],
+			[2.4, 1.175],
+		];
+		const BOLTS = 26;
+		const boltGeo = new THREE.CylinderGeometry(0.022, 0.022, 0.1, 8);
+		boltGeo.rotateZ(-Math.PI / 2);
+		const boltMat = new THREE.MeshStandardMaterial({ color: 0xd4d8de, roughness: 0.25, metalness: 1 });
+		const bolts = new THREE.InstancedMesh(boltGeo, boltMat, boltSpots.length * BOLTS);
+		const bm = new THREE.Matrix4();
+		boltSpots.forEach(([x, r], j) => {
+			for (let i = 0; i < BOLTS; i++) {
+				const phi = CUT_FROM + ((i + 0.5) / BOLTS) * (Math.PI * 2 - Math.PI * 0.86);
+				bm.makeTranslation(x, -Math.sin(phi) * r, Math.cos(phi) * r);
+				bolts.setMatrixAt(j * BOLTS + i, bm);
+			}
+		});
+		bolts.castShadow = true;
+		casing.group.add(bolts);
+		casing.mats.push(boltMat);
 		const still = new THREE.MeshStandardMaterial({ color: 0x5d636d, roughness: 0.45, metalness: 1 });
 		for (let i = 0; i < 4; i++) bladeRing(casing, casing.group, still, -0.32 + i * 0.2, 0.42, 0.8 - i * 0.05, 34, 0.07, -0.75, -0.3);
 		for (let i = 0; i < 2; i++) bladeRing(casing, casing.group, still, -1.1 + i * 0.24, 0.44, 0.96 - i * 0.05, 30, 0.1, -0.7, -0.35);
@@ -429,18 +503,8 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	// 11. Guide vanes behind the fan
 	const vanes = part([0, -3.2, 0], [-1.05, 0, 0]);
 	const vm = M.steel();
-	// slim, and stopping short of the cowl's liner so none pokes through the cut
-	const vaneGeo = new THREE.BoxGeometry(0.3, 0.48, 0.05);
-	vaneGeo.rotateY(-0.5);
-	vaneGeo.translate(-1.2, 1.29, 0);
-	const vaneMesh = new THREE.InstancedMesh(vaneGeo, vm, 36);
-	const vmx = new THREE.Matrix4();
-	for (let i = 0; i < 36; i++) {
-		vmx.makeRotationX((i / 36) * Math.PI * 2);
-		vaneMesh.setMatrixAt(i, vmx);
-	}
-	vanes.group.add(vaneMesh);
-	vanes.mats.push(vm);
+	// thin curved vanes, stopping short of the cowl's liner so none pokes through the cut
+	bladeRing(vanes, vanes.group, vm, -1.18, 1.06, 1.53, 46, 0.3, 0.3, 0.12);
 
 	// 12. Nacelle: the white cowl, with its dark liner, cut open toward the viewer
 	const paint = M.paint();
