@@ -133,3 +133,8 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Over:** Driving the Figma app by hand through computer use, which Jules had agreed to. Not needed: the connector rendered the frames on his View seat. Four renders were made (Buttons, Workshop screen, Popover menus, Steps); two are used.
 **Because:** Tokens, components, screen is the three-layer story of the step, now shown with the real thing at each layer.
 
+## 2026-12-05 — Case studies show the process, with the working files
+**Chose:** A case study page per project, told in the order the work happened, each step with the real working file behind it: the hand-drawn map, the first boxes, the full wireframe, the questions written on the canvas, the surface study, a device build, the spec for the next version. The notes are quoted as Jules wrote them. First one: the Vision Pro remote (`/work/remote`), linked from the Vision Pro step by a strip of four of its pictures. Material comes from his saved Figma files: text and structure read locally, frames rendered by the Figma connector.
+**Over:** Showing finished output only: the tokens panel, the Buttons sheet, the Workshop screen (Jules: "It's not very interesting. Aurelien style is better, shows his creative process etc instead of just the generated buttons"). Also over a case study in the usual template (research findings, insight cards, impact numbers): nothing of that kind exists in the files, and none of it is invented here.
+**Because:** A hiring manager reads a designer by how they think. The working files and the notes on them are the evidence, and they are his.
+
