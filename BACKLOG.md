@@ -11,7 +11,8 @@
 - No outcomes or numbers yet (users, downloads, deals). Ask Jules again.
 - Client row: the Sauber logo is the Alfa Romeo Sauber F1 Team lockup from Jules's library, as a bitmap mask. A vector file would be sharper. Jules to name any other brands to add. Showing the logos at all is his call under his JigSpace permission.
 - Images in `public/work/` come from Jules's JigSpace asset library under his written permission (scope not seen). Jules to confirm each is fine in a public repo, and that his own photo is the one he wants.
-- Reduced-motion mode (engine stays whole, layers stay lifted, no surface morph, buttons jump instead of gliding) is written but has not been tested with the system setting on.
+- Reduced-motion mode outside the hero (layers stay lifted, no surface morph, buttons jump instead of gliding) is written but has not been tested with the system setting on. The hero was checked on 2026-12-06 in headless Chrome with the setting forced: it plays to the end, as Jules decided.
+- The hero build cannot be paused or skipped, and plays even with reduced motion (Jules's call, DECISIONS.md 2026-12-06). If someone complains, or for an accessibility review: let a tap on the picture or the Escape key jump to the finished product, which adds no visible control.
 - Not yet tested on a real phone or in Safari. Check glass blur, the surface morph (View Transitions) and frame rate there.
 - Test plan agreed with Jules, not yet run: five-second test with founders or heads of product, side by side with the three reference sites, phone performance check.
 - The Vision Pro room is drawn with gradients. A real blurred room photo would look closer to the device.

@@ -11,7 +11,7 @@ Jules's personal portfolio site, planned to live at juluzu.com. A creative, effe
 - The repo is public (github.com/JulesBS/juluzu). Never commit secrets, env files, client work under NDA, or private contact details.
 - The stack is Astro + npm (see DECISIONS.md). Don't add or swap a framework, package manager or build tool without Jules picking it; record the choice in DECISIONS.md in the same commit.
 - Keep the "Build & test" section below true: change it in the same commit that changes a command. It must never describe commands that don't run.
-- Every effect needs a `prefers-reduced-motion` fallback and must stay usable on a phone.
+- Every effect needs a `prefers-reduced-motion` fallback and must stay usable on a phone. One exception, Jules's call (DECISIONS.md, 2026-12-06): the hero build plays for everyone. Don't add another exception without him.
 - No scroll hijacking: the page scrolls natively. No smoothing library, no snapping, no pinning, nothing that takes over the wheel. Only a button or key press may move the page.
 - `.claude/hooks/sk-*.sh` are copied from the starter kit unchanged. Don't edit them here.
 

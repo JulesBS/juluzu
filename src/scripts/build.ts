@@ -25,6 +25,8 @@ function init(build: HTMLElement) {
 	const ver = build.querySelector<HTMLElement>('[data-build-ver]')!;
 	const phase = build.querySelector<HTMLElement>('[data-build-phase]')!;
 	const replay = build.querySelector<HTMLButtonElement>('[data-build-replay]')!;
+	// The build itself plays for everyone, reduced motion or not (Jules's call, see DECISIONS.md).
+	// Reduced motion only stills the engine's idle sway, which never ends.
 	const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	/* ---------- the cast ---------- */
@@ -1115,7 +1117,7 @@ function init(build: HTMLElement) {
 		if (engine) {
 			engine.setBuild(st.b);
 			engine.setTexture(st.tex);
-			engine.setAlive(calm ? 0 : st.a);
+			engine.setAlive(st.a);
 			engine.setRunning(visible && st.b > 0);
 		} else art.style.setProperty('--poster', String(st.b));
 		canvas.style.pointerEvents = t >= SHIP ? 'auto' : 'none';
@@ -1241,22 +1243,17 @@ function init(build: HTMLElement) {
 	replay.addEventListener('click', () => master.restart());
 
 	build.setAttribute('data-ready', '');
-	if (calm) {
-		visible = true;
-		master.progress(1);
-	} else {
-		master.progress(0);
-		let started = false;
-		new IntersectionObserver(
-			([entry]) => {
-				visible = entry.isIntersecting;
-				if (visible && !started) {
-					started = true;
-					master.play(0);
-				}
-				apply();
-			},
-			{ threshold: 0.2 },
-		).observe(view);
-	}
+	master.progress(0);
+	let started = false;
+	new IntersectionObserver(
+		([entry]) => {
+			visible = entry.isIntersecting;
+			if (visible && !started) {
+				started = true;
+				master.play(0);
+			}
+			apply();
+		},
+		{ threshold: 0.2 },
+	).observe(view);
 }

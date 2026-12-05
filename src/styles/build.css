@@ -686,6 +686,12 @@
 .codep .nc {
 	animation: typed 0.55s ease-out both;
 }
+/* The build plays for everyone, so its typing flash is kept when the page's other animations are off. */
+@media (prefers-reduced-motion: reduce) {
+	.build .codep .nc {
+		animation: typed 0.55s ease-out both !important;
+	}
+}
 @keyframes typed {
 	from {
 		color: #3ddc84;
