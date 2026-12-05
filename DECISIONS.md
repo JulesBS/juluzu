@@ -128,3 +128,8 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Over:** Screenshots exported from Figma, which need a paid seat for the API or MCP (Jules's seats allow about six calls a month) or exporting by hand. Also over leaving the step with only the drawn layers.
 **Because:** Real names and values, live and switchable, prove the system better than a picture, and they stay sharp on every surface. Reading the file locally needs nothing from Figma.
 
+## 2026-12-05 — Real components and a real screen, rendered by the Figma connector
+**Chose:** Under the tokens panel, two tiles: the real Buttons sheet (Components) and the real Workshop editor (Screens). Both were rendered by the Figma connector's `get_screenshot` from the live UIToolkit Components file, using node ids found in the local decode of the saved `.fig` (a node id is the node's `sessionID:localID`).
+**Over:** Driving the Figma app by hand through computer use, which Jules had agreed to. Not needed: the connector rendered the frames on his View seat. Four renders were made (Buttons, Workshop screen, Popover menus, Steps); two are used.
+**Because:** Tokens, components, screen is the three-layer story of the step, now shown with the real thing at each layer.
+
