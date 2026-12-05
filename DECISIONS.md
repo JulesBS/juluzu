@@ -114,7 +114,7 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Because:** Jules expects most visits on a phone. The thumb reaches the bottom; the surface switch re-skins a phone but is not navigation, so it sits in the menu and in the Design system step.
 
 ## 2026-12-05 — Each project step gets a proof panel; the gestures play as Lottie
-**Chose:** Under a project step, a panel with a real picture and what it shows. Big moments gets the Snapchat Lens flow. Vision Pro gets a headset capture of a hand pinching the engine apart, next to the five gesture animations Jules made for the app's tutorial, played with `lottie-web` (its light, SVG-only build, loaded only when the panel nears the screen, about 42 KB compressed).
+**Chose:** Under a project step, a panel with a real picture and what it shows. Big moments gets the Snapchat Lens flow. Vision Pro gets a headset capture of a hand pinching the engine apart, next to the five gesture animations Jules made for the app's tutorial, played with `lottie-web` (its light, SVG-only build, loaded only when the panel nears the screen, about 47 KB compressed).
 **Over:** One picture per step and claims in text only ("sounds like I didn't do that much"). For the gestures: the GIF exports (small, black on white, wrong on dark surfaces). For the children's hospital: a drawn picture of scan slices, tried and dropped because it read as something else and would have stood in for real work.
 **Because:** The claim "I invented gestures" lands when the gestures are on the page, moving, in his own drawing. The Lottie files are vector and take the text colour of each surface.
 
