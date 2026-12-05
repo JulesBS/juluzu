@@ -22,7 +22,6 @@ if (root) init(root);
 
 function init(build: HTMLElement) {
 	const view = build.querySelector<HTMLElement>('[data-build-view]')!;
-	const stage = view.parentElement!;
 	const ver = build.querySelector<HTMLElement>('[data-build-ver]')!;
 	const phase = build.querySelector<HTMLElement>('[data-build-phase]')!;
 	const replay = build.querySelector<HTMLButtonElement>('[data-build-replay]')!;
@@ -1055,11 +1054,6 @@ function init(build: HTMLElement) {
 	const countEl = avatars.querySelector<HTMLElement>('b')!;
 	const labelled = Object.entries(nodes).filter(([, n]) => !n.classList.contains('sub'));
 	let engine: Engine | undefined;
-	// When the camera starts to pull back and how long it takes (build time, like the script),
-	// and how long the push in lasts (master time).
-	const CAM_OUT = 7.75;
-	const CAM_FOR = 2.6;
-	const CAM_DRIFT = D + CAM_OUT + HOLD + SLOW;
 	let visible = false;
 
 	function apply() {
@@ -1070,14 +1064,6 @@ function init(build: HTMLElement) {
 		moves.time(Math.max(0, (holding ? TF : t) + D));
 		const dk = Math.min(HOLD + SLOW, Math.max(0, x - TF));
 		dark.time(dk);
-		// The camera: close on the work while it is being made, then back to show the whole product
-		// as the engine goes in. `--drift` is a slow push in, so the close-up never sits still.
-		const pull = Math.min(1, Math.max(0, (t - CAM_OUT) / CAM_FOR));
-		const cam = (1 - pull * pull * (3 - 2 * pull)).toFixed(4);
-		view.style.setProperty('--cam', cam);
-		// The stage fades its edges by the same amount, so the close-up never leaves the frame.
-		stage.style.setProperty('--cam', cam);
-		view.style.setProperty('--drift', Math.min(1, Math.max(0, master.time() / CAM_DRIFT)).toFixed(4));
 		ver.textContent = `v${versions.find(([end]) => t < end)![1].toFixed(1)}`;
 		phase.textContent = holding && x < TF + HOLD ? 'Dark mode' : phases.find(([end]) => t < end)![1];
 		setLive(master.progress() >= 1);

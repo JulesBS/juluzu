@@ -1702,7 +1702,7 @@ button {
 }
 .step-hello > .visual {
 	order: -1;
-	margin-block: -1.5rem -0.5rem;
+	margin-block: 0.75rem 0;
 }
 .step-hello > .text > p:first-child {
 	margin-top: 0;

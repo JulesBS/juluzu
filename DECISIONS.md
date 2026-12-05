@@ -188,3 +188,9 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Chose:** The build still starts close on the work and pulls back to the whole product, but as a plain zoom: no tilt, and nothing outside the picture's own frame. The stage hides what falls outside the frame and fades the last 1.25rem inside it; the fade opens as the camera pulls back so the finished product keeps its shadow.
 **Over:** The tilted close-up of 2026-12-05 (26 to 30 degrees back, 7 to 8 degrees of turn) that ran larger than its frame and, on a wide screen, off the right edge of the window.
 **Because:** Jules: "I don't like the 3D tilt you added", then "I don't like it going off screen either". The zoom is kept because it is what makes the notes and cursor names readable on a phone; if he wants the camera gone entirely, set `--cam-zoom` to 0 and remove the mask on `.build-stage`.
+
+## 2026-12-06 — The hero has no camera
+**Chose:** The build is shown whole and flat from the first frame to the last, as it was before 2026-12-05. The stage wrapper, its mask and the `--cam` / `--drift` properties are deleted. What stays from the first-screen work: the bigger two-line headline above the picture, the shorter intro, and the phone's bottom bar waiting for the first scroll.
+**Over:** The close-up camera in all three forms: tilted and bleeding off the screen (2026-12-05), then flat and contained in its frame (earlier this day).
+**Because:** Jules, in order: "I don't like the 3D tilt you added", "I don't like it going off screen either", "Remove the zoom". Lesson for the hero: he wants the build left as it is; make the first screen better with what is around it, not by moving the picture.
+**Cost, known:** on a phone the first seconds of the build (notes, flow, wireframes) are small again. If that needs fixing, do it inside the build (bigger notes and labels on a narrow screen, like the cursor names already are), not with a camera.

@@ -29,76 +29,15 @@
 		container-type: size;
 	}
 	.build {
-		width: min(100cqw, calc((100cqh - 2.45rem - 2 * var(--room)) * 1.6));
+		width: min(100cqw, calc((100cqh - 3.2rem) * 1.6));
 	}
 }
 
-/* The stage: the picture's frame, plus room around it for the finished product's shadow.
-   While the build is in close-up (--cam: 1) the artboard is bigger than the frame, so the stage
-   hides everything outside the frame and fades the last bit inside it. Nothing leaves the frame.
-   As the camera pulls back (--cam: 0) the fade opens up and the shadow shows. */
-.build {
-	--room: 2.5rem;
-	--room-x: var(--pad, 1.25rem);
-}
-.build-stage {
-	margin-inline: calc(var(--room-x) * -1);
-	padding: var(--room) var(--room-x);
-	overflow: clip;
-	--fade: 1.25rem;
-	--fy0: calc(var(--cam) * var(--room));
-	--fy1: calc(var(--cam) * (var(--room) + var(--fade)));
-	--fx0: calc(var(--cam) * var(--room-x));
-	--fx1: calc(var(--cam) * (var(--room-x) + var(--fade)));
-	--mask-y: linear-gradient(to bottom, transparent var(--fy0), #000 var(--fy1), #000 calc(100% - var(--fy1)), transparent calc(100% - var(--fy0)));
-	--mask-x: linear-gradient(to right, transparent var(--fx0), #000 var(--fx1), #000 calc(100% - var(--fx1)), transparent calc(100% - var(--fx0)));
-	-webkit-mask-image: var(--mask-y), var(--mask-x);
-	mask-image: var(--mask-y), var(--mask-x);
-	-webkit-mask-composite: source-in;
-	mask-composite: intersect;
-}
-@container app (min-width: 880px) {
-	.build {
-		--room-x: 2.5rem;
-	}
-}
-/* Set by build.ts on .build-view and .build-stage every frame. Not inherited, so the pieces inside are not restyled. */
-@property --cam {
-	syntax: '<number>';
-	inherits: false;
-	initial-value: 0;
-}
-@property --drift {
-	syntax: '<number>';
-	inherits: false;
-	initial-value: 0;
-}
 .build-view {
 	position: relative;
 	aspect-ratio: 16 / 10;
-	/* --cam: 1 is the close-up, 0 is the whole product. Flat throughout: a tilt was tried and Jules disliked it. */
-	transform: perspective(1000px)
-		translate(
-			calc(var(--cam) * (var(--cam-x, 5%) + var(--drift) * var(--cam-dx, -4%))),
-			calc(var(--cam) * var(--cam-y, 5%))
-		)
-		rotateX(calc(var(--py, 0) * 0.35deg))
-		rotateY(calc(var(--px, 0) * 0.35deg))
-		scale(calc(1 + var(--cam) * (var(--cam-zoom, 0.55) + var(--drift) * 0.22)));
-}
-/* From a tablet up the artboard is already large, so the close-up is gentler. */
-@container app (min-width: 600px) {
-	.build-view {
-		--cam-zoom: 0.2;
-		--cam-y: 3%;
-	}
-}
-@container app (min-width: 880px) {
-	.build-view {
-		--cam-x: 6%;
-		--cam-y: 3%;
-		--cam-zoom: 0.3;
-	}
+	/* The whole product, flat, from the first frame. It only leans a little towards the pointer. */
+	transform: perspective(1600px) rotateY(calc(var(--px, 0) * 0.35deg)) rotateX(calc(var(--py, 0) * 0.35deg));
 }
 .build-scaler {
 	position: absolute;
@@ -1562,7 +1501,7 @@
 	gap: 1rem;
 	position: relative;
 	height: 2.45rem;
-	margin-top: -0.75rem;
+	margin-top: 0.75rem;
 	color: var(--ink);
 }
 .build-ver {
