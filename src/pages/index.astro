@@ -22,7 +22,7 @@ const contact = {
 const steps = [
 	{ id: 'hello', name: 'Hello' },
 	{ id: 'range', name: 'What I do' },
-	{ id: 'product', name: 'The product' },
+	{ id: 'product', name: 'Hard problems' },
 	{ id: 'platforms', name: 'Every platform' },
 	{ id: 'apple', name: 'Apple’s stage' },
 	{ id: 'system', name: 'One system' },
@@ -31,9 +31,9 @@ const steps = [
 ];
 
 const facts = [
-	{ n: '9', label: 'years leading design at JigSpace' },
+	{ n: '9', label: 'years owning the design of one product, start to finish' },
 	{ n: '7', label: 'platforms designed and shipped' },
-	{ n: '2', label: 'Apple keynotes showed the work' },
+	{ n: '2', label: 'Apple keynotes showed my work' },
 	{ n: '1 to 3', label: 'designers: I hired and led the team' },
 ];
 
@@ -148,7 +148,7 @@ const tokens = [
 		<meta name="theme-color" content="#ffffff" />
 		<meta
 			name="description"
-			content="Jules Bertron, design lead in Osaka. Nine years leading design at JigSpace on iPhone, iPad, Apple Vision Pro, Mac, PC, Android and the web."
+			content="Jules Bertron, design lead in Osaka. I make complicated products easy to use: product design, design systems and 3D interfaces across iPhone, Vision Pro, desktop and the web."
 		/>
 		<title>Jules Bertron, design lead</title>
 		<link rel="preload" as="image" href="/work/engine-engine.webp" type="image/webp" />
@@ -203,14 +203,13 @@ const tokens = [
 				<!-- Step 1: hello. The engine comes apart as you start to scroll. -->
 				<section class="step step-hello" id="hello" data-step>
 					<div class="text">
-						<h1>The design lead behind the 3D app Apple put on stage.</h1>
+						<h1>I make complicated products easy to use.</h1>
 						<p>
-							I’m Jules Bertron, in Osaka. For nine years I owned design at JigSpace: every screen, from first sketch to shipped
-							UI, on iPhone, iPad, Vision Pro, Mac, PC, Android and the web.
+							I’m Jules Bertron, a design lead in Osaka. I take a product from first sketch to shipped UI, on every platform it
+							runs on, and I build the design system and the team that keep it consistent.
 						</p>
 						<p>
-							Along the way I built its design system, grew the design team from one to three, and set up AI agents to build
-							from my components.
+							For the last nine years I did that at JigSpace, a 3D presentation app that Apple showed on stage twice.
 						</p>
 						<p class="actions">
 							{contact.email && <a class="btn btn-primary" href={`mailto:${contact.email}`}>Email me</a>}
@@ -332,14 +331,15 @@ const tokens = [
 				<!-- Step 3: the product. -->
 				<section class="step" id="product" data-step>
 					<div class="text">
-						<h2>A product that takes hard things apart.</h2>
+						<h2>I make hard tools feel easy.</h2>
 						<p>
-							JigSpace turns CAD files into 3D presentations you step through: a jet engine, a hospital ventilator, an F1 car. I
-							designed both halves, the editor people build in and the player people learn from.
+							My speciality is interfaces for things that are difficult by nature: 3D editing, spatial computing, technical
+							content. I design them for people who are not experts, with a rule for every case: what you can select, what
+							moves, and what happens when you get it wrong.
 						</p>
 						<p>
-							That means 3D tools simple enough for a sales rep, and a rule for every case: what you can select, what moves, and
-							what happens when you get it wrong.
+							One result: a hospital ventilator that anyone can take apart on an iPad, built in an editor simple enough for a
+							sales rep.
 						</p>
 					</div>
 					<div class="visual" aria-hidden="true">
@@ -355,10 +355,11 @@ const tokens = [
 				<!-- Step 4: every platform. -->
 				<section class="step" id="platforms" data-step>
 					<div class="text">
-						<h2>One product, seven platforms.</h2>
+						<h2>I design for every platform at once.</h2>
 						<p>
-							Native iPhone and iPad apps in Swift. visionOS for Apple Vision Pro. A Unity app on Mac, PC and Android. A web
-							viewer and a web dashboard. I designed all of them: the same product and the same rules, at home on each device.
+							iPhone and iPad apps in Swift, visionOS, a Unity app on Mac, PC and Android, a web viewer and a web dashboard. Seven
+							platforms, one set of rules, and one designer who knows each platform well enough to tell when to follow its
+							conventions and when the product should stay itself.
 						</p>
 						<p>This site does it too. Pick a surface:</p>
 						<div class="switch" role="group" aria-label="Surface" data-switch>
@@ -391,11 +392,11 @@ const tokens = [
 				<!-- Step 5: Apple's stage. -->
 				<section class="step" id="apple" data-step>
 					<div class="text">
-						<h2>On Apple’s stage, twice.</h2>
+						<h2>My work, on Apple’s stage twice.</h2>
 						<p>
-							Apple showed JigSpace at the iPhone 12 launch in 2020, and again in June 2023 in the keynote that introduced Vision
-							Pro. I designed the visionOS app: windows in your room, an F1 car in front of you, and controls you work by looking
-							and pinching.
+							Apple chose the app I designed for the iPhone 12 launch in 2020, and again in June 2023 for the keynote that
+							introduced Vision Pro. For Vision Pro I designed windows that sit in your room, a car in front of you, and controls
+							you work by looking and pinching.
 						</p>
 						<button type="button" class="btn btn-quiet" data-surface-to="vision" data-surface-action>
 							See this site as a Vision Pro app
@@ -413,9 +414,9 @@ const tokens = [
 				<!-- Step 6: the design system. This site's own interface, split into its three layers. -->
 				<section class="step" id="system" data-step>
 					<div class="text">
-						<h2>One design system under all of it.</h2>
+						<h2>I build the system, not only the screens.</h2>
 						<p>
-							I scaled it with the company: Adobe XD, then Figma libraries, then tokens shared by native Apple UI, Unity and the
+							Every platform draws from one design system. I grew it over nine years: Adobe XD, then Figma libraries, then tokens shared by native Apple UI, Unity and the
 							web. Components are built only from tokens, and screens only from components. Then I made it readable by AI agents,
 							so they prototype and build with the real parts.
 						</p>

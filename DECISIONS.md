@@ -53,3 +53,8 @@
 **Chose:** White background with a faint pastel wash, near-black tight grotesque titles (Hanken Grotesk), grey body text, black pill buttons. International orange stays as the accent (active step, links in the token panel, focus ring).
 **Over:** The full-bleed orange field with white Anybody display type that the Web surface launched with.
 **Because:** Jules asked for "a bit more clean and whites, closer to Aurelien" (aurelienflachaire.com). The Anybody font is removed since nothing uses it any more.
+
+## 2026-12-05 — The copy is about Jules; JigSpace is named once
+**Chose:** Every heading starts from what Jules does ("I make hard tools feel easy", "I design for every platform at once", "I build the system, not only the screens"). JigSpace is named once, in the first step, as where he did it.
+**Over:** Headings that described the product ("A product that takes hard things apart", "One product, seven platforms").
+**Because:** Jules said the site was "so focused on Jig that it looks like a website to sell Jig". The pictures are still all JigSpace work, because that is the work he has; see BACKLOG.md.

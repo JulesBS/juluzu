@@ -19,3 +19,4 @@
 - "How I work" is text only. It could carry a picture or a short clip of a real prototype.
 - The skills tiles for systems, AI, code, motion, writing and team use small drawn pictures. Real artefacts (a Lottie file, a Figma screenshot, a Help Center article) would be stronger.
 - The Vision Pro room is drawn with gradients. A real blurred room photo would look closer to the device.
+- Every picture is JigSpace product content (engine, ventilator, F1 car), which still reads as selling the product. To show Jules instead: his own artefacts (Figma files, rule documents, prototypes, sketches, before and after), and any work outside JigSpace. Needs material from Jules.
