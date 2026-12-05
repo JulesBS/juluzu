@@ -64,7 +64,7 @@ function update() {
 		systemVisual.style.setProperty('--x', '1');
 		return;
 	}
-	// The engine comes apart as the first step scrolls away.
+	// If the page has the engine, it comes apart as the first step scrolls away.
 	const hero = sections[0].getBoundingClientRect();
 	const gone = (vp.top - hero.top) / Math.max(1, hero.height);
 	engineVisual?.style.setProperty('--e', smooth(0.02, 0.34, gone).toFixed(4));

@@ -39,10 +39,10 @@
 **Over:** Rendering in Three.js.
 **Because:** Interface stays sharp and re-skins with the tokens, it costs little on phones and needs no fallback. Three.js stays installed but nothing uses it.
 
-## 2026-12-05 — Claims follow Jules's CV; two stay out
-**Chose:** The copy states what his CV states and what could be checked: nine years, seven platforms, design team grown from one to three, shown by Apple at the iPhone 12 launch (2020) and the Vision Pro reveal (June 2023).
-**Over:** "Three Apple keynotes" and "nominated for an Apple Design Award", which are in his CV but whose third keynote and award year could not be confirmed.
-**Because:** The repo is public. Add them once Jules gives the exact wording.
+## 2026-12-05 — Claims follow Jules's own statements
+**Chose:** The copy states what Jules says and his CV says: nine years, seven platforms, design team grown from one to three, two Apple keynotes (iPhone 12 launch 2020, Vision Pro reveal June 2023), nominated for an Apple Design Award, invented some visionOS gestures, designed the Vision Pro remote app.
+**Over:** "Three Apple keynotes" (the third could not be identified); leaving the award out as before.
+**Because:** Jules listed "awards nominations" in his own pitch on 2026-12-05. The award year and category are still not on the page because he has not given them.
 
 ## 2026-12-05 — Client logos: names only, from files Jules already has
 **Chose:** A "Worked closely with" row: Apple, Audi, Medtronic, Sauber, St. Jude, in one colour, with no project details (Jules's instruction). Apple and Medtronic use the partner-logo files from his JigSpace library, Audi's rings are drawn, St. Jude's logo was taken from stjude.org with his go-ahead (2026-12-05) and reduced to one colour, and Sauber uses the Alfa Romeo Sauber F1 Team lockup from his library (his choice, since the team has no official site any more), turned into a one-colour mask in `public/logos/`.
@@ -54,17 +54,7 @@
 **Over:** The full-bleed orange field with white Anybody display type that the Web surface launched with.
 **Because:** Jules asked for "a bit more clean and whites, closer to Aurelien" (aurelienflachaire.com). The Anybody font is removed since nothing uses it any more.
 
-## 2026-12-05 — The copy is about Jules; JigSpace is named once
-**Chose:** Every heading starts from what Jules does ("I make hard tools feel easy", "I design for every platform at once", "I build the system, not only the screens"). JigSpace is named once, in the first step, as where he did it.
-**Over:** Headings that described the product ("A product that takes hard things apart", "One product, seven platforms").
-**Because:** Jules said the site was "so focused on Jig that it looks like a website to sell Jig". The pictures are still all JigSpace work, because that is the work he has; see BACKLOG.md.
-
-## 2026-12-05 — Two versions side by side until Jules picks one
-**Chose:** Version A stays at `/` (opens on the jet engine). Version B is at `/b` (`src/pages/b.astro`): it opens on Jules's own right-click prototype running live, then four rules from his written specification, then six more of his working prototypes, then the same platform, Apple, design-system and contact steps. A link in the top bar switches between them. Both share the styles and the script.
-**Over:** Replacing A outright; a branch or a second repo (the workflow here is one branch).
-**Because:** Jules found A "looks like a website to sell Jig" and the still-image artefacts "weak", and asked for a second site to compare. When he picks, delete the other page, the link and this entry.
-
-## 2026-12-05 — Jules's prototypes are published as his original files
-**Chose:** The files in `public/proto/` are copies of his HTML prototypes and specifications from `~/JigSpace/AI Research`, unchanged, shown in scaled frames and openable full screen.
-**Over:** Rebuilding them in the site's own tokens.
-**Because:** They are the artefact; a rebuilt one would be my work, not his. Jules cleared all his JigSpace material for public use on 2026-12-05.
+## 2026-12-05 — The pitch is "zero to one", told through three projects
+**Chose:** The page opens on "I take products from zero to one" and Jules's own line about having made every success and every mistake of one product. Then three projects he would bring to an interview: the design system built twice (the second time for AI), one-off features for big days (F1 launch, children's hospital scan viewer, Snapchat XR launch), and Vision Pro with its remote app. Then the range tiles, how he works (with three live prototypes as proof of engineering depth), and contact. JigSpace is named once.
+**Over:** Version A told as product features (Jules: "looks like a website to sell Jig"); version B opening on a prototype; a page of leftover artefacts ("weak").
+**Because:** These are Jules's answers, on 2026-12-05, to "what should a founder remember" and "what would you bring up in an interview".

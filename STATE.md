@@ -3,8 +3,8 @@
 <!-- Write-trigger: every commit. OVERWRITE, don't append. Keep it short. -->
 
 phase: building
-focus: two versions of the home page are live side by side for Jules to compare. A (`/`) opens on the jet engine; B (`/b`) opens on his own right-click prototype running live, with his rules and six more prototypes. Both scroll natively and share styles and script. Checked in the browser at desktop and phone widths on the Web surface; type-check and build pass.
-next: Jules compares A and B and picks (or mixes); then remove the loser, check the other surfaces, case study pages and hosting
+focus: the home page is rebuilt on Jules's own pitch: "I take products from zero to one", then three projects (design system built twice, one-off features for big days, Vision Pro and its remote), the range tiles, how he works with three live prototypes, and contact. Version B is removed. Checked in the browser at desktop and phone widths on the Web surface; type-check and build pass.
+next: Jules reviews the pitch and claims, and supplies three real lessons and any numbers; then check the other three surfaces, case study pages and hosting
 blocked: nothing
 
 ## In flight

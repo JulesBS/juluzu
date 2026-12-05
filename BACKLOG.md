@@ -7,8 +7,9 @@
 - Once `main` deploys live, reconsider direct-to-main.
 - Remove `noindex` from the page head when the real site is ready to be found.
 - Contact: the last step shows Jules's Gmail address. Swap it for an address at juluzu.com once the domain is set up.
-- Copy was drafted by Claude from Jules's CV. Jules to check every claim and the wording: "iPhone 12 launch in 2020", "seven platforms", the nine skills in "More than screens" (especially marketing, pitch decks, merch and Lottie), "hired and mentored two designers", and "open to roles, remote from Osaka".
-- Claims held back until Jules confirms them: "three Apple keynotes", "Apple Design Award" (see DECISIONS.md).
+- Copy was drafted by Claude from Jules's pitch and CV. Jules to check the wording, especially: "nominated for an Apple Design Award" (year and category unknown), "five years in" for the design-system rebuild, "a scan viewer for a children's hospital", "Snapchat's XR launch", and what the remote app does.
+- "Every mistake" is the pitch, but the page names none. Three short, real lessons from Jules (what went wrong, what he does now) would make it land. Needs his stories.
+- No outcomes or numbers yet (users, downloads, deals). Ask Jules again.
 - Client row: the Sauber logo is the Alfa Romeo Sauber F1 Team lockup from Jules's library, as a bitmap mask. A vector file would be sharper. Jules to name any other brands to add. Showing the logos at all is his call under his JigSpace permission.
 - Images in `public/work/` come from Jules's JigSpace asset library under his written permission (scope not seen). Jules to confirm each is fine in a public repo, and that his own photo is the one he wants.
 - Case-study content: source material is in Jules's private Life Directory (Drive); nothing personal crosses into this public repo without his say-so.
@@ -19,8 +20,6 @@
 - "How I work" is text only. It could carry a picture or a short clip of a real prototype.
 - The skills tiles for systems, AI, code, motion, writing and team use small drawn pictures. Real artefacts (a Lottie file, a Figma screenshot, a Help Center article) would be stronger.
 - The Vision Pro room is drawn with gradients. A real blurred room photo would look closer to the device.
-- Every picture is JigSpace product content (engine, ventilator, F1 car), which still reads as selling the product. To show Jules instead: his own artefacts (Figma files, rule documents, prototypes, sketches, before and after), and any work outside JigSpace. Needs material from Jules.
-- Version B: the prototypes in `public/proto/` load Three.js and the Inter font from public CDNs (cdnjs, jsDelivr, Google Fonts, Fontshare). Bundle them locally before the site goes live.
-- Version B: the live prototype needs a mouse (right-click) and is tiny on a phone. On touch screens show a short recording or a tap-through instead.
-- Version B was only polished on the Web surface. Check the iPhone, Vision Pro and Desktop surfaces if B is chosen.
-- Version B: the six small prototype previews each run live, which is heavy. Swap for screenshots that load the prototype on click if the page feels slow.
+- The prototypes in `public/proto/` load Three.js and the Inter font from public CDNs. Bundle them locally before the site goes live. Their three live previews are also heavy; swap for screenshots that load on click if the page feels slow.
+- Unused images left in `public/work/`: the engine layers and `pb560.webp` (the ventilator). Delete them if they are not coming back.
+- The three project steps have one picture each. The children's hospital and Snapchat work have none; Jules may have images.
