@@ -10,7 +10,8 @@ const app = document.querySelector<HTMLElement>('[data-app]')!;
 const prev = document.querySelector<HTMLButtonElement>('[data-prev]')!;
 const next = document.querySelector<HTMLButtonElement>('[data-next]')!;
 const nextLabel = document.querySelector<HTMLElement>('[data-next-label]')!;
-const count = document.querySelector<HTMLElement>('[data-count]')!;
+const counts = [...document.querySelectorAll<HTMLElement>('[data-count]')];
+const menu = document.querySelector<HTMLDialogElement>('[data-menu]')!;
 const sections = [...document.querySelectorAll<HTMLElement>('[data-step]')];
 const gotos = [...document.querySelectorAll<HTMLButtonElement>('[data-goto]')];
 const names: string[] = JSON.parse(document.getElementById('step-names')!.textContent!);
@@ -84,20 +85,20 @@ window.addEventListener('resize', requestUpdate);
 function setStep(i: number) {
 	step = i;
 	gotos.forEach((b) => {
-		if (!b.closest('.steps')) return;
+		if (!b.closest('.steps, .menu')) return;
 		if (Number(b.dataset.goto) === i) b.setAttribute('aria-current', 'step');
 		else b.removeAttribute('aria-current');
 	});
-	count.textContent = String(i + 1);
+	counts.forEach((c) => (c.textContent = String(i + 1)));
 	prev.disabled = i === 0;
 	nextLabel.textContent = i === N - 1 ? 'Back to the start' : `Next: ${names[i + 1]}`;
-
 }
 
 /* ---------- buttons and keys: the only things that move the page ---------- */
 
 function goTo(i: number) {
 	const target = clamp(i, 0, N - 1);
+	if (menu.open) menu.close();
 	sections[target].scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'instant' : 'smooth' });
 }
 
@@ -116,6 +117,15 @@ window.addEventListener('keydown', (e) => {
 		e.preventDefault();
 		goTo(step - 1);
 	}
+});
+
+/* ---------- the menu on a phone: a sheet with every step, the surfaces and the contact links ---------- */
+
+document.querySelector('[data-menu-open]')!.addEventListener('click', () => menu.showModal());
+menu.addEventListener('click', (e) => {
+	const t = e.target as HTMLElement;
+	// A tap on the dimmed page behind the menu lands on the dialog itself.
+	if (t === menu || t.closest('[data-menu-close], a')) menu.close();
 });
 
 /* ---------- the pictures: size unit and pointer tilt ---------- */
@@ -161,6 +171,7 @@ document.addEventListener('pointermove', (e) => {
 const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
 
 function setSurface(name: string) {
+	if (menu.open) menu.close();
 	if (root.dataset.surface === name) return;
 	const keep = step;
 	const apply = () => {

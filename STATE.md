@@ -3,9 +3,9 @@
 <!-- Write-trigger: every commit. OVERWRITE, don't append. Keep it short. -->
 
 phase: building
-focus: the Desktop surface, after the token panel was removed from the whole site. Its layout was drawn for the narrower canvas the docked panel left, so at full width it stretched (small hero, pictures cut at the right edge). The content now keeps its designed width (58rem) and sits centred in the canvas. Checked in the browser pane at 1100, 1440 and 1920 wide, all seven steps; type-check and build pass. Jules confirmed it looks right on 2026-12-05.
-next: recheck phone width, three real lessons for the "every mistake" line, a real-phone and Safari check, numbers, case study pages, hosting
+focus: Jules asked to move on from the hero to the other sections and to the phone navigation (he expects most visits on a phone). Phone navigation is redone: the top bar is one line that scrolls away, the bottom stepper is the only fixed thing, and its count opens a menu sheet (steps, surface switch, contact). Checked at 375 wide on all four surfaces and at 1440; type-check and build pass. Not checked on a real phone.
+next: the sections after the hero, on phone and desktop; then three real lessons for the "every mistake" line, a real-phone and Safari check, numbers, case study pages, hosting
 blocked: nothing (the hero's research notes and flow stay illustrative, Jules's call on 2026-12-05)
 
 ## In flight
-- nothing
+- the sections after the hero

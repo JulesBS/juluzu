@@ -160,7 +160,8 @@ button {
 /* Inside a panel the buttons use the panel's own button tokens. */
 .plate,
 .tile,
-.stepper {
+.stepper,
+.menu {
 	--btn-bg: var(--pbtn-bg);
 	--btn-ink: var(--pbtn-ink);
 	--btn2-bg: var(--pbtn2-bg);
@@ -629,6 +630,132 @@ button {
 	font: var(--ui-weight) var(--ui-size) / 1 var(--ui-font);
 	font-variant-numeric: tabular-nums;
 	white-space: nowrap;
+}
+
+/* On a phone the count is a button that opens the menu. */
+.count-open,
+.bar-mail {
+	display: none;
+}
+
+/* the menu: a sheet from the bottom of a phone */
+.menu {
+	position: fixed;
+	inset: auto 0 0 0;
+	width: 100%;
+	max-width: 34rem;
+	max-height: 88dvh;
+	margin: 0 auto;
+	padding: 0;
+	border: 0;
+	border-radius: 1.75rem 1.75rem 0 0;
+	background: var(--menu-bg, var(--panel-bg));
+	color: var(--panel-ink);
+	box-shadow: var(--panel-shadow);
+	backdrop-filter: var(--panel-blur);
+	-webkit-backdrop-filter: var(--panel-blur);
+	overflow-y: auto;
+	overscroll-behavior: contain;
+	translate: 0 100%;
+	transition:
+		translate 0.38s cubic-bezier(0.3, 0.75, 0.2, 1),
+		overlay 0.38s allow-discrete,
+		display 0.38s allow-discrete;
+}
+.menu[open] {
+	translate: 0 0;
+}
+@starting-style {
+	.menu[open] {
+		translate: 0 100%;
+	}
+}
+.menu::backdrop {
+	background: rgb(0 0 0 / 0);
+	transition:
+		background-color 0.38s,
+		overlay 0.38s allow-discrete,
+		display 0.38s allow-discrete;
+}
+.menu[open]::backdrop {
+	background: rgb(0 0 0 / 0.32);
+}
+@starting-style {
+	.menu[open]::backdrop {
+		background: rgb(0 0 0 / 0);
+	}
+}
+.menu-in {
+	padding: 0.75rem var(--gutter) max(1.25rem, env(safe-area-inset-bottom));
+}
+.menu-head {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	--control-h: 2.5rem;
+}
+.menu-head p {
+	margin: 0;
+	font: var(--title-weight) 1.1rem / 1 var(--title-font);
+}
+.menu-steps {
+	margin: 0.5rem 0 0;
+	padding: 0;
+	list-style: none;
+}
+.menu-steps li + li {
+	border-top: 1px solid var(--panel-line);
+}
+.menu-steps button {
+	display: flex;
+	align-items: center;
+	gap: 0.9rem;
+	width: 100%;
+	min-height: 3.1rem;
+	text-align: left;
+	color: var(--panel-ink);
+	font: 600 1.0625rem / 1.2 var(--ui-font);
+}
+.menu-n {
+	display: grid;
+	place-items: center;
+	flex: none;
+	width: 1.75rem;
+	height: 1.75rem;
+	border-radius: 50%;
+	color: var(--panel-ink-2);
+	box-shadow: inset 0 0 0 1.5px var(--panel-line);
+	font-size: 0.8125rem;
+	font-variant-numeric: tabular-nums;
+}
+.menu-steps [aria-current] {
+	color: var(--tint);
+}
+.menu-steps [aria-current] .menu-n {
+	background: var(--tint);
+	color: #fff;
+	box-shadow: none;
+}
+.menu-label {
+	margin: 1.1rem 0 0.5rem;
+	color: var(--panel-ink-2);
+	font: 500 0.8125rem / 1 var(--ui-font);
+}
+.menu .switch {
+	display: flex;
+}
+.menu .switch > * {
+	flex: 1;
+	padding: 0 0.3em;
+	font-size: 0.8125rem;
+}
+.menu-actions {
+	display: flex;
+	gap: 0.6rem;
+	margin: 1.1rem 0 0;
+}
+.menu-actions .btn {
+	flex: 1;
 }
 
 /* steps */
@@ -1602,26 +1729,29 @@ button {
 
 /* ---------- phones: every surface is the page itself, scrolling normally ---------- */
 @media (max-width: 860px) {
+	/* One fixed thing only: the stepper, under the thumb. The top bar is a line at the top of
+	   the page and scrolls away with it. The surface switch moves into the menu. */
 	:root {
-		--bar-h: 6.6rem;
+		--bar-h: 3.75rem;
 	}
 	.bar {
-		flex-wrap: wrap;
-		padding: 0.8rem var(--gutter) 0.6rem;
-	}
-	.mark {
-		width: 100%;
-	}
-	.bar-tools {
-		width: 100%;
+		position: absolute;
+		padding: 0.7rem var(--gutter);
+		background: none;
+		backdrop-filter: none;
+		-webkit-backdrop-filter: none;
 	}
 	.bar .switch {
-		flex: 1;
+		display: none;
 	}
-	.bar .switch > * {
-		flex: 1;
-		padding: 0 0.3em;
-		font-size: 0.8125rem;
+	.bar-mail {
+		display: inline-flex;
+		--control-h: 2.25rem;
+		--control-pad: 0.9rem;
+		font-size: 0.875rem;
+	}
+	.step {
+		scroll-margin-top: 0.5rem;
 	}
 	.text .switch {
 		display: flex;
@@ -1634,11 +1764,28 @@ button {
 	.stepper {
 		right: var(--gutter);
 	}
+	.stepper {
+		gap: 0.4rem;
+	}
 	.stepper [data-next] {
 		flex: 1;
+		min-width: 0;
 	}
-	.count {
+	.stepper [data-next] span {
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	/* Scrolling back up is the way back on a phone, and the menu jumps anywhere. */
+	.count,
+	.stepper [data-prev] {
+		display: none;
+	}
+	.count-open {
+		display: inline-flex;
 		order: 3;
+		gap: 0.45rem;
+		padding: 0 0.8rem;
+		font-variant-numeric: tabular-nums;
 	}
 
 	[data-surface='web'] {

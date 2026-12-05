@@ -140,7 +140,8 @@ const protos = [
 		<noscript>
 			<style>
 				.stepper,
-				.steps {
+				.steps,
+				.menu {
 					display: none !important;
 				}
 			</style>
@@ -152,6 +153,7 @@ const protos = [
 		<header class="bar">
 			<a href="/" class="mark">Jules Bertron</a>
 			<div class="bar-tools">
+				{contact.email && <a class="btn btn-quiet bar-mail" href={`mailto:${contact.email}`}>Email me</a>}
 				<div class="switch" role="group" aria-label="Surface" data-switch>
 					{
 						surfaces.map((s) => (
@@ -477,11 +479,58 @@ const protos = [
 					>
 				</button>
 				<p class="count"><span data-count>1</span> of {steps.length}</p>
+				<button type="button" class="btn btn-quiet count-open" data-menu-open aria-haspopup="dialog" aria-controls="menu">
+					<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
+						><path d="M5 7h14M5 12h14M5 17h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg
+					>
+					<span><span data-count>1</span> of {steps.length}</span>
+					<span class="sr">, open the list of steps</span>
+				</button>
 				<button type="button" class="btn btn-primary" data-next>
 					<span data-next-label>Next: {steps[1].name}</span>
 				</button>
 			</div>
 		</div>
+
+		<!-- Phones: the list of steps, the surface switch and the contact links, as a sheet from the bottom. -->
+		<dialog class="menu" id="menu" data-menu aria-label="Steps and contact">
+			<div class="menu-in">
+				<div class="menu-head">
+					<p>Jules Bertron</p>
+					<button type="button" class="btn btn-quiet btn-icon" data-menu-close aria-label="Close">
+						<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"
+							><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path></svg
+						>
+					</button>
+				</div>
+				<ol class="menu-steps">
+					{
+						steps.map((s, i) => (
+							<li>
+								<button type="button" data-goto={i} aria-current={i === 0 ? 'step' : undefined}>
+									<span class="menu-n">{i + 1}</span>
+									<span>{s.name}</span>
+								</button>
+							</li>
+						))
+					}
+				</ol>
+				<p class="menu-label" id="menu-surface">See this site as</p>
+				<div class="switch" role="group" aria-labelledby="menu-surface" data-switch>
+					{
+						surfaces.map((x) => (
+							<button type="button" data-surface-to={x.id} aria-pressed={x.id === 'web' ? 'true' : 'false'}>
+								{x.label}
+							</button>
+						))
+					}
+				</div>
+				<p class="menu-actions">
+					{contact.email && <a class="btn btn-primary" href={`mailto:${contact.email}`}>Email me</a>}
+					{contact.github && <a class="btn btn-quiet" href={contact.github}>GitHub</a>}
+				</p>
+			</div>
+		</dialog>
 
 		<script type="application/json" id="step-names" set:html={JSON.stringify(steps.map((s) => s.name))} />
 		<script>

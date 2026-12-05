@@ -107,3 +107,8 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Chose:** The cursor paths (`moves`) own each cursor's x, y and opacity. The dark-mode hold shifts a cursor with `--hx`/`--hy` and hides it with `--out`, which CSS applies on top.
 **Over:** Both timelines animating x, y and opacity.
 **Because:** With both writing the same properties, rewinding left cursors visible at the screen edge or parked in the wrong place (Jules: "Cursors are bugged, some appear at edge of screen when I rewind").
+
+## 2026-12-05 — On a phone, one fixed bar and a menu sheet
+**Chose:** On a phone only the bottom stepper stays fixed: a Next button and a count that opens a sheet with all seven steps, the surface switch and the contact links. The top bar is one line (name, Email me) that scrolls away with the page. The previous-step button is hidden on phones.
+**Over:** The two-row fixed top bar with the surface switch plus the fixed stepper, which together took about a fifth of a phone screen and gave no way to jump to a step.
+**Because:** Jules expects most visits on a phone. The thumb reaches the bottom; the surface switch re-skins a phone but is not navigation, so it sits in the menu and in the Design system step.
