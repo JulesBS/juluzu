@@ -110,6 +110,16 @@ const how = [
 	'English and French. Happiest in a small team making something new.',
 ];
 
+// The hand gestures of the Vision Pro app, as its own tutorial draws them. Each file in
+// public/work/gestures is the Lottie animation Jules made for the app, unchanged.
+const gestures = [
+	{ id: 'move', name: 'Move' },
+	{ id: 'rotate', name: 'Rotate' },
+	{ id: 'resize', name: 'Resize' },
+	{ id: 'pull-apart', name: 'Pull apart' },
+	{ id: 'draw', name: 'Draw' },
+];
+
 const surfaces = [
 	{ id: 'web', label: 'Web' },
 	{ id: 'ios', label: 'iPhone' },
@@ -325,6 +335,21 @@ const protos = [
 							</div>
 						</div>
 					</div>
+					<div class="proof proof-snap">
+						<figure>
+							<img
+								src="/work/snap-lens.webp"
+								alt="Four phone screens: the Snapchat camera scans a microwave, offers a choice of guides, then shows the microwave in AR with its first step."
+								width="1800"
+								height="770"
+								loading="lazy"
+							/>
+						</figure>
+						<div class="proof-body">
+							<h3>Snapchat</h3>
+							<p>Point the Snapchat camera at an object and a 3D guide to it opens in AR.</p>
+						</div>
+					</div>
 				</section>
 
 				<!-- Step 4: Vision Pro and its remote. -->
@@ -352,6 +377,30 @@ const protos = [
 									<img src="/work/remote.webp" alt="" width="620" height="1342" loading="lazy" />
 								</figure>
 							</div>
+						</div>
+					</div>
+					<div class="proof proof-gestures">
+						<figure>
+							<img
+								src="/work/vision-pinch.webp"
+								alt="The app in Vision Pro: a jet engine floats in a room, and a hand pinches one of its parts away."
+								width="1800"
+								height="802"
+								loading="lazy"
+							/>
+						</figure>
+						<div class="proof-body">
+							<h3>The gestures, as the app teaches them</h3>
+							<ul>
+								{
+									gestures.map((g) => (
+										<li>
+											<div class="gesture" data-gesture={`/work/gestures/${g.id}.json`} aria-hidden="true" />
+											<span>{g.name}</span>
+										</li>
+									))
+								}
+							</ul>
 						</div>
 					</div>
 				</section>

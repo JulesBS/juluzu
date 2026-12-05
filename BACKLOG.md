@@ -21,7 +21,6 @@
 - The Vision Pro room is drawn with gradients. A real blurred room photo would look closer to the device.
 - The prototypes in `public/proto/` load Three.js and the Inter font from public CDNs. Bundle them locally before the site goes live. Phones show a still poster of each; wide screens load the live one when it nears the screen. The posters in `public/work/proto-*.webp` were rendered with headless Chrome at 1280 by 800; render them again if a prototype changes.
 - Unused images left in `public/work/`: `pb560.webp`, `desktop-pump.webp`, `ipad-reef.webp`. Delete them if they are not coming back.
-- The three project steps have one picture each. The children's hospital and Snapchat work have none; Jules may have images.
 - Hero build: frame rate measured at 60 fps in the desktop browser pane only. Check on a real phone and in Safari; if it is slow there, the first things to lower in `engine3d.ts` are the shadow map size (2048), the air particle count and the canvas pixel ratio.
 - Hero build: Three.js adds about 170 KB (compressed) to the page, loaded on demand. Acceptable for now; revisit if the page needs to be lighter.
 - Hero build ideas not done: tabs and tools in the finished product do nothing yet; it could end by splitting into iPhone, Vision Pro and desktop versions.
@@ -32,3 +31,7 @@
 - iPhone surface: the status bar shows the time and the island only. Signal and battery icons would finish it.
 - Engine CAD look: the edge lines are one pixel wide (a WebGL limit), so on a very sharp screen they are fine. Thicker lines would need the fat-line helper from Three.js.
 - The hero was last checked on the iPhone, Vision Pro and Desktop surfaces before the flow, stage and engine changes of this afternoon. Recheck them.
+- Big moments shows the F1 car and the Snapchat Lens. The children's hospital scan viewer has no picture: nothing for it was found in `~/JigSpace`. Jules to supply one.
+- Jules to check three things Claude inferred from the asset library: that the 2021 Snapchat Lens (scan an object, get its Jig) is the "Snapchat XR launch" he means; the caption under it; and the five gesture names (Move, Rotate, Resize, Pull apart, Draw), which come from the file names. A sixth animation, `MiddleFinger.json`, was left out because its meaning is unclear.
+- The Design system step still shows only the drawn layers. The real component and token libraries are in `.fig` files (`~/JigSpace/SAVE FIGMA 2026`, Foundations and UIToolkit Components), which cannot be read from here. Exported frames from Jules would make that step as concrete as the others.
+- Strong material found in `~/JigSpace` and not used yet: the Remote app in a hand with a Vision Pro wearer behind (`📱 Jig Remote /Marketing/1600x1200.jpg`), about 80 4K headset captures (`🥽 AVP/Renders : Imagery/AppStore Assets/Screenshots/Boosted`), the Vision Pro trailer (`Presskit/JigSpace_Presskit_2024-02`), and the web onboarding hand animations (`🎨 UI/Animations/WV Onboarding`).
