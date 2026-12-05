@@ -482,6 +482,21 @@
 .spec span {
 	overflow: hidden;
 }
+/* the contrast ratio, shown when the style is checked in dark mode */
+.spec .cr {
+	--cr: 0;
+	position: absolute;
+	right: 0;
+	top: -4px;
+	padding: 5px 9px;
+	border-radius: 99px;
+	background: #2fb170;
+	color: #fff;
+	font: 700 14px / 1 var(--font-read);
+	font-style: normal;
+	opacity: calc(var(--cr) * var(--dark));
+	scale: calc(0.7 + 0.3 * var(--cr));
+}
 .spec b {
 	flex: none;
 	color: var(--a-ink2);

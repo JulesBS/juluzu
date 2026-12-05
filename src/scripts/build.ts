@@ -136,6 +136,24 @@ function init(build: HTMLElement) {
 		</div></div>`,
 	);
 	const tokp = rail.querySelector<HTMLElement>('.tokp')!;
+	// WCAG contrast between two colours, so the badges shown in dark mode are true for these values.
+	const luminance = (hex: string) => {
+		const [r, g, b] = [1, 3, 5].map((i) => {
+			const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+			return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+		});
+		return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+	};
+	const contrast = (a: string, b: string) => {
+		const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+		return ((hi + 0.05) / (lo + 0.05)).toFixed(1);
+	};
+	const specs = [...tokp.querySelectorAll<HTMLElement>('.spec')];
+	specs.forEach((sp, i) => {
+		// the label style is set in the muted colour, the others in ink; all on the dark surface
+		const ratio = contrast(TOKEN_COLOURS[i === 3 ? 3 : 2][3], TOKEN_COLOURS[1][3]);
+		sp.insertAdjacentHTML('beforeend', `<em class="cr">${ratio}:1 AA</em>`);
+	});
 	TOOL_ICONS.forEach((d, i) => node(`tool${i}`, 'tool', icon(d), '', rail));
 
 	node(
@@ -370,8 +388,8 @@ function init(build: HTMLElement) {
 	// (the switch back to light and the panel closing), then carries on at normal speed.
 	const TF = 6.62;
 	const TR = 6.75;
-	const HOLD = 3.1;
-	const SLOW = 0.85;
+	const HOLD = 1.9;
+	const SLOW = 0.7;
 	const dark = gsap.timeline({ paused: true }); // what happens during the hold
 	const SWITCH: [number, number] = [24 + 1040, 104 + 50];
 	const buildTime = (x: number) => (x <= TF ? x : x <= TF + HOLD ? TF : x <= TF + HOLD + SLOW ? TF + ((x - TF - HOLD) / SLOW) * (TR - TF) : x - HOLD - SLOW + (TR - TF));
@@ -600,6 +618,8 @@ function init(build: HTMLElement) {
 	// right shows the CSS behind it. The timeline holds here (see HOLD) while the values change,
 	// then switches back and the sheet closes into the tool rail.
 	click('theme', 6.3, ...SWITCH);
+	at('a11y', 6.45, 900, 380);
+	at('components', 6.5, 420, 640);
 	tl.to(art, { '--dark': 1, duration: 0.25 }, 6.32);
 	tl.to(panel, { '--cd': 1, duration: 0.2 }, 6.36);
 	tl.to(art, { '--dark': 0, duration: 0.05 }, TF + 0.01);
@@ -783,6 +803,10 @@ function init(build: HTMLElement) {
 		const ids = Object.keys(nodes).filter((id) => id !== 'avatars');
 		for (let i = 0; i < n; i++) {
 			const t = t0 + ((i + wander() * 0.8) / n) * (t1 - t0);
+			if (t > 4.9 && t < TF - 0.25) {
+				work(c.id, Math.floor(wander() * picks.length), t, 0.22 + wander() * 0.2);
+				continue;
+			}
 			const pool = ids.filter((id) => born[id] !== undefined && born[id] < t - 0.2);
 			if (!pool.length) continue;
 			const id = pool[Math.floor(wander() * pool.length)];
@@ -799,6 +823,13 @@ function init(build: HTMLElement) {
 	const joins: number[] = [];
 	const moves = gsap.timeline({ paused: true });
 	const parked: Record<string, [number, number]> = {};
+	// In dark mode four cursors have a job, and each waits where its job starts.
+	const ROLE_SPOT: Record<string, [number, number]> = {
+		theme: SWITCH,
+		a11y: [picks[6].x + 120, picks[6].y + 20],
+		components: [picks[15].x, picks[15].y + 8],
+		jules: [1300, 200],
+	};
 	cast.forEach((c) => {
 		const el = curs[c.id];
 		const pts = way[c.id].sort((a, b) => a.t - b.t);
@@ -840,7 +871,7 @@ function init(build: HTMLElement) {
 		// Through the dark-mode hold, each cursor that is on screen is parked at one spot.
 		// The hold's own timeline moves it around from there and brings it back.
 		if (path[0].t < TF - 0.1 && path[path.length - 1].t > TR + 0.1) {
-			const spot: [number, number] = c.id === 'theme' ? SWITCH : [90 + wander() * 1420, 130 + wander() * 740];
+			const spot: [number, number] = ROLE_SPOT[c.id] ?? [90 + wander() * 1420, 130 + wander() * 740];
 			const kept = path.filter((q) => q.t < TF - 0.02 || q.t > TR + 0.02);
 			kept.push({ t: TF, x: spot[0], y: spot[1] }, { t: TR, x: spot[0], y: spot[1] });
 			kept.sort((a, b) => a.t - b.t);
@@ -865,58 +896,79 @@ function init(build: HTMLElement) {
 	});
 	tl.to(avatars.querySelector('b'), { '--avn': 1, duration: 0.2 }, 5.2);
 
-	/* ---------- the hold in dark mode ---------- */
+	/* ---------- the hold in dark mode ----------
+	   Short, and every cursor on screen is doing something you can see:
+	     Dark mode  flips each colour to its dark value
+	     Contrast   checks every text style against the dark surface
+	     Components presses the buttons that are built from the tokens
+	     Jules      reads the CSS as it is written
+	   Everyone else steps out and comes back when the build resumes. */
 	const tokSw = [...tokp.querySelectorAll<HTMLElement>('.sw')];
-	const flipAt = (i: number) => 0.36 + i * 0.16;
-	// Each colour changes value in turn, with a flash, and the Dark mode cursor follows them.
+	const flipAt = (i: number) => 0.22 + i * 0.12;
+	const END_HOLD = HOLD + SLOW;
+	const go = (c: string, x: number, y: number, t: number, d = 0.14) => dark.to(curs[c], { x, y, duration: d, ease: 'power2.inOut' }, t);
+	const choose = (c: string, i: number, t: number, d = 0.2) => dark.set(pick(i), { '--sc': colorOf[c], '--s': 1 }, t).set(pick(i), { '--s': 0 }, t + d);
+
+	// Dark mode: each colour changes value in turn, with a flash
 	tokSw.slice(0, 5).forEach((sw, i) => {
-		dark.fromTo(sw, { '--fl': 1 }, { '--fl': 0, duration: 0.8, ease: 'power1.out' }, flipAt(i));
-		dark.to(curs.theme, { x: picks[i].x, y: picks[i].y + 14, duration: 0.14, ease: 'power2.inOut' }, flipAt(i) - 0.1);
-		dark.set(pick(i), { '--sc': colorOf.theme, '--s': 1 }, flipAt(i)).set(pick(i), { '--s': 0 }, flipAt(i) + 0.15);
+		dark.fromTo(sw, { '--fl': 1 }, { '--fl': 0, duration: 0.7, ease: 'power1.out' }, flipAt(i));
+		go('theme', picks[i].x, picks[i].y + 14, flipAt(i) - 0.1, 0.11);
+		choose('theme', i, flipAt(i), 0.13);
 	});
-	// The CSS behind the switch is typed in the panel on the right, a line for each value as it changes.
-	[...codep.querySelectorAll<HTMLElement>('p')].forEach((line, i) => {
-		const t0 = 0.2 + i * 0.16;
-		const key = line.querySelector('.ck')!;
-		type(key, t0, true, 0.011);
-		type(line.querySelector('.cv'), t0 + (key.textContent ?? '').length * 0.011, true, 0.011);
-		const chip = line.querySelector('i');
-		if (chip) dark.fromTo(chip, { scale: 0 }, { scale: 1, duration: 0.18, ease: 'back.out(3)' }, t0 + 0.12);
-	});
-	dark.to(curs.theme, { x: 1250, y: 300, duration: 0.5, ease: 'power2.inOut' }, 1.3);
-	dark.to(curs.theme, { x: 1300, y: 470, duration: 0.7, ease: 'power2.inOut' }, 1.9);
-	dark.to(curs.theme, { x: SWITCH[0], y: SWITCH[1], duration: 0.4, ease: 'power2.inOut' }, HOLD - 0.45);
+	go('theme', SWITCH[0], SWITCH[1], HOLD - 0.4, 0.35);
 	{
 		const r = add(`<i class="ripple" style="--cc:${colorOf.theme}"></i>`);
 		gsap.set(r, { x: SWITCH[0], y: SWITCH[1], scale: 0.2 });
 		dark.set(r, { opacity: 0.9 }, HOLD - 0.03).to(r, { scale: 1.5, opacity: 0, duration: 0.45, ease: 'power2.out' }, HOLD - 0.03);
 	}
-	// Everyone else keeps working: each goes from one thing to the next at its own pace, selecting as
-	// it goes, and is back on its spot when the build resumes. No two keep the same rhythm.
-	Object.entries(parked).forEach(([id, spot]) => {
-		if (id === 'theme') return;
-		const end = HOLD + SLOW;
-		let t = wander() * 0.3;
-		while (t < end - 0.8) {
-			const d = 0.26 + wander() * 0.32;
-			const stay = 0.1 + wander() * 0.34;
-			if (wander() < 0.25) {
-				// read the CSS
-				dark.to(curs[id], { x: 1190 + wander() * 330, y: 190 + wander() * 400, duration: d, ease: 'power2.inOut' }, t);
-			} else {
-				const i = Math.floor(wander() * picks.length);
-				dark.to(curs[id], { x: picks[i].x + (wander() - 0.5) * 70, y: picks[i].y + (wander() - 0.5) * 34, duration: d, ease: 'power2.inOut' }, t);
-				if (t + d + stay < HOLD - 0.1) dark.set(pick(i), { '--sc': colorOf[id], '--s': 1 }, t + d).set(pick(i), { '--s': 0 }, t + d + stay);
-			}
-			t += d + stay;
-		}
-		dark.to(curs[id], { x: spot[0], y: spot[1], duration: end - t, ease: 'power2.inOut' }, t);
+
+	// Contrast: a ratio appears beside each text style as it is checked
+	specs.forEach((sp, i) => {
+		const t = 0.4 + i * 0.26;
+		go('a11y', picks[6 + i].x + 120, picks[6 + i].y + 16, t - 0.14);
+		choose('a11y', 6 + i, t, 0.22);
+		dark.to(sp.querySelector('.cr'), { '--cr': 1, duration: 0.18, ease: 'back.out(2.5)' }, t + 0.08);
+	});
+	go('a11y', ROLE_SPOT.a11y[0], ROLE_SPOT.a11y[1], END_HOLD - 0.4, 0.4);
+
+	// Components: the buttons are pressed, the toggle flipped
+	[0, 1, 2].forEach((k) => {
+		const t = 0.5 + k * 0.3;
+		go('components', picks[15 + k].x, picks[15 + k].y + 8, t - 0.14);
+		choose('components', 15 + k, t, 0.2);
+		dark.to(pick(15 + k), { scale: 0.92, duration: 0.07, yoyo: true, repeat: 1 }, t);
+	});
+	{
+		const toggle = tokp.querySelector<HTMLElement>('.made .ctl-toggle')!;
+		go('components', SHEET_AT[0] + 745, SHEET_AT[1] + 682, 1.32, 0.16);
+		dark.to(toggle, { '--tog': 0, duration: 0.14 }, 1.5).to(toggle, { '--tog': 1, duration: 0.14 }, 1.72);
+	}
+	go('components', ROLE_SPOT.components[0], ROLE_SPOT.components[1], END_HOLD - 0.4, 0.4);
+
+	// The CSS behind the switch is typed in the panel on the right; Jules follows it down the page
+	const codeLines = [...codep.querySelectorAll<HTMLElement>('p')];
+	codeLines.forEach((line, i) => {
+		const t0 = 0.16 + i * 0.1;
+		const key = line.querySelector('.ck')!;
+		type(key, t0, true, 0.007);
+		type(line.querySelector('.cv'), t0 + (key.textContent ?? '').length * 0.007, true, 0.007);
+		const chip = line.querySelector('i');
+		if (chip) dark.fromTo(chip, { scale: 0 }, { scale: 1, duration: 0.18, ease: 'back.out(3)' }, t0 + 0.1);
+	});
+	dark.to(curs.jules, { x: 1470, y: 200 + codeLines.length * 31, duration: codeLines.length * 0.1, ease: 'none' }, 0.2);
+	go('jules', ROLE_SPOT.jules[0], ROLE_SPOT.jules[1], END_HOLD - 0.4, 0.4);
+
+	// Everyone else steps out, and is back on their spot when the build resumes
+	Object.keys(parked).forEach((id) => {
+		if (ROLE_SPOT[id]) return;
+		dark.to(curs[id], { opacity: 0, duration: 0.18 }, 0).to(curs[id], { opacity: 1, duration: 0.2 }, END_HOLD - 0.25);
 	});
 	dark.set({}, {}, HOLD + SLOW);
 
-	// `tl` and `moves` are not children of the master: apply() sets their time from the master's,
-	// which is how the build can hold and then run slowly for a moment.
-	master.add(intro.paused(false), 0).add(dark.paused(false), D + TF);
+	// `tl`, `moves` and `dark` are not children of the master: apply() sets their time from the
+	// master's, in that order. That is how the build can hold and then run slowly for a moment, and
+	// the order matters: `dark` takes over the cursors from wherever `moves` has just put them.
+	master.add(intro.paused(false), 0);
 	master.set({}, {}, D + END + HOLD + SLOW - (TR - TF));
 
 	/* ---------- what changes every frame ---------- */
@@ -967,7 +1019,8 @@ function init(build: HTMLElement) {
 		const t = x < 0 ? x : buildTime(x);
 		tl.time(Math.max(0, t));
 		moves.time(Math.max(0, (holding ? TF : t) + D));
-		const dk = dark.time();
+		const dk = Math.min(HOLD + SLOW, Math.max(0, x - TF));
+		dark.time(dk);
 		ver.textContent = `v${versions.find(([end]) => t < end)![1].toFixed(1)}`;
 		phase.textContent = holding && x < TF + HOLD ? 'Dark mode' : phases.find(([end]) => t < end)![1];
 		if (!dragging) range.value = String(master.progress());
