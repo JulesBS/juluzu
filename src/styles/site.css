@@ -1689,9 +1689,23 @@ button {
 .step > .visual {
 	margin-inline: calc(var(--pad, 1.25rem) * -1);
 }
-/* A step starts with its heading. Only the first one leads with its picture. */
+/* The first step: the claim, big, then the product building itself, then who is talking. */
+.step-hello > h1 {
+	order: -2;
+	font-size: var(--hero-title, clamp(2rem, 10.6cqi, 4rem));
+	line-height: 1;
+	letter-spacing: -0.035em;
+}
+.step-hello > h1 span {
+	display: block;
+	white-space: nowrap;
+}
 .step-hello > .visual {
 	order: -1;
+	margin-block: -1.5rem -0.5rem;
+}
+.step-hello > .text > p:first-child {
+	margin-top: 0;
 }
 .step-proto > .proto {
 	order: -1;
@@ -1793,10 +1807,28 @@ button {
 		margin-inline: 0;
 	}
 	.step-hello {
-		grid-template-rows: minmax(0, 1fr) auto;
+		grid-template-rows: 1fr auto auto 1fr auto;
+		grid-template-areas: '. visual' 'title visual' 'text visual' '. visual' 'facts facts';
+		row-gap: 0;
 		min-height: var(--hero-min, 0);
 		padding-top: var(--hero-top, 2rem);
 		--visual-h: var(--visual-hero, 30rem);
+	}
+	.step-hello > h1 {
+		grid-area: title;
+		font-size: var(--hero-title-wide, clamp(2.4rem, 4.3cqi, 4.5rem));
+	}
+	.step-hello > .text {
+		grid-area: text;
+		margin-top: 1.75rem;
+	}
+	.step-hello > .visual {
+		grid-area: visual;
+		margin-block: 0;
+	}
+	.step-hello > .facts {
+		grid-area: facts;
+		margin-top: 3rem;
 	}
 	.step-hello {
 		grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
@@ -2379,6 +2411,16 @@ button {
 		width: min(100vw - 2 * var(--gutter), 24rem);
 		translate: -50% 0;
 		gap: 0.4rem;
+		transition:
+			translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+			opacity 0.25s,
+			visibility 0.35s;
+	}
+	/* At the very top it stays out of the way, so the first screen is the claim and the product. */
+	[data-top] .stepper {
+		translate: -50% 130%;
+		opacity: 0;
+		visibility: hidden;
 	}
 	.stepper [data-next] {
 		flex: 1;

@@ -197,7 +197,7 @@ const protos = [
 ];
 ---
 
-<html lang="en" data-surface="web">
+<html lang="en" data-surface="web" data-top>
 	<head>
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -258,12 +258,11 @@ const protos = [
 			<main class="app" data-app tabindex="-1">
 				<!-- Step 1: the pitch. -->
 				<section class="step step-hello" id="hello" data-step>
+					<h1><span>I take products</span> <span>from zero to one.</span></h1>
 					<div class="text">
-						<h1>I take products from zero to one.</h1>
 						<p>
-							I’m Jules Bertron, a design lead in Osaka. For nine years I owned the design of JigSpace, a 3D presentation app,
-							properly: every platform, the design system, the team, and the one-off work for partners. Apple showed it in
-							two keynotes and it was nominated for an Apple Design Award.
+							I’m Jules Bertron, a design lead in Osaka. For nine years I owned all the design of JigSpace, a 3D presentation
+							app. Apple showed it in two keynotes and nominated it for a Design Award.
 						</p>
 						<p class="try">
 							I made every design success of that product and, more usefully, every mistake. Hire me and you skip them.
@@ -276,8 +275,10 @@ const protos = [
 					<div class="visual visual-hero">
 						<!-- A product that builds itself from 0 to 1. Drawn and driven by src/scripts/build.ts. -->
 						<div class="build" data-build>
-							<div class="build-view" data-build-view aria-hidden="true">
-								<img class="build-poster" src="/work/engine-engine.webp" alt="" width="1596" height="1365" />
+							<div class="build-stage">
+								<div class="build-view" data-build-view aria-hidden="true">
+									<img class="build-poster" src="/work/engine-engine.webp" alt="" width="1596" height="1365" />
+								</div>
 							</div>
 							<div class="build-bar">
 								<p class="build-ver"><b data-build-ver>v1.0</b> <span data-build-phase>Shipped</span></p>

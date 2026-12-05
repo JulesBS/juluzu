@@ -1052,6 +1052,11 @@ function init(build: HTMLElement) {
 	const countEl = avatars.querySelector<HTMLElement>('b')!;
 	const labelled = Object.entries(nodes).filter(([, n]) => !n.classList.contains('sub'));
 	let engine: Engine | undefined;
+	// When the camera starts to pull back and how long it takes (build time, like the script),
+	// and how long the push in lasts (master time).
+	const CAM_OUT = 7.75;
+	const CAM_FOR = 2.6;
+	const CAM_DRIFT = D + CAM_OUT + HOLD + SLOW;
 	let visible = false;
 
 	function apply() {
@@ -1062,6 +1067,11 @@ function init(build: HTMLElement) {
 		moves.time(Math.max(0, (holding ? TF : t) + D));
 		const dk = Math.min(HOLD + SLOW, Math.max(0, x - TF));
 		dark.time(dk);
+		// The camera: close on the work while it is being made, then back to show the whole product
+		// as the engine goes in. `--drift` is a slow push in, so the close-up never sits still.
+		const pull = Math.min(1, Math.max(0, (t - CAM_OUT) / CAM_FOR));
+		view.style.setProperty('--cam', (1 - pull * pull * (3 - 2 * pull)).toFixed(4));
+		view.style.setProperty('--drift', Math.min(1, Math.max(0, master.time() / CAM_DRIFT)).toFixed(4));
 		ver.textContent = `v${versions.find(([end]) => t < end)![1].toFixed(1)}`;
 		phase.textContent = holding && x < TF + HOLD ? 'Dark mode' : phases.find(([end]) => t < end)![1];
 		setLive(master.progress() >= 1);
@@ -1228,16 +1238,11 @@ function init(build: HTMLElement) {
 			canvas.remove();
 		});
 
-	replay.addEventListener('click', () => {
-		replay.textContent = 'Replay';
-		master.restart();
-	});
+	replay.addEventListener('click', () => master.restart());
 
 	build.setAttribute('data-ready', '');
 	if (calm) {
-		// Reduced motion: show the finished product. It has not played, so the button says Play.
 		visible = true;
-		replay.textContent = 'Play';
 		master.progress(1);
 	} else {
 		master.progress(0);

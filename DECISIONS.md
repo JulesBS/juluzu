@@ -169,6 +169,12 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Because:** Each part was designed on its own as it was added. The mess was in the joins: how many kinds of container, where a section starts, how much air between things.
 
 ## 2026-12-05 — The hero has no slider, only Replay at the end
-**Chose:** Under the hero picture: the version and stage name as a quiet caption, and a Replay button that appears only once the build has finished. With reduced motion the finished product shows and the button says Play.
+**Chose:** Under the hero picture: the version and stage name as a quiet caption, and a Replay button that appears only once the build has finished. With reduced motion the finished product shows, as before.
 **Over:** The slider that scrubbed the build from 0 to 1 (and a subtler version of it, which Jules offered as the other option).
 **Because:** Jules: "the slider for the animation carries too much weight, it's distracting". A control that moves for thirteen seconds beside the animation competes with it, and few visitors scrub. The nine-years case study keeps its slider: there the slider is the page.
+
+## 2026-12-05 — The first screen: the claim, big, and the build in close-up
+**Chose:** After Jules's "we need to make the landing more sexy for a first visit" (with a phone screenshot). The headline comes first and is set as large as two lines allow ("I take products / from zero to one."). The build has a camera: while the work is being made it is seen close and tilted, larger than its stage and fading at the edges (on a wide screen it runs off the right edge); as the components go in it pulls back, and the engine assembles in the whole product, flat, which is then usable as before. The intro is two sentences instead of three. On a phone the bottom bar stays away until the first scroll, so the first screen is the claim, the product and the two buttons.
+**Over:** The whole editor shown flat from start to finish, which on a phone is a 340-pixel picture of sticky notes and wireframes for the first eight seconds; the picture above the headline; a dark "keynote stage" hero (a bigger swing, and the rest of the site is light); a slider-like or counter-like element beside the build (Jules had just removed the slider for competing with it).
+**Because:** A first visitor gives it a few seconds. The claim has to be read at once and the proof of craft has to be legible at phone size from the first second; the close-up makes the notes, the cursors' names and the token sheet readable. The camera is CSS only (`--cam`, `--drift` on `.build-view`, set from `apply()`), so the build script itself is unchanged.
+

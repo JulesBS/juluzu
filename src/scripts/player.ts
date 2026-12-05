@@ -56,6 +56,8 @@ function update() {
 	const last = sections[N - 1].getBoundingClientRect();
 	if (last.bottom <= vp.top + vp.height + 2) current = N - 1;
 	if (current !== step) setStep(current);
+	// On a phone the first screen is left clean: the bottom bar comes in with the first scroll.
+	document.documentElement.toggleAttribute('data-top', window.scrollY < 24);
 
 	if (reduceMotion.matches) {
 		engineVisual?.style.setProperty('--e', '0');
@@ -199,7 +201,11 @@ function setSurface(name: string) {
 		});
 		setThemeColor();
 		// The scrolling element can change with the surface, so put the same step back in view.
-		sections[keep].scrollIntoView({ block: 'start', behavior: 'instant' });
+		// The first step goes back to the very top, so nothing above it (a status bar's room) is cut.
+		if (keep === 0) {
+			window.scrollTo({ top: 0, behavior: 'instant' });
+			app.scrollTo({ top: 0, behavior: 'instant' });
+		} else sections[keep].scrollIntoView({ block: 'start', behavior: 'instant' });
 		requestUpdate();
 	};
 	const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
