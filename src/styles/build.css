@@ -1485,18 +1485,17 @@
 	transition: scale 0.12s;
 }
 
-/* ---------- the 0 to 1 control ---------- */
+/* ---------- under the picture: which version it is at, and Replay once it has shipped ---------- */
 .build-bar {
 	display: flex;
 	align-items: center;
+	justify-content: space-between;
 	gap: 1rem;
-	height: 3.6rem;
-	padding-top: 0.8rem;
+	height: 3.2rem;
+	padding-top: 0.6rem;
 	color: var(--ink);
 }
 .build-ver {
-	flex: none;
-	width: 11rem;
 	margin: 0;
 	font: 500 0.875rem / 1 var(--ui-font);
 	color: var(--ink-2);
@@ -1509,14 +1508,6 @@
 	font-weight: 700;
 	font-variant-numeric: tabular-nums;
 }
-.build-bar input {
-	flex: 1;
-	min-width: 0;
-	height: 2rem;
-	margin: 0;
-	accent-color: var(--tint);
-	cursor: grab;
-}
 .build-replay {
 	flex: none;
 	min-height: 2rem;
@@ -1526,21 +1517,22 @@
 	box-shadow: inset 0 0 0 1.5px var(--seg-border);
 	color: var(--seg-ink);
 	font: var(--ui-weight) 0.8125rem / 1 var(--ui-font);
+	/* Hidden while the build plays, so nothing competes with it. */
+	opacity: 0;
+	visibility: hidden;
+	transition:
+		opacity 0.4s,
+		visibility 0.4s;
+}
+.build[data-live] .build-replay {
+	opacity: 1;
+	visibility: visible;
 }
 
 /* On a small screen the cursors' names would be unreadable, so they grow. */
 @media (max-width: 860px) {
 	.build {
 		--cur-k: 1.7;
-	}
-}
-/* In a narrow app (a phone, or the iPhone frame) the stage name gives its room to the slider. */
-@container app (max-width: 759px) {
-	.build-ver {
-		width: 2.6rem;
-	}
-	.build-ver span {
-		display: none;
 	}
 }
 .eng-tag u {

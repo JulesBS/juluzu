@@ -168,3 +168,7 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Over:** Three link strips with four small pictures each, shown as cards, one of them floating between two sections; the two-column layout starting at 760px while the phone chrome lasted to 860px, which cramped a tablet; headings that ran to six lines; steps stretched to a minimum height with uneven gaps; logos wrapping raggedly.
 **Because:** Each part was designed on its own as it was added. The mess was in the joins: how many kinds of container, where a section starts, how much air between things.
 
+## 2026-12-05 — The hero has no slider, only Replay at the end
+**Chose:** Under the hero picture: the version and stage name as a quiet caption, and a Replay button that appears only once the build has finished. With reduced motion the finished product shows and the button says Play.
+**Over:** The slider that scrubbed the build from 0 to 1 (and a subtler version of it, which Jules offered as the other option).
+**Because:** Jules: "the slider for the animation carries too much weight, it's distracting". A control that moves for thirteen seconds beside the animation competes with it, and few visitors scrub. The nine-years case study keeps its slider: there the slider is the page.

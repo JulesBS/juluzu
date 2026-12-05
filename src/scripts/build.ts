@@ -5,7 +5,8 @@ import type { Engine } from './engine3d';
 // Eighteen cursors (Jules and a crowd of agents) sketch a 3D editor, move it around,
 // apply tokens, fill in components, try states, then assemble a jet engine in real 3D.
 //
-// Everything is one GSAP timeline, so it can be played, replayed or dragged to any point.
+// Everything is one GSAP timeline. It plays once when it comes on screen; a Replay button
+// appears when it has finished. (A slider to drag through it was removed: it drew the eye.)
 // Sizes are in artboard pixels (1600 x 1000); build.css scales the artboard to fit.
 
 type R = [number, number, number, number]; // x, y, width, height
@@ -21,7 +22,6 @@ if (root) init(root);
 
 function init(build: HTMLElement) {
 	const view = build.querySelector<HTMLElement>('[data-build-view]')!;
-	const range = build.querySelector<HTMLInputElement>('[data-build-range]')!;
 	const ver = build.querySelector<HTMLElement>('[data-build-ver]')!;
 	const phase = build.querySelector<HTMLElement>('[data-build-phase]')!;
 	const replay = build.querySelector<HTMLButtonElement>('[data-build-replay]')!;
@@ -1052,7 +1052,6 @@ function init(build: HTMLElement) {
 	const countEl = avatars.querySelector<HTMLElement>('b')!;
 	const labelled = Object.entries(nodes).filter(([, n]) => !n.classList.contains('sub'));
 	let engine: Engine | undefined;
-	let dragging = false;
 	let visible = false;
 
 	function apply() {
@@ -1065,7 +1064,6 @@ function init(build: HTMLElement) {
 		dark.time(dk);
 		ver.textContent = `v${versions.find(([end]) => t < end)![1].toFixed(1)}`;
 		phase.textContent = holding && x < TF + HOLD ? 'Dark mode' : phases.find(([end]) => t < end)![1];
-		if (!dragging) range.value = String(master.progress());
 		setLive(master.progress() >= 1);
 		if (!live.on) typedEl.textContent = typed.slice(0, Math.round(st.typed));
 		badge.textContent = t >= SHIP ? 'v1.0' : 'Draft';
@@ -1230,16 +1228,16 @@ function init(build: HTMLElement) {
 			canvas.remove();
 		});
 
-	range.addEventListener('pointerdown', () => (dragging = true));
-	window.addEventListener('pointerup', () => (dragging = false));
-	range.addEventListener('input', () => {
-		master.pause().progress(Number(range.value));
+	replay.addEventListener('click', () => {
+		replay.textContent = 'Replay';
+		master.restart();
 	});
-	replay.addEventListener('click', () => master.restart());
 
 	build.setAttribute('data-ready', '');
 	if (calm) {
+		// Reduced motion: show the finished product. It has not played, so the button says Play.
 		visible = true;
+		replay.textContent = 'Play';
 		master.progress(1);
 	} else {
 		master.progress(0);
