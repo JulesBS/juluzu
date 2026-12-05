@@ -104,22 +104,36 @@ function init(build: HTMLElement) {
 		'M4 6h10l6 6-6 6H4zM8 12h.01',
 		'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8z',
 	];
+	// Everything on the sheet has a fixed place (in the sheet's own pixels), so the cursors know where to go.
+	const SHEET_AT: [number, number] = [24, 104];
+	const picks: { el: string; x: number; y: number }[] = [];
+	const put = (cls: string, x: number, y: number, w: number, h: number, html: string, pick = true) => {
+		if (pick) picks.push({ el: `[data-pick="${picks.length}"]`, x: SHEET_AT[0] + x + w / 2, y: SHEET_AT[1] + y + h / 2 });
+		return `<div class="ti ${cls}" ${pick ? `data-pick="${picks.length - 1}"` : ''} style="left:${x}px;top:${y}px;width:${w}px;height:${h}px">${html}</div>`;
+	};
+	const head = (x: number, y: number, text: string) => `<h5 class="ti" style="left:${x}px;top:${y}px"><span>${text}</span></h5>`;
 	rail.insertAdjacentHTML(
 		'beforeend',
-		`<div class="tokp">
-			<h4><span>Tokens</span><em class="tok-mode"><i></i><u>Light</u></em></h4>
-			<h5><span>Colour</span></h5>
-			${TOKEN_COLOURS.map(([name, v, hex]) => `<p class="tk tk-c"><i style="background:var(${v})"></i><span>${name}</span><b>${hex}</b></p>`).join('')}
-			<h5><span>Type</span></h5>
-			<p class="tk"><em class="aa aa-title">Aa</em><span>Title</span><b data-tok-title>24 / 400</b></p>
-			<p class="tk"><em class="aa aa-body">Aa</em><span>Body</span><b>18 / 500</b></p>
-			<p class="tk"><em class="aa aa-label">Aa</em><span>Label</span><b>16 / 600</b></p>
-			<h5><span>Icons</span></h5>
-			<div class="tk-icons">${TOOL_ICONS.map((d) => icon(d)).join('')}<b>24 px</b></div>
-			<h5><span>Space</span></h5>
-			<p class="tk"><i class="sq"></i><span>Gap</span><b data-tok-gap>24</b></p>
-			<p class="tk"><i class="rd"></i><span>Radius</span><b>16</b></p>
-		</div>`,
+		`<div class="tokp"><div class="sheet">
+			<h4 class="ti" style="left:36px;top:26px"><span>Tokens</span></h4>
+			<em class="ti tok-mode" style="left:930px;top:36px"><u>Light</u><i></i></em>
+			${head(36, 104, 'Colour')}
+			${TOKEN_COLOURS.map(([name, v, hex], i) => put('sw', 36 + (i % 3) * 170, 134 + Math.floor(i / 3) * 168, 150, 148, `<i style="background:var(${v})"></i><span>${name}</span><b>${hex}</b>`)).join('')}
+			${head(580, 104, 'Type')}
+			${put('spec spec-display', 580, 134, 492, 92, '<span>Jet engine</span><b>Display 64 / 700</b>')}
+			${put('spec spec-title', 580, 236, 492, 66, '<span>Jet engine</span><b data-tok-title>Title 40 / 400</b>')}
+			${put('spec spec-body', 580, 312, 492, 48, '<span>Air is pulled in by the fan.</span><b>Body 24 / 500</b>')}
+			${put('spec spec-label', 580, 370, 492, 36, '<span>Step 1 of 6</span><b>Label 16 / 600</b>')}
+			${head(36, 492, 'Icons')}
+			${TOOL_ICONS.map((d, i) => put('ic', 36 + i * 80, 522, 64, 64, icon(d), i % 2 === 0)).join('')}
+			${head(580, 492, 'Space')}
+			${put('gapd', 580, 522, 220, 64, '<i></i><i></i><i></i><b data-tok-gap>24</b>')}
+			${head(840, 492, 'Radius')}
+			${put('radd', 840, 522, 232, 64, '<i></i><i></i><i></i><i></i>')}
+			${head(36, 622, 'Built from them')}
+			${['Default', 'Hover', 'Pressed', 'Disabled'].map((label, i) => put(`pill pill-${i}`, 36 + i * 166, 652, 150, 52, `<span>${label}</span>`)).join('')}
+			${put('made', 720, 652, 352, 52, '<span class="ctl-toggle" style="--tog:1"></span><span class="ctl-slider" style="--val:0.6"></span>', false)}
+		</div></div>`,
 	);
 	const tokp = rail.querySelector<HTMLElement>('.tokp')!;
 	TOOL_ICONS.forEach((d, i) => node(`tool${i}`, 'tool', icon(d), '', rail));
@@ -175,6 +189,28 @@ function init(build: HTMLElement) {
 		panel,
 	);
 	node('cta', 'pcta', 'Add a step', '', panel);
+	// In dark mode the panel shows what the switch really does: the same names, new values.
+	const CODE: [string, string, string?][] = [
+		[":root[data-theme='dark'] {", ''],
+		['  --canvas: ', '#111216;', '#111216'],
+		['  --surface: ', '#1c1e24;', '#1c1e24'],
+		['  --ink: ', '#f3f4f6;', '#f3f4f6'],
+		['  --muted: ', '#9ba1ad;', '#9ba1ad'],
+		['  --line: ', '#30333c;', '#30333c'],
+		['  --accent: ', '#d93b12;', '#d93b12'],
+		['}', ''],
+		['', ''],
+		['.button {', ''],
+		['  background: ', 'var(--ink);'],
+		['  color: ', 'var(--surface);'],
+		['  border-radius: ', 'var(--radius);'],
+		['}', ''],
+	];
+	panel.insertAdjacentHTML(
+		'beforeend',
+		`<div class="codep"><h4>theme.css</h4><pre>${CODE.map(([k, v, chip]) => `<p><span class="ck">${k}</span>${chip ? `<i style="background:${chip}"></i>` : ''}<span class="cv">${v}</span></p>`).join('')}</pre></div>`,
+	);
+	const codep = panel.querySelector<HTMLElement>('.codep')!;
 
 	/* ---------- floating things ---------- */
 	const add = (html: string) => {
@@ -249,12 +285,7 @@ function init(build: HTMLElement) {
 		'<div class="pop pop-var"><small>Button states</small><div><i>Default</i><i data-v="hover">Hover</i><i data-v="pressed">Pressed</i><i data-v="off">Disabled</i></div></div>',
 	);
 	const marquee = add('<i class="marquee"></i>');
-	const meas1 = add('<div class="meas">24</div>');
 	const meas2 = add('<div class="meas">24</div>');
-	const pal = add(
-		`<div class="pop pop-pal"><small>Accent</small><div><u></u><i style="--sw:rgb(47,107,255)"></i><i style="--sw:rgb(13,159,110)"></i><i style="--sw:rgb(217,59,18)"></i></div></div>`,
-	);
-	const typePop = add('<div class="pop pop-type"><small>Title</small><b>Hanken Grotesk 700</b></div>');
 	const tip = add('<div class="tip">Explode<kbd>E</kbd></div>');
 	const toast = add(`<div class="toast"><i>${icon('M5 12.5l4.5 4.5L19 7.5')}</i><span>v1.0 shipped</span></div>`);
 	const shine = add('<div class="shine"></div>');
@@ -339,9 +370,10 @@ function init(build: HTMLElement) {
 	// (the switch back to light and the panel closing), then carries on at normal speed.
 	const TF = 6.62;
 	const TR = 6.75;
-	const HOLD = 2.4;
+	const HOLD = 3.1;
 	const SLOW = 0.85;
 	const dark = gsap.timeline({ paused: true }); // what happens during the hold
+	const SWITCH: [number, number] = [24 + 1040, 104 + 50];
 	const buildTime = (x: number) => (x <= TF ? x : x <= TF + HOLD ? TF : x <= TF + HOLD + SLOW ? TF + ((x - TF - HOLD) / SLOW) * (TR - TF) : x - HOLD - SLOW + (TR - TF));
 	const way: Record<string, Way[]> = Object.fromEntries(cast.map((c) => [c.id, []]));
 	const at = (c: string, t: number, x: number, y: number, ease?: string) => way[c].push({ t, x, y, ease });
@@ -351,10 +383,11 @@ function init(build: HTMLElement) {
 
 	// Words are typed, never dropped in whole. Each entry is typed from its start time, a letter at a time.
 	const LETTER = 0.032;
-	const words: { el: Element; text: string; t0: number; n: number }[] = [];
-	const type = (el: Element | null, t0: number) => {
+	const words: { el: Element; text: string; t0: number; n: number; held: boolean; per: number }[] = [];
+	// `held` entries are typed during the dark-mode hold, on its clock
+	const type = (el: Element | null, t0: number, held = false, per = LETTER) => {
 		if (!el) return;
-		words.push({ el, text: el.textContent ?? '', t0, n: -1 });
+		words.push({ el, text: el.textContent ?? '', t0, n: -1, held, per });
 	};
 
 	const sel = (id: string, c: string, t0: number, t1: number) => {
@@ -503,70 +536,77 @@ function init(build: HTMLElement) {
 	visit('grid', 'tool3', 4.5, 0.25);
 	tl.to(art, { '--cols': 0, duration: 0.3 }, 4.6);
 
-	// 4.5  Tokens. The left bar opens into the token panel, and the interface is built from what it lists.
-	// With the bar open, the 3D view gives up the width.
-	const OPEN: Record<string, R> = { rail: [24, 108, 340, 868], stage: [388, 108, 744, 732], steps: [388, 864, 744, 112], caption: [440, 756, 640, 60] };
-	const OPEN_TIGHT: Record<string, R> = { rail: [24, 104, 340, 872], stage: [380, 104, 760, 744], steps: [380, 864, 760, 112], caption: [440, 764, 640, 60] };
-	move('tokens', 'rail', OPEN.rail, 4.5, 0.42, [1, 0.25]);
-	(['stage', 'steps', 'caption'] as const).forEach((id) => follow(id, OPEN[id], 4.5, 0.42));
+	// 4.5  Tokens. The left bar opens into a full sheet of tokens, over the 3D view.
+	const SHEET: R = [24, 108, 1108, 868];
+	const SHEET_TIGHT: R = [24, 104, 1116, 872];
+	const tis = [...tokp.querySelectorAll<HTMLElement>('.ti')];
+	const pick = (i: number) => tokp.querySelector<HTMLElement>(picks[i].el)!;
+	tl.set(rail, { zIndex: 6 }, 4.5);
+	move('tokens', 'rail', SHEET, 4.5, 0.45, [1, 0.2]);
 	tl.to(rail, { '--tk': 1, duration: 0.3 }, 4.62);
-	// its rows arrive one by one
-	[...tokp.children].forEach((row, i) => {
-		tl.to(row, { '--ti': 1, duration: 0.2 }, 4.78 + i * 0.055);
-		type(row.querySelector('span'), 4.8 + i * 0.055);
+	// what is on it arrives piece by piece, and its words are typed
+	tis.forEach((item, i) => {
+		tl.to(item, { '--ti': 1, duration: 0.22, ease: 'power2.out' }, 4.78 + i * 0.045);
+		item.querySelectorAll<HTMLElement>('span, b').forEach((w) => {
+			const live = w.matches('.sw b, [data-tok-title], [data-tok-gap]');
+			if (!live && w.textContent) type(w, 4.8 + i * 0.045);
+		});
 	});
-	show(pal, 5.0, 6.1, 560, 300);
-	at('tokens', 4.98, 550, 290);
+	// the interface underneath is filled from the same tokens
 	tl.to(art, { '--ak': 1, duration: 0.5 }, 4.7);
 	const sweep = ['logo', 'title', 'rail', 'tabs', 'stage', 'steps', 'caption', 'share', 'panel'];
 	sweep.forEach((id, i) => tokens(id, 4.75 + i * 0.07));
 	['tool0', 'tool1', 'tool2', 'tool3', 'tool4', 'tool5'].forEach((id, i) => tokens(id, 4.95 + i * 0.05));
 	['tile0', 'tile1', 'tile2', 'tile3', 'tile4', 'tile5', 'tileAdd'].forEach((id, i) => tokens(id, 5.05 + i * 0.05));
 	['phead', 'row0', 'row1', 'row2', 'row3', 'row4', 'swatch', 'list', 'cta'].forEach((id, i) => tokens(id, 5.1 + i * 0.06));
-	visit('tokens', 'panel', 5.3, 0.3, [0.5, 0.2]);
+	// a cursor on the sheet selects what it is working on
+	const work = (c: string, i: number, t: number, d = 0.3) => {
+		at(c, t, picks[i].x, picks[i].y);
+		tl.set(pick(i), { '--sc': colorOf[c], '--s': 1 }, t).set(pick(i), { '--s': 0 }, t + d);
+	};
 	// corners overshoot, then settle
 	tl.to(art, { '--rk': 2.3, duration: 0.3, ease: 'power2.out' }, 5.05).to(art, { '--rk': 1, duration: 0.4, ease: 'back.out(2.5)' }, 5.4);
-	// three accents tried; the third one stays
-	const ring = pal.querySelector<HTMLElement>('u')!;
+	// three accents tried on the Accent swatch; the third one stays
 	[
-		['rgb(47,107,255)', 5.15, 0],
-		['rgb(13,159,110)', 5.5, 1],
-		['rgb(217,59,18)', 5.85, 2],
-	].forEach(([col, t, i]) => {
+		['rgb(47,107,255)', 5.15],
+		['rgb(13,159,110)', 5.5],
+		['rgb(217,59,18)', 5.85],
+	].forEach(([col, t]) => {
 		tl.to(art, { '--accent': col as string, duration: 0.18 }, t as number);
-		tl.to(ring, { x: (i as number) * 42, duration: 0.16, ease: 'power2.out' }, t as number);
-		at('tokens', t as number, 560 + 29 + (i as number) * 42, 300 + 60);
+		click('tokens', t as number, picks[5].x, picks[5].y - 20);
 	});
-	visit('tokens', 'logo', 6.0, 0.25);
-	// type
+	tl.set(pick(5), { '--sc': colorOf.tokens, '--s': 1 }, 5.1).set(pick(5), { '--s': 0 }, 6.05);
+	// type: the title gets its weight
 	content('title', 5.35);
 	type(nodes.title.querySelector('span'), 5.35);
-	show(typePop, 5.45, 6.2, 352, 26);
-	visit('type', 'title', 5.5, 0.6);
+	work('type', 7, 5.5, 0.6);
 	tl.to([nodes.title, rail], { '--tw': 700, '--tl': '-0.025em', duration: 0.3 }, 5.7);
-	// spacing: 24 becomes 16
-	gsap.set(meas1, { x: 376, y: 470 });
+	work('type', 6, 6.15, 0.25);
+	// spacing: 24 becomes 16, on the sheet and in the interface
 	gsap.set(meas2, { x: 1144, y: 470 });
-	tl.to([meas1, meas2], { opacity: 1, duration: 0.15 }, 5.75).to([meas1, meas2], { opacity: 0, duration: 0.2 }, 6.25);
+	tl.to(meas2, { opacity: 1, duration: 0.15 }, 5.75).to(meas2, { opacity: 0, duration: 0.2 }, 6.25);
 	tl.to(st, { gap: 16, duration: 0.4, ease: 'power2.inOut' }, 5.95);
-	tl.to(meas1, { x: 372, '--mw': '16px', duration: 0.4, ease: 'power2.inOut' }, 5.95);
 	tl.to(meas2, { x: 1148, '--mw': '16px', duration: 0.4, ease: 'power2.inOut' }, 5.95);
-	at('spacing', 5.75, 376, 500);
-	at('spacing', 6.3, 1148, 500);
-	(['rail', 'stage', 'steps', 'caption'] as const).forEach((id) => follow(id, OPEN_TIGHT[id], 5.95, 0.4));
-	follow('panel', L2b.panel, 5.95, 0.4);
-	sel('stage', 'spacing', 5.9, 6.25);
-	tl.set(nodes.stage, { '--g': 1 }, 5.9).set(nodes.stage, { '--g': 0 }, 6.25);
+	work('spacing', 13, 5.75, 0.6);
+	at('spacing', 6.4, 1148, 500);
+	follow('rail', SHEET_TIGHT, 5.95, 0.4);
+	(['stage', 'steps', 'panel', 'caption'] as const).forEach((id) => follow(id, L2b[id], 5.95, 0.4));
+	work('grid', 14, 5.9, 0.3);
+	work('structure', 10, 5.3, 0.3);
+	work('layout', 15, 5.6, 0.3);
+	work('layout', 17, 6.1, 0.3);
 
-	// 6.3  Dark mode. The switch sits in the token panel; the whole interface follows.
-	// The timeline holds here for a few seconds (see HOLD below) while the token values change,
-	// then switches back and closes the panel.
-	const SWITCH: [number, number] = [24 + 282, 104 + 36];
+	// 6.3  Dark mode. The switch is on the sheet; the whole interface follows, and the panel on the
+	// right shows the CSS behind it. The timeline holds here (see HOLD) while the values change,
+	// then switches back and the sheet closes into the tool rail.
 	click('theme', 6.3, ...SWITCH);
 	tl.to(art, { '--dark': 1, duration: 0.25 }, 6.32);
+	tl.to(panel, { '--cd': 1, duration: 0.2 }, 6.36);
 	tl.to(art, { '--dark': 0, duration: 0.05 }, TF + 0.01);
+	tl.to(panel, { '--cd': 0, duration: 0.04 }, TF + 0.02);
 	tl.to(rail, { '--tk': 0, duration: 0.04 }, TF + 0.055);
-	(['rail', 'stage', 'steps', 'caption'] as const).forEach((id) => follow(id, L2b[id], TF + 0.06, TR - TF - 0.06));
+	follow('rail', L2b.rail, TF + 0.06, TR - TF - 0.06);
+	tl.set(rail, { zIndex: 0 }, TR);
 
 	// 6.7  Components. Pieces fly out of the library and land where they belong.
 	show(tray, 6.78, 8.1, 150, 250);
@@ -826,38 +866,51 @@ function init(build: HTMLElement) {
 	tl.to(avatars.querySelector('b'), { '--avn': 1, duration: 0.2 }, 5.2);
 
 	/* ---------- the hold in dark mode ---------- */
-	const tokRows = [...tokp.querySelectorAll<HTMLElement>('.tk-c')];
-	const flipAt = (i: number) => 0.35 + i * 0.17;
-	// each colour's value changes in turn, with a flash, while the Dark mode cursor reads down the list
-	tokRows.slice(0, 5).forEach((row, i) => {
-		dark.fromTo(row, { '--fl': 1 }, { '--fl': 0, duration: 0.8, ease: 'power1.out' }, flipAt(i));
-		dark.to(curs.theme, { x: 24 + 318, y: 224 + i * 40, duration: 0.15, ease: 'power2.inOut' }, flipAt(i) - 0.1);
+	const tokSw = [...tokp.querySelectorAll<HTMLElement>('.sw')];
+	const flipAt = (i: number) => 0.36 + i * 0.16;
+	// Each colour changes value in turn, with a flash, and the Dark mode cursor follows them.
+	tokSw.slice(0, 5).forEach((sw, i) => {
+		dark.fromTo(sw, { '--fl': 1 }, { '--fl': 0, duration: 0.8, ease: 'power1.out' }, flipAt(i));
+		dark.to(curs.theme, { x: picks[i].x, y: picks[i].y + 14, duration: 0.14, ease: 'power2.inOut' }, flipAt(i) - 0.1);
+		dark.set(pick(i), { '--sc': colorOf.theme, '--s': 1 }, flipAt(i)).set(pick(i), { '--s': 0 }, flipAt(i) + 0.15);
 	});
-	dark.to(curs.theme, { x: 470, y: 560, duration: 0.5, ease: 'power2.inOut' }, 1.35);
+	// The CSS behind the switch is typed in the panel on the right, a line for each value as it changes.
+	[...codep.querySelectorAll<HTMLElement>('p')].forEach((line, i) => {
+		const t0 = 0.2 + i * 0.16;
+		const key = line.querySelector('.ck')!;
+		type(key, t0, true, 0.011);
+		type(line.querySelector('.cv'), t0 + (key.textContent ?? '').length * 0.011, true, 0.011);
+		const chip = line.querySelector('i');
+		if (chip) dark.fromTo(chip, { scale: 0 }, { scale: 1, duration: 0.18, ease: 'back.out(3)' }, t0 + 0.12);
+	});
+	dark.to(curs.theme, { x: 1250, y: 300, duration: 0.5, ease: 'power2.inOut' }, 1.3);
+	dark.to(curs.theme, { x: 1300, y: 470, duration: 0.7, ease: 'power2.inOut' }, 1.9);
 	dark.to(curs.theme, { x: SWITCH[0], y: SWITCH[1], duration: 0.4, ease: 'power2.inOut' }, HOLD - 0.45);
 	{
 		const r = add(`<i class="ripple" style="--cc:${colorOf.theme}"></i>`);
 		gsap.set(r, { x: SWITCH[0], y: SWITCH[1], scale: 0.2 });
 		dark.set(r, { opacity: 0.9 }, HOLD - 0.03).to(r, { scale: 1.5, opacity: 0, duration: 0.45, ease: 'power2.out' }, HOLD - 0.03);
 	}
-	// everyone else keeps moving, and is back on their spot when the build resumes
+	// Everyone else keeps working: each goes from one thing to the next at its own pace, selecting as
+	// it goes, and is back on its spot when the build resumes. No two keep the same rhythm.
 	Object.entries(parked).forEach(([id, spot]) => {
 		if (id === 'theme') return;
-		const hops = 5;
-		const each = (HOLD + SLOW) / hops;
-		for (let k = 0; k < hops; k++) {
-			const home = k === hops - 1;
-			dark.to(
-				curs[id],
-				{
-					x: home ? spot[0] : Math.min(W - 30, Math.max(20, spot[0] + (wander() - 0.5) * 520)),
-					y: home ? spot[1] : Math.min(H - 40, Math.max(20, spot[1] + (wander() - 0.5) * 380)),
-					duration: each,
-					ease: 'power2.inOut',
-				},
-				k * each,
-			);
+		const end = HOLD + SLOW;
+		let t = wander() * 0.3;
+		while (t < end - 0.8) {
+			const d = 0.26 + wander() * 0.32;
+			const stay = 0.1 + wander() * 0.34;
+			if (wander() < 0.25) {
+				// read the CSS
+				dark.to(curs[id], { x: 1190 + wander() * 330, y: 190 + wander() * 400, duration: d, ease: 'power2.inOut' }, t);
+			} else {
+				const i = Math.floor(wander() * picks.length);
+				dark.to(curs[id], { x: picks[i].x + (wander() - 0.5) * 70, y: picks[i].y + (wander() - 0.5) * 34, duration: d, ease: 'power2.inOut' }, t);
+				if (t + d + stay < HOLD - 0.1) dark.set(pick(i), { '--sc': colorOf[id], '--s': 1 }, t + d).set(pick(i), { '--s': 0 }, t + d + stay);
+			}
+			t += d + stay;
 		}
+		dark.to(curs[id], { x: spot[0], y: spot[1], duration: end - t, ease: 'power2.inOut' }, t);
 	});
 	dark.set({}, {}, HOLD + SLOW);
 
@@ -894,7 +947,7 @@ function init(build: HTMLElement) {
 		[SHIP, 0.9],
 		[99, 1],
 	];
-	const tokHex = tokRows.map((r) => r.querySelector<HTMLElement>('b')!);
+	const tokHex = tokSw.map((r) => r.querySelector<HTMLElement>('b')!);
 	const tokTitle = tokp.querySelector<HTMLElement>('[data-tok-title]')!;
 	const tokGap = tokp.querySelector<HTMLElement>('[data-tok-gap]')!;
 	const tokMode = tokp.querySelector<HTMLElement>('.tok-mode u')!;
@@ -922,7 +975,7 @@ function init(build: HTMLElement) {
 		if (!live.on) typedEl.textContent = typed.slice(0, Math.round(st.typed));
 		badge.textContent = t >= SHIP ? 'v1.0' : 'Draft';
 		for (const w of words) {
-			const n = Math.min(w.text.length, Math.max(0, Math.round((t - w.t0) / LETTER)));
+			const n = Math.min(w.text.length, Math.max(0, Math.round(((w.held ? dk : t) - w.t0) / w.per)));
 			if (n !== w.n) w.el.textContent = w.text.slice(0, (w.n = n));
 		}
 		// the token panel shows the values the interface is using right now
@@ -932,11 +985,12 @@ function init(build: HTMLElement) {
 			else if (dk >= flipAt(i) && t < TF + 0.03) v = TOKEN_COLOURS[i][3];
 			if (b.textContent !== v) b.textContent = v;
 		});
-		tokTitle.textContent = t < 5.85 ? '24 / 400' : '24 / 700';
+		tokTitle.textContent = t < 5.85 ? 'Title 40 / 400' : 'Title 40 / 700';
 		tokGap.textContent = String(Math.round(st.gap));
+		tokp.style.setProperty('--gapv', `${st.gap.toFixed(1)}px`);
 		tokMode.textContent = t >= 6.34 && t < TF + 0.03 ? 'Dark' : 'Light';
 		const g = String(Math.round(st.gap));
-		if (meas1.textContent !== g) meas1.textContent = meas2.textContent = g;
+		if (meas2.textContent !== g) meas2.textContent = g;
 		const n = joins.filter((j) => j <= t).length;
 		countEl.textContent = n > 6 ? `+${n - 6}` : '';
 		labelled.forEach(([, el]) => {

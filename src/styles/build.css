@@ -364,12 +364,11 @@
 	height: 24px;
 }
 
-/* ---------- the token panel: the tool rail, opened up ---------- */
+/* ---------- the token sheet: the tool rail, opened over the 3D view ---------- */
 .n-rail {
 	--tk: 0;
 }
-.n-rail > .n-tool,
-.n-rail > .rail-on {
+.n-rail > .n-tool {
 	opacity: calc(var(--o, 1) * (1 - var(--tk)));
 }
 .n-rail > .rail-on {
@@ -379,135 +378,249 @@
 	position: absolute;
 	inset: 0;
 	overflow: hidden;
-	padding: 16px 20px;
-	box-sizing: border-box;
 	border-radius: inherit;
 	opacity: var(--tk);
 	color: var(--a-ink);
 	pointer-events: none;
 }
-.tokp > * {
-	--ti: 0;
-	width: 300px;
-	box-sizing: border-box;
-	opacity: var(--ti);
-	translate: calc((1 - var(--ti)) * -10px) 0;
+.sheet {
+	position: absolute;
+	left: 0;
+	top: 0;
+	width: 1108px;
+	height: 868px;
+	/* typing inside it must not make the browser lay out the rest of the artboard */
+	contain: strict;
 }
-.tokp h4 {
-	display: flex;
-	align-items: center;
-	justify-content: space-between;
-	margin: 0 0 6px;
-	font: 700 23px / 1.2 var(--font-read);
+/* everything on the sheet arrives on its own, and can be selected by a cursor */
+.ti {
+	--ti: 0;
+	--s: 0;
+	--sc: #2f6bff;
+	--fl: 0;
+	position: absolute;
+	box-sizing: border-box;
+	margin: 0;
+	opacity: var(--ti);
+	translate: 0 calc((1 - var(--ti)) * 14px);
+	outline: 3px solid color-mix(in srgb, var(--sc) calc(var(--s) * 100%), transparent);
+	outline-offset: 5px;
+	border-radius: 6px;
+}
+.sheet h4 {
+	font: 750 42px / 1.1 var(--font-read);
+	letter-spacing: -0.03em;
+	white-space: nowrap;
+}
+.sheet h5 {
+	color: var(--a-ink2);
+	font: 700 16px / 1.2 var(--font-read);
+	white-space: nowrap;
 }
 .tok-mode {
 	display: flex;
 	align-items: center;
-	gap: 8px;
+	gap: 12px;
 	color: var(--a-ink2);
-	font: 600 15px / 1 var(--font-read);
+	font: 600 18px / 1 var(--font-read);
 	font-style: normal;
+	white-space: nowrap;
 }
 .tok-mode u {
-	width: 38px;
+	width: 46px;
+	text-align: right;
 	text-decoration: none;
 }
 .tok-mode i {
 	position: relative;
-	width: 44px;
-	height: 26px;
+	width: 58px;
+	height: 34px;
 	border-radius: 99px;
 	background: color-mix(in srgb, var(--accent) calc(var(--dark) * 100%), color-mix(in srgb, var(--a-ink) 18%, transparent));
 }
 .tok-mode i::after {
 	content: '';
 	position: absolute;
-	left: 3px;
-	top: 3px;
-	width: 20px;
-	height: 20px;
+	left: 4px;
+	top: 4px;
+	width: 26px;
+	height: 26px;
 	border-radius: 50%;
 	background: #fff;
-	box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
-	translate: calc(var(--dark) * 18px) 0;
+	box-shadow: 0 1px 4px rgb(0 0 0 / 0.3);
+	translate: calc(var(--dark) * 24px) 0;
 }
-.tokp h5 {
-	margin: 16px 0 4px;
+/* a colour: a big swatch, its name, its value */
+.sw i {
+	display: block;
+	height: 100px;
+	border-radius: 18px;
+	box-shadow:
+		inset 0 0 0 1.5px color-mix(in srgb, var(--a-ink) 14%, transparent),
+		0 0 0 calc(var(--fl) * 6px) color-mix(in srgb, var(--accent) calc(var(--fl) * 60%), transparent);
+}
+.sw span {
+	display: block;
+	margin-top: 10px;
+	font: 650 18px / 1 var(--font-read);
+}
+.sw b {
+	display: block;
+	margin-top: 5px;
 	color: var(--a-ink2);
-	font: 700 14px / 1.2 var(--font-read);
+	font: 600 15px / 1 ui-monospace, 'SF Mono', Menlo, monospace;
 }
-.tk {
-	--fl: 0;
+/* a text style, shown at its real size */
+.spec {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 16px;
+	border-bottom: 1.5px solid var(--a-line);
+	white-space: nowrap;
+}
+.spec span {
+	overflow: hidden;
+}
+.spec b {
+	flex: none;
+	color: var(--a-ink2);
+	font: 600 15px / 1 ui-monospace, 'SF Mono', Menlo, monospace;
+}
+.spec-display span {
+	font: 750 64px / 1.25 var(--font-read);
+	letter-spacing: -0.035em;
+}
+.spec-title span {
+	font: var(--tw, 400) 40px / 1.4 var(--font-read);
+	letter-spacing: var(--tl, 0em);
+}
+.spec-body span {
+	font: 500 24px / 1.7 var(--font-read);
+}
+.spec-label span {
+	font: 600 16px / 2 var(--font-read);
+}
+.ic {
+	display: grid;
+	place-items: center;
+	border-radius: 16px;
+	background: var(--a-well);
+}
+.ic svg {
+	width: 30px;
+	height: 30px;
+}
+/* spacing: bars with the gap between them; it closes from 24 to 16 */
+.gapd {
+	display: flex;
+	align-items: center;
+	gap: var(--gapv, 24px);
+}
+.gapd i {
+	width: 40px;
+	height: 64px;
+	border-radius: 8px;
+	background: color-mix(in srgb, var(--accent) 22%, transparent);
+	box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+.gapd b {
+	margin-left: auto;
+	font: 700 30px / 1 var(--font-read);
+	font-variant-numeric: tabular-nums;
+}
+.radd {
 	display: flex;
 	align-items: center;
 	gap: 12px;
-	height: 40px;
-	padding: 0 8px;
-	margin-left: -8px;
-	width: 316px !important;
-	border-radius: 9px;
-	background: color-mix(in srgb, var(--accent) calc(var(--fl) * 26%), transparent);
-	font: 600 17px / 1 var(--font-read);
 }
-.tk > i {
-	flex: none;
-	width: 26px;
-	height: 26px;
+.radd i {
+	width: 48px;
+	height: 48px;
+	background: var(--a-well);
+	box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--a-ink) 22%, transparent);
+}
+.radd i:nth-child(2) {
 	border-radius: 8px;
-	box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--a-ink) 16%, transparent);
 }
-.tk > i.sq {
-	border-radius: 3px;
-	background: repeating-linear-gradient(90deg, var(--accent) 0 3px, transparent 3px 8px);
-	box-shadow: none;
+.radd i:nth-child(3) {
+	border-radius: 16px;
 }
-.tk > i.rd {
-	border-radius: 12px 3px 3px 3px;
-	border: 3px solid var(--accent);
-	border-right-color: transparent;
-	border-bottom-color: transparent;
-	box-shadow: none;
-	box-sizing: border-box;
+.radd i:nth-child(4) {
+	border-radius: 50%;
 }
-.tk > b {
-	margin-left: auto;
+.pill {
+	display: grid;
+	place-items: center;
+	border-radius: 99px;
+	background: var(--a-ink);
+	color: var(--a-card);
+	font: 650 18px / 1 var(--font-read);
+}
+.pill-1 {
+	background: color-mix(in srgb, var(--a-ink) 82%, var(--a-card));
+}
+.pill-2 {
+	scale: 0.95;
+}
+.pill-3 {
+	background: var(--a-well);
 	color: var(--a-ink2);
-	font: 600 15px / 1 ui-monospace, 'SF Mono', Menlo, monospace;
-	font-variant-numeric: tabular-nums;
 }
-.tk .aa {
-	flex: none;
-	width: 26px;
-	font-style: normal;
-	text-align: center;
-}
-.aa-title {
-	font: var(--tw, 400) 22px / 1 var(--font-read);
-	letter-spacing: var(--tl, 0em);
-}
-.aa-body {
-	font: 500 18px / 1 var(--font-read);
-}
-.aa-label {
-	font: 600 15px / 1 var(--font-read);
-}
-.tk-icons {
+.made {
 	display: flex;
 	align-items: center;
-	gap: 8px;
-	height: 48px;
+	gap: 28px;
 }
-.tk-icons svg {
-	width: 26px;
-	height: 26px;
-	padding: 7px;
-	border-radius: 10px;
-	background: var(--a-well);
+
+/* ---------- the CSS behind dark mode, in the properties panel ---------- */
+.n-panel {
+	--cd: 0;
 }
-.tk-icons b {
-	margin-left: auto;
+.n-panel > .n {
+	opacity: calc(var(--o) * (1 - var(--cd)));
+}
+.codep {
+	position: absolute;
+	inset: 0;
+	contain: strict;
+	padding: 22px 22px;
+	overflow: hidden;
+	border-radius: inherit;
+	opacity: var(--cd);
+	color: var(--a-ink);
+	pointer-events: none;
+}
+.codep h4 {
+	margin: 0 0 14px;
 	color: var(--a-ink2);
-	font: 600 15px / 1 ui-monospace, 'SF Mono', Menlo, monospace;
+	font: 600 17px / 1.2 ui-monospace, 'SF Mono', Menlo, monospace;
+}
+.codep pre {
+	margin: 0;
+	font: 500 18px / 1.75 ui-monospace, 'SF Mono', Menlo, monospace;
+}
+.codep p {
+	display: flex;
+	align-items: center;
+	height: 1.75em;
+	margin: 0;
+	white-space: pre;
+}
+.codep .ck {
+	color: var(--a-ink2);
+}
+.codep .cv {
+	color: var(--a-ink);
+	font-weight: 650;
+}
+.codep p i {
+	flex: none;
+	width: 15px;
+	height: 15px;
+	margin-right: 8px;
+	border-radius: 4px;
+	box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--a-ink) 40%, transparent);
 }
 
 /* ---------- stage ---------- */
