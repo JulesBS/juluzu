@@ -7,7 +7,6 @@ import gsap from 'gsap';
 
 const root = document.documentElement;
 const app = document.querySelector<HTMLElement>('[data-app]')!;
-const inspector = document.querySelector<HTMLElement>('[data-inspector]')!;
 const prev = document.querySelector<HTMLButtonElement>('[data-prev]')!;
 const next = document.querySelector<HTMLButtonElement>('[data-next]')!;
 const nextLabel = document.querySelector<HTMLElement>('[data-next-label]')!;
@@ -159,7 +158,6 @@ document.addEventListener('pointermove', (e) => {
 
 /* ---------- surfaces ---------- */
 
-const surfaceNames: Record<string, string> = { web: 'Web', ios: 'iPhone', vision: 'Vision Pro', desktop: 'Desktop' };
 const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!;
 
 function setSurface(name: string) {
@@ -170,7 +168,7 @@ function setSurface(name: string) {
 		document.querySelectorAll<HTMLElement>('[data-surface-to]:not([data-surface-action])').forEach((b) => {
 			b.setAttribute('aria-pressed', String(b.dataset.surfaceTo === name));
 		});
-		readTokens(true);
+		setThemeColor();
 		// The scrolling element can change with the surface, so put the same step back in view.
 		sections[keep].scrollIntoView({ block: 'start', behavior: 'instant' });
 		requestUpdate();
@@ -185,79 +183,22 @@ document.addEventListener('click', (e) => {
 	if (b) setSurface(b.dataset.surfaceTo!);
 });
 
-/* ---------- token panel: values are read from the live page ---------- */
-// The panel is only shown on the Desktop surface, docked as the app's side panel.
+/* ---------- the browser's own chrome takes the surface's background colour ---------- */
 
-function toHex(color: string) {
-	const m = color.match(/[\d.]+/g);
-	if (!m) return color;
-	const [r, g, b, a = '1'] = m;
-	const hex = [r, g, b].map((v) => Math.round(Number(v)).toString(16).padStart(2, '0')).join('');
-	const alpha = Number(a) < 1 ? ` ${Math.round(Number(a) * 100)}%` : '';
-	return `#${hex.toUpperCase()}${alpha}`;
-}
-
-function resolveColor(value: string) {
+function setThemeColor() {
 	const probe = document.createElement('i');
-	probe.style.color = value;
-	probe.style.display = 'none';
+	probe.style.cssText = 'display:none;color:var(--env-color)';
 	document.body.append(probe);
-	const out = getComputedStyle(probe).color;
+	const m = getComputedStyle(probe).color.match(/[\d.]+/g);
 	probe.remove();
-	return out;
-}
-
-const px = (v: string) => {
-	const n = parseFloat(v);
-	return n >= 500 ? 'Full' : `${Math.round(n * 10) / 10}px`;
-};
-
-function readTokens(flash: boolean) {
-	const cs = getComputedStyle(root);
-	const title = getComputedStyle(sections[step].querySelector('h1, h2')!);
-	const body = getComputedStyle(sections[0].querySelector('.text p')!);
-	const control = getComputedStyle(next);
-	const family = title.fontFamily.split(',')[0].replace(/["']/g, '').replace(' Variable', '');
-	const values: Record<string, string> = {
-		background: resolveColor(cs.getPropertyValue('--env-color')),
-		text: resolveColor(cs.getPropertyValue('--ink')),
-		accent: resolveColor(cs.getPropertyValue('--tint')),
-		material: cs.getPropertyValue('--material').replace(/["']/g, '').trim(),
-		titleFont: family === 'system-ui' ? 'System' : family,
-		titleSize: `${px(title.fontSize)}, ${title.fontWeight}`,
-		bodySize: px(body.fontSize),
-		panelRadius: px(getComputedStyle(inspector).borderTopLeftRadius || '0'),
-		controlRadius: px(control.borderTopLeftRadius),
-		controlHeight: px(control.minHeight),
-	};
-	// The panel's own radius is squared off when it is docked on Desktop, so read the token itself.
-	const probe = document.createElement('i');
-	probe.style.cssText = 'display:none;border-radius:var(--panel-radius)';
-	document.body.append(probe);
-	values.panelRadius = px(getComputedStyle(probe).borderTopLeftRadius);
-	probe.remove();
-
-	inspector.querySelector('[data-surface-name]')!.textContent = surfaceNames[root.dataset.surface!];
-	themeColor.content = toHex(values.background).slice(0, 7);
-
-	inspector.querySelectorAll<HTMLElement>('[data-token]').forEach((row) => {
-		const raw = values[row.dataset.token!];
-		const text = row.dataset.kind === 'color' ? toHex(raw) : raw;
-		const span = row.querySelector('span')!;
-		const changed = span.textContent !== text;
-		span.textContent = text;
-		const dot = row.querySelector<HTMLElement>('i');
-		if (dot) dot.style.background = raw;
-		row.removeAttribute('data-changed');
-		if (flash && changed) {
-			void row.offsetWidth; // restart the highlight
-			row.setAttribute('data-changed', '');
-		}
-	});
+	if (!m) return;
+	themeColor.content = `#${m
+		.slice(0, 3)
+		.map((v) => Math.round(Number(v)).toString(16).padStart(2, '0'))
+		.join('')}`;
 }
 
 /* ---------- start ---------- */
 
 update();
-readTokens(false);
-window.addEventListener('resize', () => readTokens(false));
+setThemeColor();

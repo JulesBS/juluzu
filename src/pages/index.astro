@@ -123,19 +123,6 @@ const protos = [
 	{ src: '/proto/right-click.html', title: 'Right-click menus', text: 'Every menu of a 3D editor, driven by written rules.', spec: '/proto/right-click-rules.html' },
 	{ src: '/proto/pivot-properties.html', title: 'Object properties panel', text: 'Every state of the panel, switchable, built from the Figma component.' },
 ];
-
-const tokens = [
-	{ key: 'background', label: 'Background', kind: 'color' },
-	{ key: 'text', label: 'Text', kind: 'color' },
-	{ key: 'accent', label: 'Accent', kind: 'color' },
-	{ key: 'material', label: 'Material', kind: 'text' },
-	{ key: 'titleFont', label: 'Title font', kind: 'text' },
-	{ key: 'titleSize', label: 'Title size', kind: 'text' },
-	{ key: 'bodySize', label: 'Body size', kind: 'text' },
-	{ key: 'panelRadius', label: 'Panel radius', kind: 'text' },
-	{ key: 'controlRadius', label: 'Control radius', kind: 'text' },
-	{ key: 'controlHeight', label: 'Control height', kind: 'text' },
-];
 ---
 
 <html lang="en" data-surface="web">
@@ -153,8 +140,7 @@ const tokens = [
 		<noscript>
 			<style>
 				.stepper,
-				.steps,
-				.inspector {
+				.steps {
 					display: none !important;
 				}
 			</style>
@@ -496,25 +482,6 @@ const tokens = [
 				</button>
 			</div>
 		</div>
-
-		<!-- Outside the shell: a fixed child of a transformed element is not fixed to the window. -->
-		<aside class="inspector" id="inspector" data-inspector aria-label="Design tokens" hidden>
-			<p class="inspector-head">Tokens <span data-surface-name>Web</span></p>
-			<dl>
-				{
-					tokens.map((t) => (
-						<div data-token={t.key} data-kind={t.kind}>
-							<dt>{t.label}</dt>
-							<dd>
-								{t.kind === 'color' && <i />}
-								<span />
-							</dd>
-						</div>
-					))
-				}
-			</dl>
-			<p class="inspector-note">Read from the page as you see it. Nothing here is typed in.</p>
-		</aside>
 
 		<script type="application/json" id="step-names" set:html={JSON.stringify(steps.map((s) => s.name))} />
 		<script>

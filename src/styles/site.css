@@ -160,8 +160,7 @@ button {
 /* Inside a panel the buttons use the panel's own button tokens. */
 .plate,
 .tile,
-.stepper,
-.inspector {
+.stepper {
 	--btn-bg: var(--pbtn-bg);
 	--btn-ink: var(--pbtn-ink);
 	--btn2-bg: var(--pbtn2-bg);
@@ -1032,93 +1031,6 @@ button {
 	object-position: 50% 30%;
 }
 
-/* ---------- inspector ---------- */
-.inspector {
-	position: fixed;
-	z-index: 5;
-	top: 4.9rem;
-	right: var(--gutter);
-	width: 17.5rem;
-	max-width: calc(100vw - 2 * var(--gutter));
-	padding: 0.9rem 1.1rem 1rem;
-	border-radius: var(--panel-radius);
-	background: var(--panel-bg);
-	color: var(--panel-ink);
-	box-shadow:
-		var(--panel-shadow),
-		0 0 0 1px var(--panel-line);
-	backdrop-filter: var(--panel-blur);
-	-webkit-backdrop-filter: var(--panel-blur);
-	font: 500 0.8125rem / 1.3 var(--ui-font);
-	view-transition-name: inspector;
-}
-.inspector[hidden] {
-	display: none;
-}
-.inspector-head {
-	display: flex;
-	justify-content: space-between;
-	margin: 0 0 0.6rem;
-	font-weight: 700;
-	font-size: 0.9375rem;
-}
-.inspector-head span {
-	color: var(--tint);
-}
-[data-surface='vision'] .inspector-head span {
-	color: var(--panel-ink);
-}
-.inspector dl {
-	margin: 0;
-}
-.inspector dl > div {
-	display: flex;
-	justify-content: space-between;
-	align-items: center;
-	gap: 1rem;
-	padding: 0.42rem 0;
-	border-top: 1px solid var(--panel-line);
-}
-.inspector dt {
-	color: var(--panel-ink-2);
-}
-.inspector dd {
-	display: flex;
-	align-items: center;
-	gap: 0.45rem;
-	margin: 0;
-	text-align: right;
-	font-weight: 600;
-	font-variant-numeric: tabular-nums;
-}
-.inspector dd i {
-	width: 0.9rem;
-	height: 0.9rem;
-	border-radius: 50%;
-	box-shadow: inset 0 0 0 1px var(--panel-line);
-}
-.inspector dd span {
-	border-radius: 4px;
-}
-.inspector [data-changed] dd span {
-	animation: flash 1.1s ease-out;
-}
-@keyframes flash {
-	from {
-		background: color-mix(in srgb, var(--tint) 55%, transparent);
-		box-shadow: 0 0 0 4px color-mix(in srgb, var(--tint) 55%, transparent);
-	}
-	to {
-		background: transparent;
-		box-shadow: 0 0 0 4px transparent;
-	}
-}
-.inspector-note {
-	margin: 0.7rem 0 0;
-	color: var(--panel-ink-2);
-	font-size: 0.75rem;
-}
-
 /* =====================================================================
    Layout.
    The app is a container: a step lays itself out from the width it is given,
@@ -1582,9 +1494,9 @@ button {
 		display: none;
 	}
 
-	/* Desktop: an editor, with the steps down the side and the tokens docked */
+	/* Desktop: an editor, with the steps down the side */
 	[data-surface='desktop'] .shell {
-		inset: 3.25rem 18rem 0 0;
+		inset: 3.25rem 0 0 0;
 		grid-template-columns: 13.5rem minmax(0, 1fr);
 		grid-template-rows: minmax(0, 1fr) auto;
 		grid-template-areas: 'steps app' 'steps stepper';
@@ -1660,17 +1572,6 @@ button {
 	[data-surface='desktop'] .steps button[aria-current] .steps-n {
 		color: inherit;
 	}
-	[data-surface='desktop'] .inspector,
-	[data-surface='desktop'] .inspector[hidden] {
-		display: block;
-		inset: 3.25rem 0 0 auto;
-		width: 18rem;
-		max-width: none;
-		padding: 1rem 1.1rem;
-		border-radius: 0;
-		box-shadow: none;
-		border-left: 1px solid var(--panel-line);
-	}
 }
 
 /* Desktop chrome that applies at every width */
@@ -1720,13 +1621,6 @@ button {
 		padding: 0 0.3em;
 		font-size: 0.8125rem;
 	}
-	.inspector {
-		top: auto;
-		bottom: 5.5rem;
-		left: var(--gutter);
-		right: var(--gutter);
-		width: auto;
-	}
 	.text .switch {
 		display: flex;
 	}
@@ -1772,12 +1666,6 @@ button {
 	}
 	[data-surface='desktop'] {
 		--float-h: 2.75rem;
-	}
-	[data-surface='desktop'] .inspector {
-		border-radius: var(--panel-radius);
-		box-shadow:
-			0 1rem 2.5rem rgb(0 0 0 / 0.5),
-			0 0 0 1px var(--panel-line);
 	}
 }
 

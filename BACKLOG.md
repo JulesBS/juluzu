@@ -32,4 +32,3 @@
 - iPhone surface: the status bar shows the time and the island only. Signal and battery icons would finish it.
 - Engine CAD look: the edge lines are one pixel wide (a WebGL limit), so on a very sharp screen they are fine. Thicker lines would need the fat-line helper from Three.js.
 - The hero was last checked on the iPhone, Vision Pro and Desktop surfaces before the flow, stage and engine changes of this afternoon. Recheck them.
-- The token panel now shows only on the Desktop surface, docked as the app's side panel (Jules removed its button and the overlay on step 2 on 2026-12-05). If the Desktop dock goes too, delete the panel's markup in `index.astro`, `readTokens` in `player.ts` and the `.inspector` styles.

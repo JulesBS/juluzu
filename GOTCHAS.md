@@ -11,7 +11,7 @@
 - A CSS variable given a default on a child (`.screens { --v: 0 }`) beats the value the script sets on a parent. Put defaults on the element the script writes to.
 - Opacity below 1 on a `preserve-3d` parent flattens its children. Fade the leaf layers, not the 3D group.
 - `backdrop-filter` on a parent stops a child's own `backdrop-filter` from seeing the page. The app's glass sits on `.app::before` so its ornaments can blur too.
-- A fixed child of an element with `transform` or `translate` is positioned against that element, not the viewport. The token panel lives outside `.app` for that reason.
+- A fixed child of an element with `transform` or `translate` is positioned against that element, not the viewport. Put fixed things outside `.app`.
 - If the dev server reports a missing import for a file that was just created, restart it.
 - A wide absolutely positioned child (the grid floor is 180% wide) widens the whole page on a phone, which pushes fixed bars off screen. `.app` has `overflow-x: clip` for that.
 - `--name: initial` on a custom property makes `var(--name)` invalid, it does not restore the inherited value. Use `--name: inherit`.

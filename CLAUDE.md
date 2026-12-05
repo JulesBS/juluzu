@@ -40,7 +40,7 @@ There are no tests and no deploy command. `main` deploys nowhere.
 - `src/pages/index.astro` — the whole site: step content, markup, the client list and the contact links (empty values hide a link).
 - `src/logos/` — client logos as single-colour SVGs, inlined into the page. `public/logos/` holds logos that only exist as bitmaps, used as a CSS mask. A client with neither is set as text.
 - `src/styles/tokens.css` — one set of token names, four sets of values (one per surface). `src/styles/site.css` — components and one layout per surface, written only against tokens.
-- `src/scripts/player.ts` — watches which step is on screen, drives the scroll-linked pictures, switches surface, fills the token panel from the live page.
+- `src/scripts/player.ts` — watches which step is on screen, drives the scroll-linked pictures, switches surface, sets the browser's theme colour to match it.
 - `src/scripts/build.ts`, `src/styles/build.css` — the hero: a product that builds itself from 0 to 1, as one timeline. `src/scripts/engine3d.ts` — its jet engine, built from code in Three.js.
 - `public/work/` — images of Jules's JigSpace work, exported from his local asset library. `public/` is served as-is.
 - `.claude/skills/` — procedures, loaded when needed.
