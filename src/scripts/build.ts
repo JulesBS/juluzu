@@ -480,12 +480,13 @@ function init(build: HTMLElement) {
 	const scatter = prng(3);
 	const cols: Record<string, number> = { People: 250, Pain: 690, Need: 1130 };
 	const rows: Record<string, number> = { People: 0, Pain: 0, Need: 0 };
-	// They go up loosely, one to a patch of wall, so none covers another. The order mixes the themes up.
+	// They go up loosely: one to a patch of wall, but thrown wide enough that neighbours can touch or
+	// overlap a corner. None ends up hidden under another. The order mixes the themes up.
 	const patch = [4, 0, 7, 2, 5, 8, 1, 6, 3];
 	stickies.forEach((n, i) => {
-		const x0 = 110 + (patch[i] % 3) * 460 + scatter() * 200;
-		const y0 = 130 + Math.floor(patch[i] / 3) * 233 + scatter() * 79;
-		const r0 = (scatter() - 0.5) * 14;
+		const x0 = 70 + (patch[i] % 3) * 440 + scatter() * 330;
+		const y0 = 110 + Math.floor(patch[i] / 3) * 215 + scatter() * 165;
+		const r0 = (scatter() - 0.5) * 22;
 		const t = 0.15 + i * 0.1;
 		gsap.set(n.el, { x: x0, y: y0, rotation: r0, scale: 0.4 });
 		intro.to(n.el, { opacity: 1, scale: 1, duration: 0.26, ease: 'back.out(2.2)' }, t);
