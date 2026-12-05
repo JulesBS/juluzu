@@ -1,0 +1,4165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>3D Step Viewer Prototype v4</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #f5f7ff;
+            --bg-panel: #ffffff;
+            --border-color: #E2E4E8;
+            --text-primary: #1a1d21;
+            --text-secondary: #3a4662;
+            --text-muted: #6b7280;
+            --accent: #2F4DE4;
+            --accent-light: rgba(47, 77, 228, 0.5);
+            --accent-lighter: rgba(47, 77, 228, 0.1);
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 32px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+            --shadow-lg: 0 12px 32px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.06);
+            --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --spring-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+        }
+        
+        .viewer-container { flex: 1; display: flex; flex-direction: column; position: relative; }
+        
+        #canvas-container {
+            flex: 1; position: relative; background: var(--bg-primary);
+            margin: 16px; margin-right: 0;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+        
+        canvas { display: block; }
+        
+        /* ==========================================
+           TIMELINE
+           ========================================== */
+        .timeline-wrapper {
+            position: absolute; top: 24px; left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            z-index: 10;
+        }
+
+        .timeline-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 8px;
+        }
+
+        .timeline-control-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            background: white;
+            color: var(--text-secondary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .timeline-control-btn:hover {
+            background: var(--accent-lighter);
+            color: var(--accent);
+        }
+
+        .timeline-control-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        /* Edit toggle button */
+        .timeline-control-btn.edit-toggle.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .timeline-control-btn.edit-toggle.active:hover {
+            background: #2440c9;
+            color: white;
+        }
+
+        /* Options menu */
+        .options-menu-container {
+            position: relative;
+        }
+
+        .options-dropdown {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            margin-top: 8px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.15);
+            min-width: 200px;
+            padding: 8px;
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-8px);
+            transition: all 0.2s ease;
+            z-index: 100;
+        }
+
+        .options-dropdown.open {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .options-dropdown-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            transition: background 0.15s ease;
+        }
+
+        .options-dropdown-item:hover {
+            background: var(--accent-lighter);
+        }
+
+        .options-dropdown-item svg {
+            width: 18px;
+            height: 18px;
+            color: var(--accent);
+        }
+
+        .timeline {
+            display: flex;
+            align-items: center;
+            gap: 12px; /* Default mode: gap between steps */
+            padding-bottom: 40px;
+        }
+
+        /* Edit mode: no gap (handles provide spacing) */
+        .timeline.edit-mode {
+            gap: 0;
+        }
+        
+        /* Step Tile */
+        .step-tile {
+            width: 140px; 
+            height: 112px;
+            background: #ffffff;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding-bottom: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: 
+                transform 0.3s var(--spring-bounce),
+                box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .step-tile:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        /* Focus state - the "active cell" with full opacity border */
+        .step-tile.focus {
+            box-shadow: 0 0 0 4px var(--accent), 0 4px 16px rgba(47, 77, 228, 0.2);
+        }
+
+        /* Multi-selected state - part of selection but not focus (lower opacity) */
+        .step-tile.multi-selected {
+            box-shadow: 0 0 0 3px rgba(47, 77, 228, 0.4), 0 4px 16px rgba(47, 77, 228, 0.1);
+        }
+
+        /* Both focus AND in multi-selection - show full border */
+        .step-tile.focus.multi-selected {
+            box-shadow: 0 0 0 4px var(--accent), 0 4px 16px rgba(47, 77, 228, 0.2);
+        }
+
+        /* Legacy selected class for backwards compatibility */
+        .step-tile.selected {
+            box-shadow: 0 0 0 4px var(--accent), 0 4px 16px rgba(47, 77, 228, 0.2);
+        }
+        
+        .step-tile .step-preview {
+            width: 80px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+        }
+
+        .step-tile .step-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .step-tile .step-number {
+            background: white;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-muted);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .step-tile.selected .step-number { color: var(--text-primary); }
+
+        /* Tile action buttons container */
+        .step-tile .tile-actions {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        /* Default mode: hide action buttons */
+        .timeline:not(.edit-mode) .step-tile .tile-actions {
+            display: none;
+        }
+
+        /* Edit mode: show action buttons on hover */
+        .timeline.edit-mode .step-tile:hover .tile-actions {
+            opacity: 1;
+        }
+
+        /* Base button style for tile actions */
+        .step-tile .tile-action-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.95);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: scale(0.8);
+            transition: transform 0.2s var(--spring-bounce), background 0.15s ease;
+        }
+
+        .timeline.edit-mode .step-tile:hover .tile-action-btn {
+            transform: scale(1);
+        }
+
+        .step-tile .tile-action-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        /* Duplicate button */
+        .step-tile .duplicate-btn {
+            border: 1px solid #cbd5e1;
+        }
+        .step-tile .duplicate-btn:hover {
+            background: #f1f5f9;
+        }
+        .step-tile .duplicate-btn svg {
+            color: #475569;
+        }
+
+        /* Delete button */
+        .step-tile .delete-btn {
+            border: 1px solid #fecaca;
+        }
+        .step-tile .delete-btn:hover {
+            background: #fef2f2;
+        }
+        .step-tile .delete-btn svg {
+            color: #ef4444;
+        }
+
+        /* ==========================================
+           ANIMATION GROUP WRAPPER
+           ========================================== */
+        /* DEFAULT MODE - Subtle background grouping */
+        .animation-group {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            background: rgba(47, 77, 228, 0.12);
+            border: none;
+            border-radius: 28px;
+            padding: 8px;
+            position: relative;
+            cursor: default;
+            transition:
+                background 0.2s ease,
+                padding 0.2s ease,
+                gap 0.2s ease;
+        }
+
+        /* EDIT MODE - Full blue wrapper */
+        .timeline.edit-mode .animation-group {
+            gap: 0;
+            background: rgba(47, 77, 228, 0.5);
+            padding: 10px;
+            cursor: pointer;
+        }
+
+        .timeline.edit-mode .animation-group.hovered {
+            background: rgba(47, 77, 228, 0.75);
+        }
+
+        .timeline.edit-mode .animation-group.selected {
+            background: rgba(47, 77, 228, 1);
+        }
+
+        /* Animation label below the group - only in Edit mode */
+        .animation-group .animation-label {
+            position: absolute;
+            bottom: -32px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: none;
+            align-items: center;
+            gap: 6px;
+            background: rgba(47, 77, 228, 0.5);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+            color: white;
+            white-space: nowrap;
+            cursor: pointer;
+            transition:
+                transform 0.2s ease,
+                background 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+
+        .timeline.edit-mode .animation-group .animation-label {
+            display: flex;
+        }
+
+        .timeline.edit-mode .animation-group .animation-label:hover,
+        .timeline.edit-mode .animation-group.hovered .animation-label {
+            background: rgba(47, 77, 228, 0.75);
+            transform: translateX(-50%) translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .timeline.edit-mode .animation-group.selected .animation-label {
+            background: rgba(47, 77, 228, 1);
+        }
+
+        .animation-group .animation-label svg {
+            width: 16px; height: 16px;
+        }
+        
+        /* Steps inside animation group */
+        .animation-group .step-tile {
+            margin: 0;
+            position: relative;
+            z-index: 1;
+        }
+        
+        /* Deselect step tiles inside selected animation */
+        .animation-group.selected .step-tile.selected {
+            box-shadow: none;
+        }
+
+        /* ==========================================
+           DRAG & DROP
+           ========================================== */
+        /* Global drag cursor */
+        body.is-dragging { cursor: grabbing !important; }
+        body.is-dragging * { cursor: grabbing !important; }
+
+        /* Step tile grab cursor (Edit mode only) */
+        .timeline.edit-mode .step-tile { cursor: grab; }
+        .timeline.edit-mode .step-tile:active:not(.dragging) {
+            cursor: grabbing;
+            transform: scale(0.97);
+            transition: transform 0.1s ease;
+        }
+
+        /* Prevent hover effects during drag */
+        body.is-dragging .step-tile:hover {
+            transform: none;
+            box-shadow: var(--shadow-sm);
+        }
+
+        /* Dragged element (floating clone) */
+        .step-tile.dragging {
+            position: fixed;
+            z-index: 10000;
+            pointer-events: none;
+            cursor: grabbing;
+            box-shadow: 0 0 0 4px var(--accent), 0 20px 40px rgba(0,0,0,0.15);
+            transition: box-shadow 0.3s ease;
+            will-change: transform, left, top;
+        }
+
+        /* Placeholder for drop target */
+        .step-placeholder {
+            width: 140px;
+            height: 112px;
+            border: 2.5px dashed rgba(47, 77, 228, 0.5);
+            border-radius: 20px;
+            background: rgba(47, 77, 228, 0.1);
+            flex-shrink: 0;
+            animation: placeholderIn 0.3s var(--spring-bounce) forwards;
+        }
+
+        @keyframes placeholderIn {
+            0% { opacity: 0; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* Placeholder inside animation group */
+        .step-placeholder.in-group {
+            border-color: rgba(255, 255, 255, 0.6);
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Placeholder near group edge (outside) */
+        .step-placeholder.near-group {
+            border-color: #f472b6;
+            background: rgba(244, 114, 182, 0.08);
+        }
+
+        /* Animation group states during drag */
+        .timeline.edit-mode .animation-group.accepting {
+            background: rgba(47, 77, 228, 0.75);
+            transform: scale(1.02);
+            transition: background 0.2s ease, transform 0.3s var(--spring-bounce);
+        }
+
+        .timeline.edit-mode .animation-group.releasing {
+            background: rgba(239, 68, 68, 0.4);
+            transition: background 0.2s ease;
+        }
+
+        /* Dim transition handles during drag - keeps layout stable */
+        body.is-dragging .transition-handle {
+            opacity: 0.15;
+            pointer-events: none;
+            transition: opacity 0.2s ease;
+        }
+
+        /* ==========================================
+           TRANSITION HANDLES
+           ========================================== */
+        /* Default mode: hide transition handles completely */
+        .timeline:not(.edit-mode) .transition-handle {
+            display: none;
+        }
+
+        .transition-handle {
+            width: 24px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        /* Handle shape container */
+        .transition-handle .handle-shape {
+            width: 16px;
+            height: 16px;
+            background: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            transition: 
+                width 0.25s var(--spring-bounce),
+                height 0.25s var(--spring-bounce),
+                border-radius 0.25s var(--spring-smooth),
+                background 0.2s ease,
+                box-shadow 0.2s ease,
+                clip-path 0.25s var(--spring-smooth);
+        }
+        
+        .transition-handle .handle-shape svg {
+            width: 18px;
+            height: 18px;
+            position: absolute;
+            color: #6b7280;
+            opacity: 0;
+            transform: scale(0.7);
+            transition: 
+                opacity 0.2s ease,
+                color 0.2s ease,
+                transform 0.25s var(--spring-bounce);
+        }
+        
+        /* ===== MANUAL (Autoplay = Off) - Circle ===== */
+        .transition-handle .handle-shape.manual {
+            border-radius: 50%;
+            clip-path: none;
+        }
+        
+        /* ===== AUTOPLAY (Autoplay = On) - Triangle idle ===== */
+        .transition-handle .handle-shape.autoplay {
+            border-radius: 0;
+            clip-path: polygon(0% 0%, 100% 50%, 0% 100%);
+            background: white;
+        }
+        
+        /* ===== HOVER STATE ===== */
+        .transition-handle:hover .handle-shape {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        
+        /* Show arrow on hover */
+        .transition-handle:hover .handle-shape svg {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        /* ===== SELECTED STATE ===== */
+        .transition-handle.active .handle-shape {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+            box-shadow: 0 4px 16px rgba(47, 77, 228, 0.35);
+        }
+        
+        /* Arrow visible and white when selected */
+        .transition-handle.active .handle-shape svg {
+            opacity: 1;
+            color: white;
+            transform: scale(1);
+        }
+        
+        /* ===== INSIDE ANIMATION GROUP ===== */
+        .animation-group .transition-handle {
+            width: 28px;
+        }
+        
+        .animation-group .transition-handle .handle-shape {
+            background: rgba(255,255,255,0.9);
+        }
+        
+        .animation-group .transition-handle:hover .handle-shape {
+            background: white;
+        }
+        
+        .animation-group .transition-handle.active .handle-shape {
+            background: white;
+        }
+        
+        .animation-group .transition-handle.active .handle-shape svg {
+            color: var(--accent);
+        }
+
+        /* Multi-selected transition handle (lower opacity) */
+        .transition-handle.multi-selected .handle-shape {
+            width: 32px;
+            height: 32px;
+            background: rgba(47, 77, 228, 0.15);
+            border-radius: 8px;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+        }
+
+        .transition-handle.multi-selected .handle-shape svg {
+            opacity: 1;
+            transform: scale(0.9);
+            color: rgba(47, 77, 228, 0.6);
+        }
+
+        /* Focus transition handle (full color) */
+        .transition-handle.focus .handle-shape,
+        .transition-handle.multi-selected.focus .handle-shape {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-light);
+            border-radius: 8px;
+            clip-path: polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%);
+        }
+
+        .transition-handle.focus .handle-shape svg,
+        .transition-handle.multi-selected.focus .handle-shape svg {
+            opacity: 1;
+            transform: scale(0.9);
+            color: var(--accent);
+        }
+
+        /* ===== WRAP-AROUND HANDLE (Step N -> Step 1) ===== */
+        .transition-handle.wrap-around {
+            margin-left: 4px;
+        }
+
+        .transition-handle.wrap-around .handle-shape {
+            background: var(--accent-lighter);
+            border: 1px dashed var(--accent);
+        }
+
+        .transition-handle.wrap-around .handle-shape.autoplay {
+            background: var(--accent-lighter);
+            border: 1px solid var(--accent);
+        }
+
+        .transition-handle.wrap-around:hover .handle-shape {
+            background: var(--accent-light);
+            border: none;
+        }
+
+        .transition-handle.wrap-around.active .handle-shape,
+        .transition-handle.wrap-around.focus .handle-shape {
+            border: none;
+        }
+
+        /* ==========================================
+           ADD STEP BUTTON
+           ========================================== */
+        .add-step-btn {
+            width: 140px; height: 112px;
+            border-radius: 20px;
+            background: white;
+            border: 2px dashed #d1d5db;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            margin-left: 12px;
+            flex-shrink: 0;
+        }
+        
+        .add-step-btn:hover {
+            border-color: var(--accent);
+            background: var(--accent-lighter);
+        }
+        
+        .add-step-btn svg {
+            width: 36px; height: 36px;
+            color: var(--accent);
+        }
+        
+        /* ==========================================
+           NAVIGATION CONTROLS
+           ========================================== */
+        .nav-controls {
+            position: absolute; right: 24px; top: 50%;
+            transform: translateY(-50%);
+            display: flex; flex-direction: column; gap: 8px;
+            z-index: 10;
+        }
+        
+        .nav-btn {
+            width: 48px; height: 48px;
+            border-radius: 50%;
+            background: white;
+            border: 1px solid var(--border-color);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-md);
+            transition: all 0.2s ease;
+            color: var(--text-secondary);
+        }
+        
+        .nav-btn:hover:not(:disabled) {
+            background: var(--accent);
+            color: white;
+            border-color: var(--accent);
+        }
+        
+        .nav-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+        .nav-btn svg { width: 20px; height: 20px; }
+        
+        /* ==========================================
+           MASTER PLAY BUTTON
+           ========================================== */
+        .master-play-btn {
+            position: absolute; bottom: 24px; left: 50%;
+            transform: translateX(-50%);
+            display: flex; align-items: center; gap: 8px;
+            padding: 12px 24px;
+            background: white;
+            border: 1px solid var(--border-color);
+            border-radius: 28px;
+            cursor: pointer;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.2s ease;
+            z-index: 10;
+            font-family: inherit;
+            font-size: 14px;
+            font-weight: 600;
+        }
+        
+        .master-play-btn:hover { transform: translateX(-50%) scale(1.02); }
+        .master-play-btn.playing { background: var(--accent); color: white; border-color: var(--accent); }
+        .master-play-btn svg { width: 18px; height: 18px; }
+        
+        /* Status indicator */
+        .status-indicator {
+            position: absolute; bottom: 90px; left: 50%;
+            transform: translateX(-50%);
+            background: var(--accent); color: white;
+            padding: 8px 16px; border-radius: 20px;
+            font-size: 12px; font-weight: 500;
+            display: none; align-items: center; gap: 8px;
+            box-shadow: var(--shadow-lg); z-index: 10;
+        }
+        
+        .status-indicator.visible { display: flex; }
+        .status-indicator .dot { 
+            width: 6px; height: 6px; 
+            background: white; border-radius: 50%; 
+            animation: pulse 1s ease infinite; 
+        }
+        
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.4; } }
+        
+        /* ==========================================
+           PROPERTY PANEL
+           ========================================== */
+        .property-panel {
+            width: 320px;
+            background: var(--bg-panel);
+            border-left: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+        
+        .panel-header {
+            padding: 16px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+        
+        .panel-title { font-size: 18px; font-weight: 700; }
+        .panel-subtitle { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+        
+        .panel-close {
+            width: 24px; height: 24px;
+            border: none; background: transparent;
+            cursor: pointer; color: var(--text-muted);
+            display: flex; align-items: center; justify-content: center;
+            border-radius: 4px;
+        }
+        
+        .panel-close:hover { background: var(--accent-lighter); color: var(--accent); }
+        
+        .panel-section { padding: 16px; border-bottom: 1px solid #efefef; }
+        
+        .section-header { 
+            display: flex; align-items: center; justify-content: space-between; 
+            margin-bottom: 12px;
+        }
+        
+        .section-header.no-content { margin-bottom: 0; }
+        
+        .section-title { 
+            font-size: 14px; font-weight: 600; color: var(--text-secondary); 
+            display: flex; align-items: center; gap: 4px; 
+        }
+        
+        .section-title .info-icon { 
+            width: 16px; height: 16px; color: var(--text-muted); cursor: help; 
+        }
+        
+        .icon-btn {
+            width: 24px; height: 24px; border-radius: 4px;
+            border: none; background: transparent; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            color: var(--text-secondary); transition: all 0.15s ease;
+        }
+        
+        .icon-btn:hover { background: var(--accent-lighter); color: var(--accent); }
+        .icon-btn.disabled { opacity: 0.4; cursor: not-allowed; }
+        .icon-btn svg { width: 16px; height: 16px; }
+        
+        .form-row { 
+            display: flex; align-items: center; justify-content: space-between; 
+            margin-bottom: 12px; 
+        }
+        
+        .form-row:last-child { margin-bottom: 0; }
+        .form-label { font-size: 12px; color: var(--text-secondary); font-weight: 500; }
+        
+        .form-select {
+            min-width: 140px; padding: 10px 32px 10px 12px;
+            border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+            font-size: 12px; font-family: inherit; color: var(--text-primary);
+            background: white url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23747c90' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") right 10px center no-repeat;
+            appearance: none; cursor: pointer;
+        }
+        
+        .form-select:hover { border-color: var(--accent); }
+        .form-select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-lighter); }
+        
+        .form-input {
+            width: 80px; padding: 10px 12px;
+            border: 1px solid var(--border-color); border-radius: var(--radius-sm);
+            font-size: 12px; font-family: inherit; color: var(--text-primary);
+            text-align: center;
+        }
+        
+        .form-input:hover { border-color: var(--accent); }
+        .form-input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-lighter); }
+        
+        .form-input-group {
+            display: flex; align-items: center; gap: 8px;
+        }
+        
+        .form-input-group .form-input { width: 56px; }
+        .form-input-group span { font-size: 12px; color: var(--text-muted); }
+        
+        /* Toggle */
+        .toggle {
+            width: 44px; height: 24px;
+            background: var(--border-color); border-radius: 12px;
+            position: relative; cursor: pointer; transition: background 0.2s ease;
+            flex-shrink: 0;
+        }
+        
+        .toggle.active { background: var(--accent); }
+        
+        .toggle::after {
+            content: ''; position: absolute;
+            width: 18px; height: 18px;
+            background: white; border-radius: 50%;
+            top: 3px; left: 3px;
+            transition: transform 0.2s ease;
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .toggle.active::after { transform: translateX(20px); }
+        
+        .toggle.disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+        
+        .info-message {
+            display: flex;
+            align-items: flex-start;
+            gap: 8px;
+            padding: 10px 12px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-sm);
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-top: 8px;
+            line-height: 1.4;
+        }
+        
+        .info-message svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            margin-top: 1px;
+        }
+        
+        /* Collapsible */
+        .collapsible-header {
+            display: flex; align-items: center; justify-content: space-between;
+            cursor: pointer;
+            padding: 8px 0;
+            margin-top: 8px;
+            border-top: 1px solid #efefef;
+        }
+        
+        .collapsible-header .section-title { font-size: 13px; }
+        
+        .collapsible-header .chevron {
+            width: 20px; height: 20px;
+            color: var(--text-muted);
+            transition: transform 0.2s ease;
+        }
+        
+        .collapsible-header.open .chevron { transform: rotate(180deg); }
+        
+        .collapsible-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.2s ease;
+        }
+        
+        .collapsible-content.open { max-height: 300px; }
+        .collapsible-content .form-row:first-child { margin-top: 12px; }
+        
+        /* Animation info row in Step Properties */
+        .animation-info-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px 12px;
+            background: var(--bg-primary);
+            border-radius: var(--radius-sm);
+            margin-top: 8px;
+        }
+        
+        .animation-info-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-primary);
+            font-weight: 500;
+            font-size: 13px;
+        }
+        
+        .animation-info-left svg {
+            color: var(--accent);
+        }
+        
+        .animation-info-right {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+        
+        .animation-steps {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+        
+        .edit-link {
+            background: none;
+            border: none;
+            color: var(--accent);
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            padding: 0;
+            font-family: inherit;
+        }
+        
+        .edit-link:hover {
+            text-decoration: underline;
+        }
+
+        /* Info message in panels */
+        .info-message {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 12px;
+            background: var(--accent-lighter);
+            border-radius: var(--radius-sm);
+            color: var(--text-secondary);
+            font-size: 13px;
+            line-height: 1.4;
+            margin-top: 8px;
+        }
+
+        .info-message svg {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            color: var(--accent);
+            margin-top: 1px;
+        }
+
+        /* Delete animation button */
+        .delete-animation-btn {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            width: 100%;
+            padding: 12px;
+            background: #fef2f2;
+            border: 1px solid #fecaca;
+            border-radius: var(--radius-sm);
+            color: #dc2626;
+            font-size: 13px;
+            font-weight: 500;
+            cursor: pointer;
+            font-family: inherit;
+            transition: background 0.2s ease;
+        }
+        
+        .delete-animation-btn:hover {
+            background: #fee2e2;
+        }
+
+        .delete-animation-btn svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        /* ==========================================
+           SETTINGS POPUP / MODAL
+           ========================================== */
+        .popup-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.4);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+        }
+
+        .popup-overlay.visible {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .popup-card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            width: 480px;
+            max-width: 90vw;
+            transform: scale(0.95) translateY(10px);
+            transition: transform 0.25s var(--spring-bounce);
+        }
+
+        .popup-overlay.visible .popup-card {
+            transform: scale(1) translateY(0);
+        }
+
+        .popup-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 24px 24px 20px 24px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .popup-header-left {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .popup-icon {
+            width: 32px;
+            height: 32px;
+            color: var(--accent);
+        }
+
+        .popup-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .popup-close {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: #f3f4f6;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s ease;
+        }
+
+        .popup-close:hover {
+            background: #e5e7eb;
+        }
+
+        .popup-close svg {
+            width: 18px;
+            height: 18px;
+            color: #6b7280;
+        }
+
+        .popup-body {
+            padding: 24px;
+        }
+
+        .popup-description {
+            font-size: 15px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 24px;
+        }
+
+        .popup-field {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .popup-field-label {
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .popup-field-input {
+            width: 80px;
+            padding: 10px 14px;
+            border: 1px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 15px;
+            text-align: center;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        .popup-field-input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 3px rgba(47, 77, 228, 0.1);
+        }
+
+        .popup-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 12px;
+            padding: 20px 24px 24px 24px;
+        }
+
+        .popup-btn {
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .popup-btn-secondary {
+            background: white;
+            border: 1px solid #d1d5db;
+            color: var(--text-primary);
+        }
+
+        .popup-btn-secondary:hover {
+            background: #f9fafb;
+            border-color: #9ca3af;
+        }
+
+        .popup-btn-primary {
+            background: var(--accent);
+            border: none;
+            color: white;
+        }
+
+        .popup-btn-primary:hover {
+            background: #2439c0;
+        }
+    </style>
+</head>
+<body>
+    <div class="viewer-container">
+        <div id="canvas-container">
+            <div class="timeline-wrapper">
+                <div class="timeline-controls" id="timeline-controls">
+                    <!-- Edit toggle button -->
+                    <button class="timeline-control-btn edit-toggle" id="edit-toggle-btn" title="Edit mode">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="edit-toggle-icon">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                    </button>
+                    <!-- Options menu (visible in Edit mode) -->
+                    <div class="options-menu-container" id="options-menu-container" style="display: none;">
+                        <button class="timeline-control-btn" id="options-menu-btn" title="Options">
+                            <svg viewBox="0 0 24 24" fill="currentColor">
+                                <circle cx="12" cy="5" r="2"/>
+                                <circle cx="12" cy="12" r="2"/>
+                                <circle cx="12" cy="19" r="2"/>
+                            </svg>
+                        </button>
+                        <div class="options-dropdown" id="options-dropdown">
+                            <div class="options-dropdown-item" id="select-all-steps">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 6L6 18M8 6h10M8 6v10"/>
+                                </svg>
+                                Select all steps
+                            </div>
+                            <div class="options-dropdown-item" id="select-all-transitions">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 6L6 18M8 6h10M8 6v10"/>
+                                </svg>
+                                Select all transitions
+                            </div>
+                            <div class="options-dropdown-item" id="reverse-timeline">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M7 16V4M7 4L3 8M7 4l4 4M17 8v12M17 20l4-4M17 20l-4-4"/>
+                                </svg>
+                                Reverse timeline
+                            </div>
+                        </div>
+                    </div>
+                    <!-- Autoplay settings button (visible in Edit mode) -->
+                    <button class="timeline-control-btn" id="settings-btn" title="Autoplay settings" style="display: none;">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 19l6-7-6-7"/>
+                            <path d="M5 19l6-7-6-7"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="timeline" id="timeline"></div>
+            </div>
+            
+            <div class="nav-controls">
+                <button class="nav-btn" id="next-btn" title="Next Step">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+                <button class="nav-btn" id="prev-btn" title="Previous Step">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+            </div>
+            
+            <button class="master-play-btn" id="master-play-btn">
+                <svg viewBox="0 0 24 24" fill="currentColor" id="play-icon">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                </svg>
+                <span id="play-text">Play</span>
+            </button>
+            
+            <div class="status-indicator" id="status-indicator">
+                <span class="dot"></span>
+                <span id="status-text">Playing</span>
+            </div>
+        </div>
+    </div>
+    
+    <aside class="property-panel" id="property-panel"></aside>
+
+    <!-- Autoplay Settings Popup -->
+    <div class="popup-overlay" id="autoplay-settings-popup">
+        <div class="popup-card">
+            <div class="popup-header">
+                <div class="popup-header-left">
+                    <svg class="popup-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M5 12h14M8 9l-3 3 3 3M16 9l3 3-3 3"/>
+                    </svg>
+                    <div class="popup-title">Play through steps automatically</div>
+                </div>
+                <button class="popup-close" id="popup-close-btn">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 6L6 18M6 6l12 12"/>
+                    </svg>
+                </button>
+            </div>
+            <div class="popup-body">
+                <p class="popup-description">
+                    Automatically advance through steps when viewing this Jig. Set how long to pause on each step before continuing.
+                </p>
+                <div class="popup-field">
+                    <span class="popup-field-label">Delay between steps</span>
+                    <input type="text" class="popup-field-input" id="autoplay-delay-input" value="0.8 s">
+                </div>
+            </div>
+            <div class="popup-footer">
+                <button class="popup-btn popup-btn-secondary" id="popup-cancel-btn">Cancel</button>
+                <button class="popup-btn popup-btn-primary" id="popup-enable-btn">Enable autoplay</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // CONFIGURATION
+        // ============================================
+        let TOTAL_STEPS = 6;
+        const stepConfigs = [
+            { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 }, color: 0x2f4de4 },
+            { position: { x: 1.5, y: 0, z: 0 }, rotation: { x: 0.3, y: 0.5, z: 0 }, color: 0x3b82f6 },
+            { position: { x: 0, y: 1, z: 0 }, rotation: { x: 0.5, y: 1, z: 0 }, color: 0x8b5cf6 },
+            { position: { x: -1, y: 0.5, z: 0.5 }, rotation: { x: 1, y: 1.5, z: 0.3 }, color: 0xf59e0b },
+            { position: { x: 0.5, y: -0.5, z: 1 }, rotation: { x: 1.5, y: 2, z: 0.5 }, color: 0xef4444 },
+            { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: Math.PI * 2, z: 0 }, color: 0x06b6d4 }
+        ];
+        
+        // Transitions (between steps)
+        // Index 0 = step 1->2, index 1 = step 2->3, ..., index TOTAL_STEPS-1 = step N->1 (wrap-around)
+        const defaultTransition = { trigger: 'manual', type: 'linear', duration: 300, delayBeforeNext: 300 };
+        const transitions = [];
+        for (let i = 0; i < TOTAL_STEPS; i++) {
+            transitions.push({ ...defaultTransition });
+        }
+        // The last transition (index TOTAL_STEPS-1) is the wrap-around: step N -> step 1
+        
+        // ============================================
+        // STATE
+        // ============================================
+        let currentStep = 1;
+        let selectedTransitionIndex = -1;
+        let isAnimating = false;
+        let isMasterPlaying = false;
+        let currentTweenId = 0;
+        let loopInterval = null;
+        let loopDirection = 1;
+        let currentLoopIndex = -1;
+        let advancedSettingsOpen = false;
+        
+        // Loops array (now called animations internally but kept as loops for compatibility)
+        let loops = [
+            {
+                id: 0,
+                type: 'playthrough',
+                startStep: 3,
+                endStep: 4,
+                playAsOneStep: false,
+                delayBetweenSteps: 500,
+                repeatIndefinitely: true,
+                repeatInstances: 4
+            }
+        ];
+        let loopIdCounter = 1;
+        let selectedAnimationIndex = -1; // track selected animation
+        let isEditMode = false; // Timeline Edit mode state
+        let optionsMenuOpen = false; // Options menu dropdown state
+
+        // Multi-select state (Google Sheets style)
+        // For steps: focusStep is the "anchor" (like the active cell), multiSelectedSteps includes all selected
+        let focusStep = 1; // The step with focus (anchor for Shift+Click)
+        let multiSelectedSteps = []; // Array of step numbers (1-indexed) - empty means single selection (just focusStep)
+
+        // For transitions: same pattern
+        let focusTransition = -1; // The transition with focus
+        let multiSelectedTransitions = []; // Array of transition indices - empty means single selection
+
+        // Drag & Drop state
+        let isDragging = false;
+        let isPotentialDrag = false;
+        let draggedStepNum = null;          // 1-indexed step being dragged
+        let draggedElement = null;          // Floating clone element
+        let placeholderIndex = null;        // 1-indexed position where step will be inserted
+        let placeholderInGroup = false;     // Will step land inside an animation group?
+        let isNearGroupEdge = false;        // Visual indicator for edge proximity
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let dragStartTile = null;
+        const DRAG_THRESHOLD = 3;           // Pixels before drag initiates
+
+        // Smooth drag animation state
+        let targetX = 0, targetY = 0;       // Target cursor position
+        let currentX = 0, currentY = 0;     // Current interpolated position
+        let grabOffsetX = 0, grabOffsetY = 0; // Offset from tile top-left to grab point
+        let velocityX = 0, smoothedVelocityX = 0;
+        let lastMouseX = 0;
+
+        // Set transitions inside the initial animation to autoplay
+        transitions[2].trigger = 'autoplay'; // Between step 3 and 4
+        transitions[2].delayBeforeNext = 500;
+        
+        // ============================================
+        // THREE.JS SETUP
+        // ============================================
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf5f7ff);
+        const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 1000);
+        camera.position.set(3, 2, 5);
+        camera.lookAt(0, 0, 0);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.shadowMap.enabled = true;
+        container.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(5, 10, 7);
+        dirLight.castShadow = true;
+        scene.add(dirLight);
+
+        const cube = new THREE.Mesh(
+            new THREE.BoxGeometry(1.8, 1.8, 1.8),
+            new THREE.MeshStandardMaterial({ color: stepConfigs[0].color, roughness: 0.3, metalness: 0.1 })
+        );
+        cube.castShadow = true;
+        scene.add(cube);
+
+        const ground = new THREE.Mesh(
+            new THREE.PlaneGeometry(20, 20), 
+            new THREE.ShadowMaterial({ opacity: 0.1 })
+        );
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = -1.5;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // ============================================
+        // STEP PREVIEW GENERATION
+        // ============================================
+        let stepPreviews = []; // Cache of data URLs for each step
+
+        function generateStepPreviews() {
+            // Save current cube state
+            const savedPos = cube.position.clone();
+            const savedRot = cube.rotation.clone();
+            const savedColor = cube.material.color.getHex();
+
+            stepPreviews = [];
+
+            for (let i = 0; i < TOTAL_STEPS; i++) {
+                const config = stepConfigs[i];
+
+                // Set cube to this step's state
+                cube.position.set(config.position.x, config.position.y, config.position.z);
+                cube.rotation.set(config.rotation.x, config.rotation.y, config.rotation.z);
+                cube.material.color.setHex(config.color);
+
+                // Render and capture
+                renderer.render(scene, camera);
+                stepPreviews.push(renderer.domElement.toDataURL('image/png'));
+            }
+
+            // Restore cube state
+            cube.position.copy(savedPos);
+            cube.rotation.copy(savedRot);
+            cube.material.color.setHex(savedColor);
+
+            // Re-render current state
+            renderer.render(scene, camera);
+        }
+
+        // Generate previews on load (after a small delay to ensure scene is ready)
+        setTimeout(generateStepPreviews, 100);
+
+        // ============================================
+        // EASING
+        // ============================================
+        const easingFunctions = {
+            linear: t => t,
+            easeInOut: t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2,
+            bounce: t => { 
+                const n1 = 7.5625, d1 = 2.75; 
+                if (t < 1/d1) return n1*t*t; 
+                if (t < 2/d1) return n1*(t-=1.5/d1)*t+0.75; 
+                if (t < 2.5/d1) return n1*(t-=2.25/d1)*t+0.9375; 
+                return n1*(t-=2.625/d1)*t+0.984375; 
+            }
+        };
+
+        function lerp(a, b, t) { return a + (b - a) * t; }
+        function lerpColor(a, b, t) {
+            const c1 = new THREE.Color(a), c2 = new THREE.Color(b);
+            return new THREE.Color(lerp(c1.r, c2.r, t), lerp(c1.g, c2.g, t), lerp(c1.b, c2.b, t));
+        }
+        
+        // ============================================
+        // ANIMATION HELPERS
+        // ============================================
+        function getTransitionForMove(sourceStep, targetStep) {
+            const handleIndex = Math.min(sourceStep, targetStep) - 1;
+            if (handleIndex >= 0 && handleIndex < transitions.length) {
+                return transitions[handleIndex];
+            }
+            return defaultTransition;
+        }
+        
+        function animateToStep(targetStep, callback) {
+            if (targetStep < 1 || targetStep > TOTAL_STEPS || targetStep === currentStep) {
+                if (callback) callback();
+                return;
+            }
+            
+            const thisTweenId = ++currentTweenId;
+            isAnimating = true;
+            
+            const start = stepConfigs[currentStep - 1];
+            const end = stepConfigs[targetStep - 1];
+            const tr = getTransitionForMove(currentStep, targetStep);
+            const duration = tr.duration;
+            const easing = easingFunctions[tr.type] || easingFunctions.linear;
+            const startTime = performance.now();
+            
+            function animate(now) {
+                if (thisTweenId !== currentTweenId) return;
+                
+                const progress = Math.min((now - startTime) / duration, 1);
+                const t = easing(progress);
+                
+                cube.position.set(
+                    lerp(start.position.x, end.position.x, t),
+                    lerp(start.position.y, end.position.y, t),
+                    lerp(start.position.z, end.position.z, t)
+                );
+                cube.rotation.set(
+                    lerp(start.rotation.x, end.rotation.x, t),
+                    lerp(start.rotation.y, end.rotation.y, t),
+                    lerp(start.rotation.z, end.rotation.z, t)
+                );
+                cube.material.color = lerpColor(start.color, end.color, t);
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    currentStep = targetStep;
+                    isAnimating = false;
+                    // Sync focus to current step during playback so user sees progress
+                    if (isMasterPlaying) {
+                        focusStep = currentStep;
+                    }
+                    updateTimeline();
+                    updatePanel();
+                    if (callback) callback();
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        
+        function snapToStep(step) {
+            const config = stepConfigs[step - 1];
+            cube.position.set(config.position.x, config.position.y, config.position.z);
+            cube.rotation.set(config.rotation.x, config.rotation.y, config.rotation.z);
+            cube.material.color.setHex(config.color);
+            currentStep = step;
+        }
+        
+        function interruptAndGoToStep(targetStep) {
+            stopLoop();
+            snapToStep(currentStep);
+            currentTweenId++;
+            isAnimating = false;
+            animateToStep(targetStep);
+        }
+        
+        // ============================================
+        // LOOP HELPERS
+        // ============================================
+        function getLoopForStep(step) {
+            for (let i = 0; i < loops.length; i++) {
+                if (step >= loops[i].startStep && step <= loops[i].endStep) {
+                    return i;
+                }
+            }
+            return -1;
+        }
+        
+        function isStepInAnyLoop(step) {
+            return getLoopForStep(step) !== -1;
+        }
+
+        // Check if a step is in any animation OTHER than the specified one
+        function isStepInOtherLoop(step, excludeLoopIndex) {
+            for (let i = 0; i < loops.length; i++) {
+                if (i === excludeLoopIndex) continue;
+                if (step >= loops[i].startStep && step <= loops[i].endStep) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // Check if a range of steps overlaps with any animation OTHER than the specified one
+        function doesRangeOverlapOtherLoop(startStep, endStep, excludeLoopIndex) {
+            for (let s = startStep; s <= endStep; s++) {
+                if (isStepInOtherLoop(s, excludeLoopIndex)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        // Get valid min/max bounds for animation start/end inputs
+        function getValidStartRange(loopIndex) {
+            const loop = loops[loopIndex];
+            let min = 1;
+            let max = loop.endStep - 1;
+
+            // Find the nearest animation before this one
+            for (let i = 0; i < loops.length; i++) {
+                if (i === loopIndex) continue;
+                if (loops[i].endStep < loop.startStep && loops[i].endStep >= min) {
+                    min = loops[i].endStep + 1;
+                }
+            }
+
+            return { min, max };
+        }
+
+        function getValidEndRange(loopIndex) {
+            const loop = loops[loopIndex];
+            let min = loop.startStep + 1;
+            let max = TOTAL_STEPS;
+
+            // Find the nearest animation after this one
+            for (let i = 0; i < loops.length; i++) {
+                if (i === loopIndex) continue;
+                if (loops[i].startStep > loop.endStep && loops[i].startStep <= max) {
+                    max = loops[i].startStep - 1;
+                }
+            }
+
+            return { min, max };
+        }
+
+        // Check if we can create a new animation starting at a given step
+        function canCreateAnimationAt(step) {
+            // Need at least 2 steps for an animation
+            if (step >= TOTAL_STEPS) return false;
+
+            // Check if current step or next step is already in an animation
+            if (isStepInAnyLoop(step) || isStepInAnyLoop(step + 1)) {
+                return false;
+            }
+
+            return true;
+        }
+        
+        function getLoopSteps(loopIdx) {
+            if (loopIdx < 0 || loopIdx >= loops.length) return [];
+            const loop = loops[loopIdx];
+            const steps = [];
+            for (let s = loop.startStep; s <= loop.endStep; s++) {
+                steps.push(s);
+            }
+            return steps;
+        }
+
+        // ============================================
+        // DRAG & DROP FUNCTIONS
+        // ============================================
+
+        function initiateDrag(e) {
+            isDragging = true;
+            isPotentialDrag = false;
+            document.body.classList.add('is-dragging');
+
+            // Set focus to dragged step, clear other selections
+            focusStep = draggedStepNum;
+            selectedTransitionIndex = -1;
+            selectedAnimationIndex = -1;
+            focusTransition = -1;
+            multiSelectedTransitions = [];
+
+            // Calculate initial placeholder position
+            placeholderIndex = draggedStepNum;
+            placeholderInGroup = isStepInAnyLoop(draggedStepNum);
+            isNearGroupEdge = false;
+
+            // Create floating clone
+            draggedElement = dragStartTile.cloneNode(true);
+            draggedElement.className = 'step-tile focus dragging';
+            document.body.appendChild(draggedElement);
+
+            // Calculate grab offset (where in tile user clicked)
+            const rect = dragStartTile.getBoundingClientRect();
+            grabOffsetX = e.clientX - rect.left;
+            grabOffsetY = e.clientY - rect.top;
+
+            // Initialize smooth position at current cursor
+            targetX = currentX = e.clientX;
+            targetY = currentY = e.clientY;
+            lastMouseX = e.clientX;
+            velocityX = 0;
+            smoothedVelocityX = 0;
+
+            updateTimeline(); // Re-render with placeholder
+            requestAnimationFrame(animateDrag);
+        }
+
+        function animateDrag() {
+            if (!isDragging || !draggedElement) return;
+
+            // Lerp toward target position
+            currentX += (targetX - currentX) * 0.2;
+            currentY += (targetY - currentY) * 0.2;
+
+            // Smooth velocity for tilt effect
+            smoothedVelocityX += (velocityX - smoothedVelocityX) * 0.15;
+            velocityX *= 0.9;
+
+            // Calculate tilt based on velocity (±8° max)
+            const maxTilt = 8;
+            const tilt = Math.max(-maxTilt, Math.min(maxTilt, smoothedVelocityX * 0.5));
+
+            // Position the floating element
+            draggedElement.style.left = `${currentX - grabOffsetX}px`;
+            draggedElement.style.top = `${currentY - grabOffsetY}px`;
+            draggedElement.style.transform = `scale(1.05) rotate(${tilt}deg)`;
+
+            requestAnimationFrame(animateDrag);
+        }
+
+        function handleDragMouseMove(e) {
+            if (isPotentialDrag && !isDragging) {
+                // Check if mouse moved beyond threshold
+                const dx = e.clientX - dragStartX;
+                const dy = e.clientY - dragStartY;
+                if (Math.sqrt(dx * dx + dy * dy) >= DRAG_THRESHOLD) {
+                    initiateDrag(e);
+                }
+                return;
+            }
+
+            if (!isDragging) return;
+
+            // Update velocity for tilt effect
+            velocityX = e.clientX - lastMouseX;
+            lastMouseX = e.clientX;
+
+            // Update target position for smooth following
+            targetX = e.clientX;
+            targetY = e.clientY;
+
+            // Calculate new placeholder position
+            updatePlaceholderPosition(e.clientX, e.clientY);
+        }
+
+        function handleDragMouseUp(e) {
+            document.removeEventListener('mousemove', handleDragMouseMove);
+            document.removeEventListener('mouseup', handleDragMouseUp);
+
+            if (isPotentialDrag && !isDragging) {
+                // Was just a click, not a drag
+                isPotentialDrag = false;
+                handleStepClick(draggedStepNum, e);
+                draggedStepNum = null;
+                dragStartTile = null;
+                return;
+            }
+
+            if (!isDragging) return;
+
+            // Execute the move
+            try {
+                executeStepMove();
+            } catch (e) {
+                console.error('executeStepMove error:', e);
+            }
+
+            // Cleanup floating element with animation
+            if (draggedElement) {
+                draggedElement.style.transition = 'all 0.3s var(--spring-bounce)';
+                draggedElement.style.opacity = '0';
+                draggedElement.style.transform = 'scale(0.9)';
+                setTimeout(() => {
+                    if (draggedElement) {
+                        draggedElement.remove();
+                        draggedElement = null;
+                    }
+                }, 300);
+            }
+
+            // Reset drag state
+            isDragging = false;
+            isPotentialDrag = false;
+            draggedStepNum = null;
+            dragStartTile = null;
+            placeholderIndex = null;
+            placeholderInGroup = false;
+            isNearGroupEdge = false;
+            document.body.classList.remove('is-dragging');
+
+            updateTimeline();
+            updatePanel();
+        }
+
+        function updatePlaceholderPosition(mouseX, mouseY) {
+            const timeline = document.getElementById('timeline');
+            const allTiles = timeline.querySelectorAll('.step-tile:not(.dragging)');
+
+            let newIndex = TOTAL_STEPS + 1;
+            let newInGroup = false;
+            let nearGroup = false;
+
+            const tileWidth = 140;
+            const edgeZoneWidth = tileWidth / 2; // 70px zone at group edges
+
+            // Build set of step numbers in each loop (excluding dragged step)
+            // and find the visual boundaries of each group from actual tile positions
+            let groupInfo = [];
+            for (let loopIdx = 0; loopIdx < loops.length; loopIdx++) {
+                const loop = loops[loopIdx];
+                let groupLeftEdge = null;
+                let groupRightEdge = null;
+                let firstStepInGroup = -1;
+                let lastStepInGroup = -1;
+
+                // Find tiles that are in this group (excluding dragged)
+                allTiles.forEach(tile => {
+                    const stepNum = parseInt(tile.dataset.stepNum);
+                    if (stepNum >= loop.startStep && stepNum <= loop.endStep && stepNum !== draggedStepNum) {
+                        const rect = tile.getBoundingClientRect();
+                        if (groupLeftEdge === null || rect.left < groupLeftEdge) {
+                            groupLeftEdge = rect.left;
+                            firstStepInGroup = stepNum;
+                        }
+                        if (groupRightEdge === null || rect.right > groupRightEdge) {
+                            groupRightEdge = rect.right;
+                            lastStepInGroup = stepNum;
+                        }
+                    }
+                });
+
+                if (groupLeftEdge !== null) {
+                    groupInfo.push({
+                        loopIndex: loopIdx,
+                        startStep: loop.startStep,
+                        endStep: loop.endStep,
+                        leftEdge: groupLeftEdge,
+                        rightEdge: groupRightEdge,
+                        firstVisibleStep: firstStepInGroup,
+                        lastVisibleStep: lastStepInGroup
+                    });
+                }
+            }
+
+            // Find position based on tile centers
+            const tilesArray = Array.from(allTiles);
+            let foundPosition = false;
+
+            for (let i = 0; i < tilesArray.length; i++) {
+                const tile = tilesArray[i];
+                const rect = tile.getBoundingClientRect();
+                const tileCenterX = rect.left + rect.width / 2;
+                const tileStepNum = parseInt(tile.dataset.stepNum);
+
+                if (mouseX < tileCenterX) {
+                    newIndex = tileStepNum;
+                    foundPosition = true;
+
+                    // Check if this is the first step of a group
+                    for (const gi of groupInfo) {
+                        if (tileStepNum === gi.firstVisibleStep) {
+                            // At group's left edge
+                            nearGroup = true;
+                            if (mouseX < gi.leftEdge - edgeZoneWidth) {
+                                // Far left of group - definitely outside
+                                newInGroup = false;
+                            } else if (mouseX < gi.leftEdge) {
+                                // In edge zone - closer to group = inside
+                                const distFromEdge = gi.leftEdge - mouseX;
+                                newInGroup = distFromEdge < edgeZoneWidth / 2;
+                            } else {
+                                // Inside group bounds
+                                newInGroup = true;
+                            }
+                            break;
+                        }
+                        // Inside group (not at first visible step)
+                        if (tileStepNum > gi.startStep && tileStepNum <= gi.endStep) {
+                            newInGroup = true;
+                            nearGroup = true;
+                            break;
+                        }
+                    }
+                    break;
+                }
+            }
+
+            // Handle dropping at end (past all tiles)
+            if (!foundPosition) {
+                newIndex = TOTAL_STEPS + 1;
+
+                // Check if near any group's right edge
+                for (const gi of groupInfo) {
+                    if (mouseX >= gi.rightEdge - edgeZoneWidth && mouseX <= gi.rightEdge + edgeZoneWidth) {
+                        nearGroup = true;
+                        newIndex = gi.endStep + 1;
+                        if (mouseX <= gi.rightEdge) {
+                            newInGroup = true;
+                        } else {
+                            const distFromEdge = mouseX - gi.rightEdge;
+                            newInGroup = distFromEdge < edgeZoneWidth / 2;
+                        }
+                        break;
+                    }
+                }
+            }
+
+            // Also check right edge when position was found near end of group
+            if (foundPosition) {
+                for (const gi of groupInfo) {
+                    // Check if we're near the right edge of a group
+                    if (newIndex === gi.endStep + 1 || newIndex === gi.lastVisibleStep + 1) {
+                        if (mouseX >= gi.rightEdge - edgeZoneWidth && mouseX <= gi.rightEdge + edgeZoneWidth) {
+                            nearGroup = true;
+                            if (mouseX <= gi.rightEdge) {
+                                newInGroup = true;
+                            } else {
+                                const distFromEdge = mouseX - gi.rightEdge;
+                                newInGroup = distFromEdge < edgeZoneWidth / 2;
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+
+            // Prevent breaking group below 2 steps
+            const draggedLoop = getLoopForStep(draggedStepNum);
+            if (draggedLoop !== -1 && !newInGroup) {
+                const loop = loops[draggedLoop];
+                const groupSize = loop.endStep - loop.startStep + 1;
+                if (groupSize <= 2) {
+                    // Force stay in group - can't reduce below 2 steps
+                    newInGroup = true;
+                }
+            }
+
+            // Update state if changed
+            if (newIndex !== placeholderIndex || newInGroup !== placeholderInGroup || nearGroup !== isNearGroupEdge) {
+                placeholderIndex = newIndex;
+                placeholderInGroup = newInGroup;
+                isNearGroupEdge = nearGroup;
+                updateTimeline();
+            }
+        }
+
+        function executeStepMove() {
+            const originalStep = draggedStepNum;  // 1-indexed
+            const targetStep = placeholderIndex;  // 1-indexed target position
+
+            // Guard against null values
+            if (originalStep === null || targetStep === null) {
+                console.warn('executeStepMove: null step values', { originalStep, targetStep });
+                return;
+            }
+
+            // --- DETERMINE GROUP MEMBERSHIP ---
+            const wasInLoopIdx = getLoopForStep(originalStep);
+            const wasInGroup = wasInLoopIdx !== -1;
+
+            // No move if same position AND same group membership
+            const samePosition = originalStep === targetStep || targetStep === originalStep + 1;
+            const sameGroupMembership = wasInGroup === placeholderInGroup;
+
+            if (samePosition && sameGroupMembership) {
+                return;
+            }
+
+            // Determine target loop
+            let targetLoopIdx = -1;
+            if (placeholderInGroup) {
+                for (let i = 0; i < loops.length; i++) {
+                    const loop = loops[i];
+                    if (targetStep >= loop.startStep && targetStep <= loop.endStep + 1) {
+                        targetLoopIdx = i;
+                        break;
+                    }
+                }
+            }
+
+            // =============================================
+            // TAG-BASED APPROACH: Snapshot → Transform → Rebuild
+            // =============================================
+
+            // 1. CREATE TAGS - snapshot current state with identity
+            const taggedSteps = stepConfigs.map((config, i) => ({
+                config: config,
+                originalPos: i + 1,                    // 1-indexed original position
+                loopIdx: getLoopForStep(i + 1),        // Which loop this step is in (-1 if none)
+                transitionAfter: { ...transitions[i] } // Handle FROM this step (cloned)
+            }));
+
+            // Also snapshot loop metadata (type, repeat settings, etc.)
+            const loopMetadata = loops.map(loop => ({
+                type: loop.type,
+                repeatInstances: loop.repeatInstances,
+                repeatIndefinitely: loop.repeatIndefinitely,
+                playAsOneStep: loop.playAsOneStep,
+                delayBetweenSteps: loop.delayBetweenSteps
+            }));
+
+            // 2. REORDER - splice the tagged array
+            const movingStep = taggedSteps.splice(originalStep - 1, 1)[0];
+
+            // Calculate insert index (accounting for the removal)
+            let insertIdx = targetStep - 1;
+            if (originalStep < targetStep) {
+                insertIdx--;
+            }
+            taggedSteps.splice(insertIdx, 0, movingStep);
+
+            // 3. UPDATE LOOP MEMBERSHIP for the moved step
+            movingStep.loopIdx = placeholderInGroup ? targetLoopIdx : -1;
+
+            // 4. REBUILD stepConfigs from tags
+            for (let i = 0; i < taggedSteps.length; i++) {
+                stepConfigs[i] = taggedSteps[i].config;
+            }
+
+            // 5. REBUILD transitions based on adjacency
+            for (let i = 0; i < taggedSteps.length; i++) {
+                const currentTag = taggedSteps[i];
+                const nextTag = taggedSteps[(i + 1) % taggedSteps.length]; // Wrap around for last
+
+                // Check if these two steps were originally adjacent
+                const wereAdjacent = currentTag.originalPos + 1 === nextTag.originalPos;
+
+                // Check if this is the moved step
+                const isMovedStep = currentTag.originalPos === originalStep;
+                const nextIsMovedStep = nextTag.originalPos === originalStep;
+
+                // Determine what transition to use
+                if (wereAdjacent && !isMovedStep && !nextIsMovedStep) {
+                    // These steps were adjacent before and neither is the moved step
+                    // Keep the original transition
+                    transitions[i] = currentTag.transitionAfter;
+                } else if (isMovedStep) {
+                    // Transition FROM the moved step - duplicate the transition that was at destination
+                    // Use the transition that was originally before this position
+                    const destOriginalPos = nextTag.originalPos;
+                    // Find what transition was leading TO this step originally
+                    const sourceTag = taggedSteps.find(t => t.originalPos === destOriginalPos - 1);
+                    if (sourceTag) {
+                        transitions[i] = { ...sourceTag.transitionAfter };
+                    } else {
+                        // Fallback: use the moved step's original transition
+                        transitions[i] = { ...movingStep.transitionAfter };
+                    }
+                } else if (nextIsMovedStep) {
+                    // Transition TO the moved step - duplicate from destination
+                    transitions[i] = { ...currentTag.transitionAfter };
+                } else {
+                    // Steps weren't adjacent - this is where the gap was filled
+                    // Merge logic: check if the handles on either side of the gap were the same
+                    const leftOriginal = currentTag.originalPos;
+                    const rightOriginal = nextTag.originalPos;
+
+                    // Find the original transitions around the removed step
+                    const leftOfGapIdx = originalStep - 2;  // Transition TO removed step
+                    const rightOfGapIdx = originalStep - 1; // Transition FROM removed step
+
+                    if (leftOfGapIdx >= 0 && rightOfGapIdx < TOTAL_STEPS) {
+                        // Get original transitions (from our snapshot)
+                        const originalLeftTrans = taggedSteps.find(t => t.originalPos === originalStep - 1)?.transitionAfter;
+                        const originalRightTrans = movingStep.transitionAfter;
+
+                        if (originalLeftTrans && originalRightTrans) {
+                            const areSame = (
+                                originalLeftTrans.trigger === originalRightTrans.trigger &&
+                                originalLeftTrans.duration === originalRightTrans.duration &&
+                                originalLeftTrans.delayBeforeNext === originalRightTrans.delayBeforeNext
+                            );
+
+                            if (areSame) {
+                                transitions[i] = { ...originalLeftTrans };
+                            } else {
+                                // Default transition
+                                transitions[i] = {
+                                    trigger: 'manual',
+                                    type: 'linear',
+                                    duration: 300,
+                                    delayBeforeNext: 300
+                                };
+                            }
+                        } else {
+                            transitions[i] = { ...currentTag.transitionAfter };
+                        }
+                    } else {
+                        transitions[i] = { ...currentTag.transitionAfter };
+                    }
+                }
+
+                // Enforce autoplay for transitions inside animation groups
+                const currentNewLoopIdx = currentTag.loopIdx;
+                const nextNewLoopIdx = nextTag.loopIdx;
+                if (currentNewLoopIdx !== -1 && currentNewLoopIdx === nextNewLoopIdx) {
+                    // Both steps are in the same group - transition must be autoplay
+                    transitions[i].trigger = 'autoplay';
+                }
+            }
+
+            // 6. REBUILD loops from tagged step membership
+            // Group consecutive steps by their loopIdx
+            const newLoops = [];
+            let currentLoopIdx = -1;
+            let currentLoopStart = -1;
+
+            for (let i = 0; i < taggedSteps.length; i++) {
+                const stepLoopIdx = taggedSteps[i].loopIdx;
+
+                if (stepLoopIdx !== -1 && stepLoopIdx !== currentLoopIdx) {
+                    // Starting a new loop
+                    if (currentLoopIdx !== -1 && currentLoopStart !== -1) {
+                        // Close previous loop
+                        newLoops.push({
+                            startStep: currentLoopStart,
+                            endStep: i, // Previous position (1-indexed)
+                            ...loopMetadata[currentLoopIdx]
+                        });
+                    }
+                    currentLoopIdx = stepLoopIdx;
+                    currentLoopStart = i + 1; // 1-indexed
+                } else if (stepLoopIdx === -1 && currentLoopIdx !== -1) {
+                    // Ending current loop
+                    newLoops.push({
+                        startStep: currentLoopStart,
+                        endStep: i, // Previous position (1-indexed)
+                        ...loopMetadata[currentLoopIdx]
+                    });
+                    currentLoopIdx = -1;
+                    currentLoopStart = -1;
+                }
+            }
+
+            // Close final loop if needed
+            if (currentLoopIdx !== -1 && currentLoopStart !== -1) {
+                newLoops.push({
+                    startStep: currentLoopStart,
+                    endStep: taggedSteps.length,
+                    ...loopMetadata[currentLoopIdx]
+                });
+            }
+
+            // Validate loops (must have at least 2 steps)
+            loops.length = 0;
+            for (const loop of newLoops) {
+                if (loop.endStep - loop.startStep >= 1) {
+                    loops.push(loop);
+                }
+            }
+
+            // Update focus to new position
+            focusStep = insertIdx + 1;
+
+            // Regenerate step previews since order changed
+            generateStepPreviews();
+        }
+
+        // ============================================
+        // STEP DUPLICATION & DELETION
+        // ============================================
+        function duplicateStep(stepNum) {
+            if (!isEditMode) return;
+
+            // Clone the step config
+            const originalConfig = stepConfigs[stepNum - 1];
+            const newConfig = JSON.parse(JSON.stringify(originalConfig));
+
+            // The new step will be inserted right after the original
+            // So it becomes stepNum + 1, and all steps after shift up
+
+            // Find the handle to duplicate (the one AFTER the original step)
+            const handleIdx = stepNum - 1; // Handle from stepNum to stepNum+1
+            let newHandle;
+            if (handleIdx >= 0 && handleIdx < transitions.length) {
+                newHandle = { ...transitions[handleIdx] };
+            } else {
+                // Fallback to default
+                newHandle = { trigger: 'manual', type: 'linear', duration: 300, delayBeforeNext: 300 };
+            }
+
+            // Check if original is in an animation group
+            const loopIdx = getLoopForStep(stepNum);
+            if (loopIdx !== -1) {
+                // Original is in a group - duplicate stays in group
+                // Ensure new handle is autoplay (inside group)
+                newHandle.trigger = 'autoplay';
+                // Expand the group
+                loops[loopIdx].endStep++;
+            }
+
+            // Shift all loop boundaries that start after this step
+            for (let i = 0; i < loops.length; i++) {
+                if (i === loopIdx) continue; // Already handled
+                if (loops[i].startStep > stepNum) {
+                    loops[i].startStep++;
+                    loops[i].endStep++;
+                } else if (loops[i].endStep >= stepNum && loops[i].startStep <= stepNum) {
+                    // This shouldn't happen since loopIdx would have matched, but just in case
+                    loops[i].endStep++;
+                }
+            }
+
+            // Insert the new step config after the original
+            // stepNum is 1-indexed, so splice at index stepNum inserts at position stepNum+1
+            stepConfigs.splice(stepNum, 0, newConfig);
+
+            // Insert the new handle between the original and the duplicate
+            // Handle index = stepNum - 1 connects step stepNum to step stepNum+1
+            // We're inserting the new handle at that position
+            transitions.splice(stepNum - 1, 0, newHandle);
+
+            // Update TOTAL_STEPS
+            TOTAL_STEPS++;
+
+            // Regenerate previews
+            generateStepPreviews();
+
+            // Update focus to the new step
+            focusStep = stepNum + 1;
+
+            // Re-render
+            updateTimeline();
+            updatePanel();
+        }
+
+        function deleteStep(stepNum) {
+            if (!isEditMode) return;
+            if (TOTAL_STEPS <= 2) return; // Can't have fewer than 2 steps
+
+            // Check if step is in an animation group
+            const loopIdx = getLoopForStep(stepNum);
+
+            if (loopIdx !== -1) {
+                const loop = loops[loopIdx];
+                const groupSize = loop.endStep - loop.startStep + 1;
+
+                if (groupSize <= 2) {
+                    // Deleting would break the group - remove the group entirely
+                    loops.splice(loopIdx, 1);
+                } else {
+                    // Shrink the group - just decrement endStep
+                    // (startStep adjustments happen in the shift below if needed)
+                    loop.endStep--;
+                }
+            }
+
+            // Shift all loop boundaries for steps after the deleted one
+            for (let i = 0; i < loops.length; i++) {
+                const loop = loops[i];
+                // Only adjust loops that are entirely AFTER the deleted step
+                if (loop.startStep > stepNum) {
+                    loop.startStep--;
+                    loop.endStep--;
+                }
+            }
+
+            // Remove the step config
+            stepConfigs.splice(stepNum - 1, 1);
+
+            // Remove the handle AFTER this step (merging logic)
+            // The handle at index (stepNum - 1) is the one FROM this step
+            const handleToRemove = stepNum - 1;
+            if (handleToRemove >= 0 && handleToRemove < transitions.length) {
+                transitions.splice(handleToRemove, 1);
+            }
+
+            // Update TOTAL_STEPS
+            TOTAL_STEPS--;
+
+            // Adjust focus if needed
+            if (focusStep > TOTAL_STEPS) {
+                focusStep = TOTAL_STEPS;
+            } else if (focusStep >= stepNum && focusStep > 1) {
+                focusStep = Math.max(1, stepNum - 1);
+            }
+
+            // Adjust currentStep if needed
+            if (currentStep > TOTAL_STEPS) {
+                currentStep = TOTAL_STEPS;
+                snapToStep(currentStep);
+            } else if (currentStep >= stepNum) {
+                currentStep = Math.max(1, currentStep - 1);
+                snapToStep(currentStep);
+            }
+
+            // Clear any selections that might be invalid
+            selectedTransitionIndex = -1;
+            selectedAnimationIndex = -1;
+            multiSelectedSteps = [];
+            multiSelectedTransitions = [];
+
+            // Regenerate previews
+            generateStepPreviews();
+
+            // Re-render
+            updateTimeline();
+            updatePanel();
+        }
+
+        function checkAutoplay() {
+            if (!isMasterPlaying) return;
+
+            // Get the transition index for the current step
+            // For steps 1 to N-1, it's currentStep - 1
+            // For step N (last step), the wrap-around transition is at index TOTAL_STEPS - 1
+            const transitionIdx = currentStep - 1;
+            const tr = transitions[transitionIdx];
+
+            if (tr.trigger === 'autoplay') {
+                // Determine next step (wrap around from last step to first)
+                const nextStep = (currentStep >= TOTAL_STEPS) ? 1 : currentStep + 1;
+                const loopIdx = getLoopForStep(nextStep);
+
+                // Wait for the configured delay before advancing
+                setTimeout(() => {
+                    if (!isMasterPlaying) return; // Check again after delay
+
+                    if (loopIdx !== -1 && nextStep === loops[loopIdx].startStep) {
+                        // Entering an animation
+                        animateToStep(nextStep, () => startLoop(loopIdx));
+                    } else {
+                        animateToStep(nextStep, checkAutoplay);
+                    }
+                }, tr.delayBeforeNext);
+            }
+        }
+        
+        function startLoop(loopIndex) {
+            if (loopIndex < 0 || loopIndex >= loops.length || !isMasterPlaying) return;
+            const loop = loops[loopIndex];
+            
+            currentLoopIndex = loopIndex;
+            let repeatCount = 0;
+            
+            const indicator = document.getElementById('status-indicator');
+            indicator.classList.add('visible');
+            
+            if (loop.type === 'playthrough') {
+                document.getElementById('status-text').textContent = 'Playing';
+            } else if (loop.type === 'loop') {
+                document.getElementById('status-text').textContent = 'Loop Playing';
+            } else {
+                document.getElementById('status-text').textContent = 'Boomerang Playing';
+            }
+            
+            let loopStep = (currentStep < loop.startStep || currentStep > loop.endStep) 
+                ? loop.startStep : currentStep;
+            loopDirection = 1;
+            
+            function next() {
+                if (currentLoopIndex !== loopIndex || !isMasterPlaying) { 
+                    indicator.classList.remove('visible'); 
+                    return; 
+                }
+                
+                animateToStep(loopStep, () => {
+                    if (!isMasterPlaying || currentLoopIndex !== loopIndex) return;
+                    
+                    if (loop.type === 'playthrough') {
+                        // Just play through once, no repeating
+                        loopStep++;
+                        if (loopStep > loop.endStep) {
+                            // Finished playthrough
+                            indicator.classList.remove('visible');
+                            currentLoopIndex = -1;
+                            checkAutoplay(); // Continue to next step after animation
+                            return;
+                        }
+                    } else if (loop.type === 'loop') { 
+                        loopStep++; 
+                        if (loopStep > loop.endStep) {
+                            loopStep = loop.startStep;
+                            repeatCount++;
+                            
+                            if (!loop.repeatIndefinitely && repeatCount >= loop.repeatInstances) {
+                                indicator.classList.remove('visible');
+                                currentLoopIndex = -1;
+                                checkAutoplay();
+                                return;
+                            }
+                        }
+                    } else if (loop.type === 'boomerang') { 
+                        loopStep += loopDirection; 
+                        if (loopStep > loop.endStep) { 
+                            loopDirection = -1; 
+                            loopStep = loop.endStep - 1;
+                            repeatCount++;
+                            
+                            if (!loop.repeatIndefinitely && repeatCount >= loop.repeatInstances) {
+                                indicator.classList.remove('visible');
+                                currentLoopIndex = -1;
+                                checkAutoplay();
+                                return;
+                            }
+                        } else if (loopStep < loop.startStep) { 
+                            loopDirection = 1; 
+                            loopStep = loop.startStep + 1; 
+                        } 
+                    }
+                    loopInterval = setTimeout(next, loop.delayBetweenSteps);
+                });
+            }
+            next();
+        }
+        
+        function stopLoop() {
+            clearTimeout(loopInterval);
+            loopInterval = null;
+            currentLoopIndex = -1;
+            document.getElementById('status-indicator').classList.remove('visible');
+        }
+
+        // ============================================
+        // EDIT MODE
+        // ============================================
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            updateEditModeUI();
+
+            // When entering Edit mode, ensure step is selected and panel shows step properties
+            if (isEditMode) {
+                selectedTransitionIndex = -1;
+                selectedAnimationIndex = -1;
+            } else {
+                // When exiting Edit mode, clear transition/animation selection, keep step selected
+                selectedTransitionIndex = -1;
+                selectedAnimationIndex = -1;
+                closeOptionsMenu();
+            }
+
+            updateTimeline();
+            updatePanel();
+        }
+
+        function setEditMode(enabled) {
+            if (isEditMode !== enabled) {
+                isEditMode = enabled;
+                updateEditModeUI();
+
+                if (!isEditMode) {
+                    // Clear all transition/animation selections when exiting Edit mode
+                    selectedTransitionIndex = -1;
+                    selectedAnimationIndex = -1;
+                    focusTransition = -1;
+                    multiSelectedTransitions = [];
+                    closeOptionsMenu();
+                }
+
+                updateTimeline();
+                updatePanel();
+            }
+        }
+
+        function updateEditModeUI() {
+            const btn = document.getElementById('edit-toggle-btn');
+            const icon = document.getElementById('edit-toggle-icon');
+            const optionsContainer = document.getElementById('options-menu-container');
+            const settingsBtn = document.getElementById('settings-btn');
+            const timeline = document.getElementById('timeline');
+
+            if (isEditMode) {
+                btn.classList.add('active');
+                // Change to checkmark icon
+                icon.innerHTML = '<polyline points="20 6 9 17 4 12"/>';
+                optionsContainer.style.display = 'block';
+                settingsBtn.style.display = 'flex';
+                timeline.classList.add('edit-mode');
+            } else {
+                btn.classList.remove('active');
+                // Change to pencil icon
+                icon.innerHTML = '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>';
+                optionsContainer.style.display = 'none';
+                settingsBtn.style.display = 'none';
+                timeline.classList.remove('edit-mode');
+            }
+        }
+
+        function toggleOptionsMenu() {
+            optionsMenuOpen = !optionsMenuOpen;
+            const dropdown = document.getElementById('options-dropdown');
+            if (optionsMenuOpen) {
+                dropdown.classList.add('open');
+            } else {
+                dropdown.classList.remove('open');
+            }
+        }
+
+        function closeOptionsMenu() {
+            optionsMenuOpen = false;
+            const dropdown = document.getElementById('options-dropdown');
+            if (dropdown) {
+                dropdown.classList.remove('open');
+            }
+        }
+
+        // Options menu actions
+        function selectAllSteps() {
+            // Clear other selections
+            selectedTransitionIndex = -1;
+            selectedAnimationIndex = -1;
+            multiSelectedTransitions = [];
+
+            // Select all steps that are NOT in an animation
+            multiSelectedSteps = [];
+            for (let s = 1; s <= TOTAL_STEPS; s++) {
+                if (!isStepInAnyLoop(s)) {
+                    multiSelectedSteps.push(s);
+                }
+            }
+
+            closeOptionsMenu();
+            updateTimeline();
+            updatePanel();
+        }
+
+        function selectAllTransitions() {
+            // Clear other selections
+            selectedTransitionIndex = -1;
+            selectedAnimationIndex = -1;
+            multiSelectedSteps = [];
+
+            // Select all transitions that are NOT inside an animation
+            multiSelectedTransitions = [];
+            for (let i = 0; i < transitions.length; i++) {
+                const fromStep = i + 1;
+                const toStep = i + 2;
+                // A transition is "inside" an animation if BOTH steps are in the SAME animation
+                const fromLoop = getLoopForStep(fromStep);
+                const toLoop = getLoopForStep(toStep);
+                const isInsideAnimation = fromLoop !== -1 && toLoop !== -1 && fromLoop === toLoop;
+
+                if (!isInsideAnimation) {
+                    multiSelectedTransitions.push(i);
+                }
+            }
+
+            closeOptionsMenu();
+            updateTimeline();
+            updatePanel();
+        }
+
+        function clearMultiSelection() {
+            multiSelectedSteps = [];
+            multiSelectedTransitions = [];
+        }
+
+        function reverseTimeline() {
+            console.log('Reverse timeline - to be implemented');
+            closeOptionsMenu();
+        }
+
+        // ============================================
+        // AUTOPLAY SETTINGS POPUP
+        // ============================================
+        function openAutoplaySettingsPopup() {
+            const popup = document.getElementById('autoplay-settings-popup');
+            popup.classList.add('visible');
+            // Reset input to default value
+            document.getElementById('autoplay-delay-input').value = '0.8 s';
+        }
+
+        function closeAutoplaySettingsPopup() {
+            const popup = document.getElementById('autoplay-settings-popup');
+            popup.classList.remove('visible');
+        }
+
+        function enableAutoplayForAll() {
+            // Parse delay value from input
+            const input = document.getElementById('autoplay-delay-input');
+            let delayValue = parseFloat(input.value);
+            if (isNaN(delayValue) || delayValue < 0) {
+                delayValue = 0.8;
+            }
+            const delayMs = Math.round(delayValue * 1000);
+
+            // Apply autoplay to all transitions NOT inside an animation group
+            for (let i = 0; i < transitions.length; i++) {
+                const fromStep = i + 1;
+                const toStep = (i === TOTAL_STEPS - 1) ? 1 : i + 2; // Handle wrap-around
+
+                // Check if this transition is inside an animation
+                const fromLoopIdx = getLoopForStep(fromStep);
+                const toLoopIdx = getLoopForStep(toStep);
+                const isInsideAnimation = fromLoopIdx !== -1 && toLoopIdx !== -1 && fromLoopIdx === toLoopIdx;
+
+                if (!isInsideAnimation) {
+                    transitions[i].trigger = 'autoplay';
+                    transitions[i].delayBeforeNext = delayMs;
+                }
+            }
+
+            closeAutoplaySettingsPopup();
+            updateTimeline();
+            updatePanel();
+        }
+
+        // ============================================
+        // NAVIGATION
+        // ============================================
+        function goToNextStep() {
+            const loopIdx = getLoopForStep(currentStep);
+            if (loopIdx !== -1) {
+                const loop = loops[loopIdx];
+                if (loop.playAsOneStep && currentStep < loop.endStep) {
+                    let target = loop.endStep + 1;
+                    if (target > TOTAL_STEPS) target = 1;
+                    interruptAndGoToStep(target);
+                    return;
+                }
+            }
+            
+            if (isAnimating) return;
+            let target = currentStep + 1;
+            if (target > TOTAL_STEPS) target = 1;
+            
+            const newLoopIdx = getLoopForStep(target);
+            if (newLoopIdx !== -1 && target === loops[newLoopIdx].startStep && isMasterPlaying) {
+                animateToStep(target, () => startLoop(newLoopIdx));
+            } else {
+                animateToStep(target, checkAutoplay);
+            }
+        }
+        
+        function goToPrevStep() {
+            const loopIdx = getLoopForStep(currentStep);
+            if (loopIdx !== -1) {
+                const loop = loops[loopIdx];
+                if (loop.playAsOneStep && currentStep > loop.startStep) {
+                    let target = loop.startStep - 1;
+                    if (target >= 1) interruptAndGoToStep(target);
+                    return;
+                }
+            }
+            
+            if (isAnimating) return;
+            if (currentStep > 1) animateToStep(currentStep - 1);
+        }
+        
+        // Navigate to step AND clear all selections (legacy behavior for nav buttons)
+        function goToStep(step) {
+            selectedTransitionIndex = -1;
+            selectedAnimationIndex = -1;
+            clearMultiSelection();
+            focusStep = step;
+
+            goToStepInternal(step);
+        }
+
+        // Navigate 3D to step without changing selection state (used by handleStepClick)
+        function goToStepInternal(step) {
+            // Update timeline immediately to show selection state
+            updateTimeline();
+            updatePanel();
+
+            if (step === currentStep) {
+                return;
+            }
+
+            if (currentLoopIndex !== -1 || isAnimating) {
+                stopLoop();
+                currentTweenId++;
+                isAnimating = false;
+            }
+
+            const targetLoopIdx = getLoopForStep(step);
+            if (targetLoopIdx !== -1 && step === loops[targetLoopIdx].startStep && isMasterPlaying) {
+                animateToStep(step, () => {
+                    startLoop(targetLoopIdx);
+                });
+            } else {
+                animateToStep(step, () => {
+                    checkAutoplay();
+                });
+            }
+        }
+        
+        function selectTransition(index) {
+            // Transition handles are only visible in Edit mode, but ensure we're in Edit mode
+            if (!isEditMode) {
+                setEditMode(true);
+            }
+            selectedTransitionIndex = index;
+            selectedAnimationIndex = -1;
+            focusTransition = index;
+            clearMultiSelection();
+            updateTimeline();
+            updatePanel();
+        }
+        
+        // ============================================
+        // MASTER PLAY
+        // ============================================
+        function toggleMasterPlay() {
+            isMasterPlaying = !isMasterPlaying;
+            const btn = document.getElementById('master-play-btn');
+            const icon = document.getElementById('play-icon');
+            const text = document.getElementById('play-text');
+            
+            if (isMasterPlaying) {
+                btn.classList.add('playing');
+                icon.innerHTML = '<rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/>';
+                text.textContent = 'Pause';
+
+                // Exit Edit mode when playing - playback is a viewing activity
+                if (isEditMode) {
+                    setEditMode(false);
+                }
+
+                // Sync focus to current step so user can see where playback is
+                focusStep = currentStep;
+                updateTimeline();
+
+                const loopIdx = getLoopForStep(currentStep);
+                if (loopIdx !== -1) {
+                    startLoop(loopIdx);
+                } else {
+                    checkAutoplay();
+                }
+            } else {
+                btn.classList.remove('playing');
+                icon.innerHTML = '<polygon points="5 3 19 12 5 21 5 3"/>';
+                text.textContent = 'Play';
+                stopLoop();
+            }
+        }
+        
+        // ============================================
+        // TIMELINE RENDERING
+        // ============================================
+        function updateTimeline() {
+            const timeline = document.getElementById('timeline');
+            timeline.innerHTML = '';
+
+            // Track if we've rendered the placeholder (to avoid duplicates)
+            let placeholderRendered = false;
+
+            // Ensure edit-mode class is correct
+            if (isEditMode) {
+                timeline.classList.add('edit-mode');
+            } else {
+                timeline.classList.remove('edit-mode');
+            }
+
+            // Build groups of consecutive steps in the same animation
+            let i = 1;
+            while (i <= TOTAL_STEPS) {
+                const animIdx = getLoopForStep(i);
+                
+                if (animIdx !== -1) {
+                    // Start of an animation group
+                    const anim = loops[animIdx];
+
+                    // Check if placeholder should be inserted BEFORE this group (outside, to the left)
+                    if (isDragging && !placeholderInGroup && placeholderIndex === anim.startStep && !placeholderRendered) {
+                        const placeholder = document.createElement('div');
+                        placeholder.className = 'step-placeholder' + (isNearGroupEdge ? ' near-group' : '');
+                        timeline.appendChild(placeholder);
+                        placeholderRendered = true;
+                    }
+
+                    const groupDiv = document.createElement('div');
+                    groupDiv.className = 'animation-group' + (selectedAnimationIndex === animIdx ? ' selected' : '');
+                    groupDiv.dataset.animIndex = animIdx;
+                    groupDiv.dataset.loopIndex = animIdx;
+
+                    // Add drag states to group
+                    if (isDragging) {
+                        const draggedInThisGroup = getLoopForStep(draggedStepNum) === animIdx;
+                        if (placeholderInGroup && !draggedInThisGroup) {
+                            // Accepting a step from outside
+                            groupDiv.classList.add('accepting');
+                        } else if (!placeholderInGroup && draggedInThisGroup) {
+                            // Releasing a step to outside
+                            groupDiv.classList.add('releasing');
+                        }
+                    }
+                    
+                    // Track if hovering over a child that should NOT trigger group hover
+                    let hoverBlocked = false;
+                    
+                    // Only add hover effects in Edit mode
+                    groupDiv.addEventListener('mouseenter', (e) => {
+                        if (isEditMode && !hoverBlocked) {
+                            groupDiv.classList.add('hovered');
+                        }
+                    });
+
+                    groupDiv.addEventListener('mouseleave', () => {
+                        groupDiv.classList.remove('hovered');
+                        hoverBlocked = false;
+                    });
+
+                    // Click on the group background to select animation (Edit mode only)
+                    groupDiv.addEventListener('click', (e) => {
+                        // Only if clicking the group itself, not children, and in Edit mode
+                        if (e.target === groupDiv && isEditMode) {
+                            selectAnimation(animIdx);
+                        }
+                    });
+                    
+                    // Add steps and handles inside the group
+                    for (let s = anim.startStep; s <= anim.endStep; s++) {
+                        // Check if placeholder should be inserted before this step
+                        const isTargetingThisGroup = isDragging && placeholderInGroup &&
+                            placeholderIndex >= anim.startStep && placeholderIndex <= anim.endStep + 1;
+
+                        if (isTargetingThisGroup && placeholderIndex === s && s !== draggedStepNum && !placeholderRendered) {
+                            // Placeholder for step moving within or into this group
+                            const placeholder = document.createElement('div');
+                            placeholder.className = 'step-placeholder in-group';
+                            groupDiv.appendChild(placeholder);
+                            placeholderRendered = true;
+                        }
+
+                        // Skip rendering the step being dragged
+                        if (isDragging && s === draggedStepNum) {
+                            continue;
+                        }
+
+                        // Step tile
+                        const tile = createStepTile(s);
+
+                        // Block hover when over step tile (Edit mode only)
+                        tile.addEventListener('mouseenter', () => {
+                            if (isEditMode) {
+                                hoverBlocked = true;
+                                groupDiv.classList.remove('hovered');
+                            }
+                        });
+                        tile.addEventListener('mouseleave', (e) => {
+                            if (!isEditMode) return;
+                            // Check if we're still inside the group
+                            const rect = groupDiv.getBoundingClientRect();
+                            if (e.clientX >= rect.left && e.clientX <= rect.right &&
+                                e.clientY >= rect.top && e.clientY <= rect.bottom) {
+                                // Check if moving to another blocking element
+                                const target = document.elementFromPoint(e.clientX, e.clientY);
+                                if (!target || (!target.closest('.step-tile') && !target.closest('.transition-handle'))) {
+                                    hoverBlocked = false;
+                                    groupDiv.classList.add('hovered');
+                                }
+                            }
+                        });
+
+                        groupDiv.appendChild(tile);
+
+                        // Handle between steps (inside group)
+                        if (s < anim.endStep) {
+                            const handleIdx = s - 1;
+                            const handle = createTransitionHandle(handleIdx, true);
+
+                            // Block hover when over handle too (Edit mode only)
+                            handle.addEventListener('mouseenter', () => {
+                                if (isEditMode) {
+                                    hoverBlocked = true;
+                                    groupDiv.classList.remove('hovered');
+                                }
+                            });
+                            handle.addEventListener('mouseleave', (e) => {
+                                if (!isEditMode) return;
+                                const rect = groupDiv.getBoundingClientRect();
+                                if (e.clientX >= rect.left && e.clientX <= rect.right &&
+                                    e.clientY >= rect.top && e.clientY <= rect.bottom) {
+                                    const target = document.elementFromPoint(e.clientX, e.clientY);
+                                    if (!target || (!target.closest('.step-tile') && !target.closest('.transition-handle'))) {
+                                        hoverBlocked = false;
+                                        groupDiv.classList.add('hovered');
+                                    }
+                                }
+                            });
+
+                            groupDiv.appendChild(handle);
+                        }
+                    }
+
+                    // Placeholder at end of group (step entering/moving to end)
+                    const isTargetingEndOfThisGroup = isDragging && placeholderInGroup &&
+                        placeholderIndex === anim.endStep + 1;
+                    if (isTargetingEndOfThisGroup && draggedStepNum !== anim.endStep && !placeholderRendered) {
+                        const placeholder = document.createElement('div');
+                        placeholder.className = 'step-placeholder in-group';
+                        groupDiv.appendChild(placeholder);
+                        placeholderRendered = true;
+                    }
+                    
+                    // Animation label - shows type with icon
+                    const label = document.createElement('div');
+                    label.className = 'animation-label';
+                    label.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        selectAnimation(animIdx);
+                    });
+                    
+                    if (anim.type === 'boomerang') {
+                        label.innerHTML = `
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M5 12h14M8 9l-3 3 3 3M16 9l3 3-3 3"/>
+                            </svg>
+                            Boomerang
+                        `;
+                    } else if (anim.type === 'loop') {
+                        label.innerHTML = `
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
+                                <path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+                            </svg>
+                            Loop
+                        `;
+                    } else {
+                        // playthrough
+                        label.innerHTML = `
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M5 12h14M8 9l-3 3 3 3M16 9l3 3-3 3"/>
+                            </svg>
+                            Playthrough
+                        `;
+                    }
+                    groupDiv.appendChild(label);
+                    
+                    timeline.appendChild(groupDiv);
+
+                    // Check if placeholder should be inserted AFTER this group (outside, to the right)
+                    if (isDragging && !placeholderInGroup && placeholderIndex === anim.endStep + 1 && !placeholderRendered) {
+                        const placeholder = document.createElement('div');
+                        placeholder.className = 'step-placeholder' + (isNearGroupEdge ? ' near-group' : '');
+                        timeline.appendChild(placeholder);
+                        placeholderRendered = true;
+                    }
+
+                    // Handle after the group (if not last step)
+                    if (anim.endStep < TOTAL_STEPS) {
+                        const handleIdx = anim.endStep - 1;
+                        const handle = createTransitionHandle(handleIdx, false);
+                        timeline.appendChild(handle);
+                    }
+
+                    i = anim.endStep + 1;
+                } else {
+                    // Regular step (not in an animation)
+
+                    // Check if placeholder should be inserted before this step (outside groups)
+                    if (isDragging && !placeholderInGroup && placeholderIndex === i && !placeholderRendered) {
+                        const placeholder = document.createElement('div');
+                        placeholder.className = 'step-placeholder' + (isNearGroupEdge ? ' near-group' : '');
+                        timeline.appendChild(placeholder);
+                        placeholderRendered = true;
+                    }
+
+                    // Skip rendering the step being dragged
+                    if (isDragging && i === draggedStepNum) {
+                        i++;
+                        continue;
+                    }
+
+                    const tile = createStepTile(i);
+                    timeline.appendChild(tile);
+
+                    // Handle after (if not last step)
+                    if (i < TOTAL_STEPS) {
+                        const handleIdx = i - 1;
+                        const handle = createTransitionHandle(handleIdx, false);
+                        timeline.appendChild(handle);
+                    }
+
+                    i++;
+                }
+            }
+
+            // Placeholder at the very end (outside all groups)
+            if (isDragging && !placeholderInGroup && placeholderIndex > TOTAL_STEPS && !placeholderRendered) {
+                const placeholder = document.createElement('div');
+                placeholder.className = 'step-placeholder' + (isNearGroupEdge ? ' near-group' : '');
+                timeline.appendChild(placeholder);
+                placeholderRendered = true;
+            }
+
+            // Add wrap-around handle after the last step (step N -> step 1)
+            const wrapAroundIdx = TOTAL_STEPS - 1;
+            const wrapAroundHandle = createTransitionHandle(wrapAroundIdx, false);
+            wrapAroundHandle.classList.add('wrap-around');
+            timeline.appendChild(wrapAroundHandle);
+        }
+        
+        function selectAnimation(index) {
+            // Animation selection only works in Edit mode
+            if (!isEditMode) {
+                setEditMode(true);
+            }
+            selectedAnimationIndex = index;
+            selectedTransitionIndex = -1;
+            clearMultiSelection();
+            // Note: We keep currentStep for 3D state but visually deselect it
+            updateTimeline();
+            updatePanel();
+        }
+        
+        // Track pending step for immediate visual feedback
+        let pendingStep = null;
+        
+        function createStepTile(stepNum) {
+            const tile = document.createElement('div');
+
+            // Determine visual state (Google Sheets style)
+            // Step has focus only if no transition or animation is selected/focused
+            const hasTransitionSelection = selectedTransitionIndex !== -1 || focusTransition !== -1 || multiSelectedTransitions.length > 0;
+            const isFocus = (stepNum === focusStep) && !hasTransitionSelection && selectedAnimationIndex === -1;
+            const isInMultiSelection = multiSelectedSteps.includes(stepNum);
+
+            let classes = 'step-tile';
+            if (isFocus) classes += ' focus';
+            if (isInMultiSelection) classes += ' multi-selected';
+            tile.className = classes;
+            
+            const preview = document.createElement('div');
+            preview.className = 'step-preview';
+
+            // Use generated 3D preview if available, otherwise show placeholder
+            const previewSrc = stepPreviews[stepNum - 1] || '';
+            preview.innerHTML = previewSrc
+                ? `<img src="${previewSrc}" alt="Step ${stepNum}">`
+                : `<div style="width:100%;height:100%;background:#e5e7eb;border-radius:8px;"></div>`;
+            
+            const number = document.createElement('div');
+            number.className = 'step-number';
+            number.textContent = stepNum;
+
+            // Action buttons container (duplicate + delete)
+            const actionsContainer = document.createElement('div');
+            actionsContainer.className = 'tile-actions';
+
+            const duplicateBtn = document.createElement('div');
+            duplicateBtn.className = 'tile-action-btn duplicate-btn';
+            duplicateBtn.innerHTML = `
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="8" y="8" width="12" height="12" rx="2"/>
+                    <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+                </svg>
+            `;
+            duplicateBtn.onclick = (e) => {
+                e.stopPropagation();
+                duplicateStep(stepNum);
+            };
+
+            const deleteBtn = document.createElement('div');
+            deleteBtn.className = 'tile-action-btn delete-btn';
+            deleteBtn.innerHTML = `
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                    <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+                </svg>
+            `;
+            deleteBtn.onclick = (e) => {
+                e.stopPropagation();
+                deleteStep(stepNum);
+            };
+
+            actionsContainer.appendChild(duplicateBtn);
+            actionsContainer.appendChild(deleteBtn);
+
+            tile.appendChild(actionsContainer);
+            tile.appendChild(preview);
+            tile.appendChild(number);
+
+            // Add data attribute for position tracking during drag
+            tile.dataset.stepNum = stepNum;
+
+            // Use mousedown for drag initiation (Edit mode) or click (Default mode)
+            tile.onmousedown = (e) => {
+                if (e.button !== 0) return; // Left click only
+                if (e.target.closest('.tile-action-btn')) return; // Ignore action button clicks
+
+                // Only allow drag in Edit mode with no multi-selection
+                if (!isEditMode) {
+                    // Default mode: just handle as click (navigation)
+                    handleStepClick(stepNum, e);
+                    return;
+                }
+
+                if (multiSelectedSteps.length > 0) {
+                    // Multi-selection active: no drag, just click behavior
+                    handleStepClick(stepNum, e);
+                    return;
+                }
+
+                // Edit mode, no multi-selection: start potential drag
+                isPotentialDrag = true;
+                dragStartX = e.clientX;
+                dragStartY = e.clientY;
+                dragStartTile = tile;
+                draggedStepNum = stepNum;
+
+                document.addEventListener('mousemove', handleDragMouseMove);
+                document.addEventListener('mouseup', handleDragMouseUp);
+
+                e.preventDefault(); // Prevent text selection during drag
+            };
+
+            return tile;
+        }
+
+        // Google Sheets style step selection
+        function handleStepClick(stepNum, e) {
+            const isShift = e.shiftKey;
+            const isCmd = e.metaKey || e.ctrlKey; // metaKey for Mac, ctrlKey for Windows
+
+            // Clear transition/animation selection
+            selectedTransitionIndex = -1;
+            selectedAnimationIndex = -1;
+            focusTransition = -1;
+            multiSelectedTransitions = [];
+
+            if (isShift) {
+                // Shift+Click: Extend selection from focus step to clicked step
+                const start = Math.min(focusStep, stepNum);
+                const end = Math.max(focusStep, stepNum);
+                multiSelectedSteps = [];
+                for (let s = start; s <= end; s++) {
+                    multiSelectedSteps.push(s);
+                }
+                // Focus stays on the original focus step (don't change focusStep)
+            } else if (isCmd) {
+                // Cmd+Click: Toggle step in selection, move focus to clicked step
+                if (multiSelectedSteps.length === 0) {
+                    // No multi-selection yet, start one with current focus + clicked step
+                    if (stepNum !== focusStep) {
+                        multiSelectedSteps = [focusStep, stepNum];
+                    }
+                    // else clicking focus with Cmd does nothing special
+                } else {
+                    // Already have multi-selection
+                    const idx = multiSelectedSteps.indexOf(stepNum);
+                    if (idx !== -1) {
+                        // Step is in selection - remove it
+                        multiSelectedSteps.splice(idx, 1);
+                        if (multiSelectedSteps.length === 0) {
+                            // Removed last one, no more multi-selection
+                            // Focus goes to the clicked step (which was just removed)
+                        } else if (stepNum === focusStep) {
+                            // Removed the focus step - move focus to first remaining step
+                            focusStep = multiSelectedSteps[0];
+                        }
+                    } else {
+                        // Step not in selection - add it
+                        multiSelectedSteps.push(stepNum);
+                    }
+                }
+                focusStep = stepNum;
+            } else {
+                // Regular click: Select only this step, clear multi-selection
+                multiSelectedSteps = [];
+                focusStep = stepNum;
+            }
+
+            // Navigate 3D view to focus step
+            if (currentStep !== focusStep) {
+                goToStepInternal(focusStep);
+            } else {
+                updateTimeline();
+                updatePanel();
+            }
+        }
+
+        function createTransitionHandle(handleIdx, insideLoop) {
+            const tr = transitions[handleIdx];
+            const handle = document.createElement('div');
+
+            // Determine visual state
+            // Transition has focus only if no step selection exists
+            const hasStepSelection = multiSelectedSteps.length > 0;
+            const isFocus = (handleIdx === focusTransition) && selectedTransitionIndex === -1 && selectedAnimationIndex === -1 && !hasStepSelection;
+            const isActive = selectedTransitionIndex === handleIdx;
+            const isMultiSelected = multiSelectedTransitions.includes(handleIdx);
+
+            let classes = 'transition-handle';
+            if (isActive) classes += ' active';
+            if (isFocus) classes += ' focus';
+            if (isMultiSelected) classes += ' multi-selected';
+            handle.className = classes;
+
+            const shapeClass = tr.trigger === 'autoplay' ? 'autoplay' : 'manual';
+
+            // Arrow icon for hover/selected states
+            const arrowIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>`;
+
+            handle.innerHTML = `<div class="handle-shape ${shapeClass}">${arrowIcon}</div>`;
+
+            handle.onclick = (e) => {
+                e.stopPropagation();
+                handleTransitionClick(handleIdx, e);
+            };
+
+            return handle;
+        }
+
+        // Google Sheets style transition selection
+        function handleTransitionClick(handleIdx, e) {
+            const isShift = e.shiftKey;
+            const isCmd = e.metaKey || e.ctrlKey;
+
+            // Clear step selection
+            multiSelectedSteps = [];
+            selectedAnimationIndex = -1;
+
+            // Enter edit mode if not already
+            if (!isEditMode) {
+                setEditMode(true);
+            }
+
+            if (isShift && focusTransition !== -1) {
+                // Shift+Click: Extend selection from focus transition to clicked
+                const start = Math.min(focusTransition, handleIdx);
+                const end = Math.max(focusTransition, handleIdx);
+                multiSelectedTransitions = [];
+                for (let i = start; i <= end; i++) {
+                    multiSelectedTransitions.push(i);
+                }
+                // Focus stays on original
+            } else if (isCmd) {
+                // Cmd+Click: Toggle transition in selection
+                if (multiSelectedTransitions.length === 0 && focusTransition !== -1) {
+                    // Start multi-selection with focus + clicked
+                    if (handleIdx !== focusTransition) {
+                        multiSelectedTransitions = [focusTransition, handleIdx];
+                    }
+                } else if (multiSelectedTransitions.length > 0) {
+                    const idx = multiSelectedTransitions.indexOf(handleIdx);
+                    if (idx !== -1) {
+                        // Remove from selection
+                        multiSelectedTransitions.splice(idx, 1);
+                        if (multiSelectedTransitions.length === 0) {
+                            // No more multi-selection
+                        } else if (handleIdx === focusTransition) {
+                            focusTransition = multiSelectedTransitions[0];
+                        }
+                    } else {
+                        // Add to selection
+                        multiSelectedTransitions.push(handleIdx);
+                    }
+                }
+                focusTransition = handleIdx;
+                selectedTransitionIndex = -1;
+            } else {
+                // Regular click: Select only this transition
+                multiSelectedTransitions = [];
+                focusTransition = handleIdx;
+                selectedTransitionIndex = handleIdx;
+            }
+
+            updateTimeline();
+            updatePanel();
+        }
+        
+        // ============================================
+        // PANEL RENDERING
+        // ============================================
+        function updatePanel() {
+            const panel = document.getElementById('property-panel');
+
+            // Check for multi-selection first
+            if (multiSelectedTransitions.length > 0) {
+                renderMultiTransitionPanel(panel);
+            } else if (selectedAnimationIndex >= 0) {
+                renderAnimationPanel(panel);
+            } else if (selectedTransitionIndex >= 0) {
+                renderTransitionPanel(panel);
+            } else {
+                // Step panel - handles both single and multi-selection
+                renderStepPanel(panel);
+            }
+        }
+        
+        function renderTransitionPanel(panel) {
+            const tr = transitions[selectedTransitionIndex];
+            const fromStep = selectedTransitionIndex + 1;
+            // Wrap-around: last transition goes from step N to step 1
+            const toStep = (selectedTransitionIndex === TOTAL_STEPS - 1) ? 1 : selectedTransitionIndex + 2;
+            
+            // Check if this transition is inside an animation
+            const isInsideAnimation = getLoopForStep(fromStep) !== -1 && getLoopForStep(toStep) !== -1 &&
+                                      getLoopForStep(fromStep) === getLoopForStep(toStep);
+            
+            const isAutoplay = tr.trigger === 'autoplay';
+            
+            // Autoplay toggle - disabled if inside animation
+            let autoplayToggle = '';
+            if (isInsideAnimation) {
+                autoplayToggle = `
+                    <div class="form-row">
+                        <label class="form-label">Autoplay</label>
+                        <div class="toggle active disabled" id="autoplay-toggle"></div>
+                    </div>
+                    <div class="info-message">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 16v-4M12 8h.01"/>
+                        </svg>
+                        Autoplay is required inside Animations
+                    </div>
+                `;
+            } else {
+                autoplayToggle = `
+                    <div class="form-row">
+                        <label class="form-label">Autoplay</label>
+                        <div class="toggle ${isAutoplay ? 'active' : ''}" id="autoplay-toggle"></div>
+                    </div>
+                `;
+            }
+            
+            // Delay field - always editable (animation panel overwrites all handles when changed)
+            const delayField = isAutoplay ? `
+                <div class="form-row" id="delay-row">
+                    <label class="form-label">Delay before next step</label>
+                    <input type="text" class="form-input" id="trigger-delay" value="${(tr.delayBeforeNext / 1000).toFixed(1)} s">
+                </div>
+            ` : '';
+            
+            panel.innerHTML = `
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Transition</div>
+                        <div class="panel-subtitle">From step ${fromStep} to ${toStep}</div>
+                    </div>
+                    <button class="panel-close" onclick="selectedTransitionIndex = -1; updateTimeline(); updatePanel();">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                
+                <div class="panel-section">
+                    <div class="section-header">
+                        <div class="section-title">Trigger</div>
+                    </div>
+                    ${autoplayToggle}
+                    ${delayField}
+                </div>
+                
+                <div class="panel-section">
+                    <div class="section-header">
+                        <div class="section-title">Motion</div>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label">Type</label>
+                        <select class="form-select" id="motion-type">
+                            <option value="linear" ${tr.type === 'linear' ? 'selected' : ''}>Linear</option>
+                            <option value="easeInOut" ${tr.type === 'easeInOut' ? 'selected' : ''}>Ease-In/Out</option>
+                            <option value="bounce" ${tr.type === 'bounce' ? 'selected' : ''}>Gentle bounce</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label">Duration</label>
+                        <input type="text" class="form-input" id="motion-duration" value="${(tr.duration / 1000).toFixed(1)} s">
+                    </div>
+                </div>
+            `;
+            
+            // Autoplay toggle - only clickable if not inside animation
+            const autoplayToggleEl = document.getElementById('autoplay-toggle');
+            if (autoplayToggleEl && !isInsideAnimation) {
+                autoplayToggleEl.addEventListener('click', function() {
+                    transitions[selectedTransitionIndex].trigger = 
+                        transitions[selectedTransitionIndex].trigger === 'autoplay' ? 'manual' : 'autoplay';
+                    updateTimeline();
+                    updatePanel();
+                });
+            }
+            
+            const triggerDelay = document.getElementById('trigger-delay');
+            if (triggerDelay) {
+                triggerDelay.addEventListener('change', function() {
+                    const v = parseFloat(this.value);
+                    if (!isNaN(v)) transitions[selectedTransitionIndex].delayBeforeNext = v * 1000;
+                });
+            }
+            
+            document.getElementById('motion-type').addEventListener('change', function() {
+                transitions[selectedTransitionIndex].type = this.value;
+            });
+            
+            document.getElementById('motion-duration').addEventListener('change', function() {
+                const v = parseFloat(this.value);
+                if (!isNaN(v)) transitions[selectedTransitionIndex].duration = v * 1000;
+            });
+        }
+        
+        function renderAnimationPanel(panel) {
+            const anim = loops[selectedAnimationIndex];
+
+            // Get valid ranges for start/end inputs
+            const startRange = getValidStartRange(selectedAnimationIndex);
+            const endRange = getValidEndRange(selectedAnimationIndex);
+
+            // Check if delays are mixed
+            let delaysMixed = false;
+            let firstDelay = null;
+            for (let s = anim.startStep; s < anim.endStep; s++) {
+                const handleIdx = s - 1;
+                if (handleIdx >= 0 && handleIdx < transitions.length) {
+                    if (firstDelay === null) {
+                        firstDelay = transitions[handleIdx].delayBeforeNext;
+                    } else if (transitions[handleIdx].delayBeforeNext !== firstDelay) {
+                        delaysMixed = true;
+                        break;
+                    }
+                }
+            }
+
+            const delayValue = delaysMixed ? 'Mixed' : `${(anim.delayBetweenSteps / 1000).toFixed(1)} s`;
+            
+            // Type icon and name
+            let typeIcon = '';
+            let typeName = '';
+            if (anim.type === 'loop') {
+                typeIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;margin-right:4px;">
+                    <path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
+                    <path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+                </svg>`;
+                typeName = 'Loop';
+            } else if (anim.type === 'boomerang') {
+                typeIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;margin-right:4px;">
+                    <path d="M5 12h14M8 9l-3 3 3 3M16 9l3 3-3 3"/>
+                </svg>`;
+                typeName = 'Boomerang';
+            } else {
+                // playthrough
+                typeIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;margin-right:4px;">
+                    <path d="M5 12h14M8 9l-3 3 3 3M16 9l3 3-3 3"/>
+                </svg>`;
+                typeName = 'Playthrough';
+            }
+            
+            // Repeat settings - only for Loop and Boomerang
+            let repeatSettings = '';
+            if (anim.type === 'loop' || anim.type === 'boomerang') {
+                repeatSettings = `
+                    <div class="form-row">
+                        <label class="form-label">Repeat indefinitely</label>
+                        <div class="toggle ${anim.repeatIndefinitely ? 'active' : ''}" id="anim-repeat-indefinitely"></div>
+                    </div>
+                    <div class="form-row" id="anim-repeat-instances-row" style="display: ${anim.repeatIndefinitely ? 'none' : 'flex'};">
+                        <label class="form-label">Repeat instances</label>
+                        <input type="number" class="form-input" id="anim-repeat-instances" value="${anim.repeatInstances}" min="1">
+                    </div>
+                `;
+            }
+            
+            panel.innerHTML = `
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Animation</div>
+                        <div class="panel-subtitle" style="display:flex;align-items:center;">
+                            ${typeIcon} Steps ${anim.startStep} to ${anim.endStep}
+                        </div>
+                    </div>
+                    <button class="panel-close" onclick="selectedAnimationIndex = -1; updateTimeline(); updatePanel();">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                
+                <div class="panel-section">
+                    <div class="form-row">
+                        <label class="form-label">From step</label>
+                        <div class="form-input-group">
+                            <input type="number" class="form-input" id="anim-start" value="${anim.startStep}" min="${startRange.min}" max="${startRange.max}">
+                            <span>to</span>
+                            <input type="number" class="form-input" id="anim-end" value="${anim.endStep}" min="${endRange.min}" max="${endRange.max}">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label">Type</label>
+                        <select class="form-select" id="anim-type">
+                            <option value="playthrough" ${anim.type === 'playthrough' ? 'selected' : ''}>Playthrough</option>
+                            <option value="loop" ${anim.type === 'loop' ? 'selected' : ''}>Loop</option>
+                            <option value="boomerang" ${anim.type === 'boomerang' ? 'selected' : ''}>Boomerang</option>
+                        </select>
+                    </div>
+                    ${repeatSettings}
+                    <div class="form-row">
+                        <label class="form-label">Delay between steps</label>
+                        <input type="text" class="form-input" id="anim-delay" value="${delayValue}" ${delaysMixed ? 'style="color:#9ca3af;"' : ''}>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label">Navigate as one step</label>
+                        <div class="toggle ${anim.playAsOneStep ? 'active' : ''}" id="anim-navigate-as-one"></div>
+                    </div>
+                </div>
+                
+                <div class="panel-section">
+                    <button class="delete-animation-btn" id="delete-anim-btn">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                        </svg>
+                        Delete Animation
+                    </button>
+                </div>
+            `;
+            
+            // Event listeners
+            document.getElementById('anim-type').addEventListener('change', function() {
+                const idx = selectedAnimationIndex;
+                if (idx !== -1) {
+                    const oldType = loops[idx].type;
+                    loops[idx].type = this.value;
+                    
+                    // Re-render panel if switching to/from loop/boomerang (for repeat settings)
+                    updateTimeline();
+                    updatePanel();
+                }
+            });
+            
+            document.getElementById('anim-start').addEventListener('change', function() {
+                const idx = selectedAnimationIndex;
+                const v = parseInt(this.value);
+                if (idx === -1 || isNaN(v)) return;
+
+                const validRange = getValidStartRange(idx);
+
+                // Clamp to valid range
+                const clampedValue = Math.max(validRange.min, Math.min(validRange.max, v));
+
+                // Check if the new range would overlap with another animation
+                if (doesRangeOverlapOtherLoop(clampedValue, loops[idx].endStep, idx)) {
+                    // Reset input to current value
+                    this.value = loops[idx].startStep;
+                    return;
+                }
+
+                if (clampedValue >= 1 && clampedValue < loops[idx].endStep) {
+                    const oldStart = loops[idx].startStep;
+
+                    // Reset old transitions to manual
+                    for (let s = oldStart; s < clampedValue && s < loops[idx].endStep; s++) {
+                        const handleIdx = s - 1;
+                        if (handleIdx >= 0 && handleIdx < transitions.length) {
+                            transitions[handleIdx].trigger = 'manual';
+                        }
+                    }
+
+                    loops[idx].startStep = clampedValue;
+
+                    // Set new transitions to autoplay
+                    for (let s = clampedValue; s < loops[idx].endStep; s++) {
+                        const handleIdx = s - 1;
+                        if (handleIdx >= 0 && handleIdx < transitions.length) {
+                            transitions[handleIdx].trigger = 'autoplay';
+                        }
+                    }
+
+                    updateTimeline();
+                    updatePanel();
+                } else {
+                    // Reset input to current value if out of bounds
+                    this.value = loops[idx].startStep;
+                }
+            });
+            
+            document.getElementById('anim-end').addEventListener('change', function() {
+                const idx = selectedAnimationIndex;
+                const v = parseInt(this.value);
+                if (idx === -1 || isNaN(v)) return;
+
+                const validRange = getValidEndRange(idx);
+
+                // Clamp to valid range
+                const clampedValue = Math.max(validRange.min, Math.min(validRange.max, v));
+
+                // Check if the new range would overlap with another animation
+                if (doesRangeOverlapOtherLoop(loops[idx].startStep, clampedValue, idx)) {
+                    // Reset input to current value
+                    this.value = loops[idx].endStep;
+                    return;
+                }
+
+                if (clampedValue <= TOTAL_STEPS && clampedValue > loops[idx].startStep) {
+                    const oldEnd = loops[idx].endStep;
+
+                    // Reset old transitions to manual
+                    for (let s = clampedValue; s < oldEnd; s++) {
+                        const handleIdx = s - 1;
+                        if (handleIdx >= 0 && handleIdx < transitions.length) {
+                            transitions[handleIdx].trigger = 'manual';
+                        }
+                    }
+
+                    loops[idx].endStep = clampedValue;
+
+                    // Set new transitions to autoplay
+                    for (let s = loops[idx].startStep; s < clampedValue; s++) {
+                        const handleIdx = s - 1;
+                        if (handleIdx >= 0 && handleIdx < transitions.length) {
+                            transitions[handleIdx].trigger = 'autoplay';
+                        }
+                    }
+
+                    updateTimeline();
+                    updatePanel();
+                } else {
+                    // Reset input to current value if out of bounds
+                    this.value = loops[idx].endStep;
+                }
+            });
+            
+            document.getElementById('anim-delay').addEventListener('change', function() {
+                const idx = selectedAnimationIndex;
+                const v = parseFloat(this.value);
+                if (idx !== -1 && !isNaN(v)) {
+                    const anim = loops[idx];
+                    anim.delayBetweenSteps = v * 1000;
+                    
+                    // Sync with all transition handles inside this animation
+                    for (let s = anim.startStep; s < anim.endStep; s++) {
+                        const handleIdx = s - 1;
+                        if (handleIdx >= 0 && handleIdx < transitions.length) {
+                            transitions[handleIdx].delayBeforeNext = v * 1000;
+                        }
+                    }
+                    
+                    updatePanel(); // Refresh to show non-mixed value
+                }
+            });
+            
+            document.getElementById('anim-navigate-as-one').addEventListener('click', function() {
+                const idx = selectedAnimationIndex;
+                if (idx !== -1) {
+                    loops[idx].playAsOneStep = !loops[idx].playAsOneStep;
+                    this.classList.toggle('active');
+                }
+            });
+            
+            const repeatIndefinitely = document.getElementById('anim-repeat-indefinitely');
+            if (repeatIndefinitely) {
+                repeatIndefinitely.addEventListener('click', function() {
+                    const idx = selectedAnimationIndex;
+                    if (idx !== -1) {
+                        loops[idx].repeatIndefinitely = !loops[idx].repeatIndefinitely;
+                        this.classList.toggle('active');
+                        document.getElementById('anim-repeat-instances-row').style.display = 
+                            loops[idx].repeatIndefinitely ? 'none' : 'flex';
+                    }
+                });
+            }
+            
+            const repeatInstances = document.getElementById('anim-repeat-instances');
+            if (repeatInstances) {
+                repeatInstances.addEventListener('change', function() {
+                    const idx = selectedAnimationIndex;
+                    const v = parseInt(this.value);
+                    if (idx !== -1 && !isNaN(v) && v >= 1) {
+                        loops[idx].repeatInstances = v;
+                    }
+                });
+            }
+            
+            document.getElementById('delete-anim-btn').addEventListener('click', function() {
+                const idx = selectedAnimationIndex;
+                if (idx !== -1) {
+                    const anim = loops[idx];
+                    
+                    // Reset transitions inside the animation back to manual
+                    for (let s = anim.startStep; s < anim.endStep; s++) {
+                        const handleIdx = s - 1;
+                        if (handleIdx >= 0 && handleIdx < transitions.length) {
+                            transitions[handleIdx].trigger = 'manual';
+                        }
+                    }
+                    
+                    if (currentLoopIndex === idx) stopLoop();
+                    loops.splice(idx, 1);
+                    selectedAnimationIndex = -1;
+                    updateTimeline();
+                    updatePanel();
+                }
+            });
+        }
+        
+        function renderStepPanel(panel) {
+            // Determine selection state
+            const isMultiSelect = multiSelectedSteps.length > 1;
+            const selectedSteps = isMultiSelect ? multiSelectedSteps : [focusStep];
+            const stepCount = selectedSteps.length;
+
+            // For multi-select, check if ANY step is in an animation
+            const stepsInAnimations = selectedSteps.filter(s => getLoopForStep(s) !== -1);
+            const stepsOutsideAnimations = selectedSteps.filter(s => getLoopForStep(s) === -1);
+            const allInSameAnimation = stepsInAnimations.length === stepCount &&
+                stepsInAnimations.every(s => getLoopForStep(s) === getLoopForStep(stepsInAnimations[0]));
+
+            // Determine subtitle
+            let subtitle = '';
+            if (isMultiSelect) {
+                subtitle = `${stepCount} steps selected`;
+            } else {
+                subtitle = `Step ${focusStep}`;
+            }
+
+            // Animation section content
+            let animationContent = '';
+
+            if (allInSameAnimation && stepsInAnimations.length > 0) {
+                // All selected steps are in the same animation
+                const animIdx = getLoopForStep(stepsInAnimations[0]);
+                const anim = loops[animIdx];
+                let typeIcon = getAnimationTypeIcon(anim.type);
+                let typeName = anim.type === 'loop' ? 'Loop' : (anim.type === 'boomerang' ? 'Boomerang' : 'Playthrough');
+
+                animationContent = `
+                    <div class="section-header">
+                        <div class="section-title">Animation</div>
+                        <button class="icon-btn" id="delete-anim-btn" title="Delete animation">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="animation-info-row">
+                        <div class="animation-info-left">
+                            ${typeIcon}
+                            <span>${typeName}</span>
+                        </div>
+                        <div class="animation-info-right">
+                            <span class="animation-steps">Step ${anim.startStep} to ${anim.endStep}</span>
+                            <button class="edit-link" id="edit-anim-btn">Edit</button>
+                        </div>
+                    </div>
+                `;
+            } else if (stepsInAnimations.length > 0 && stepsOutsideAnimations.length > 0) {
+                // Mixed: some steps in animation, some not
+                animationContent = `
+                    <div class="section-header no-content">
+                        <div class="section-title">Animation</div>
+                        <button class="icon-btn disabled" id="add-anim-btn" title="Selection includes steps already in animations">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 5v14M5 12h14"/>
+                            </svg>
+                        </button>
+                    </div>
+                    <div class="info-message">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 16v-4M12 8h.01"/>
+                        </svg>
+                        Selection includes steps already in animations. Select only steps outside animations to create a new one.
+                    </div>
+                `;
+            } else if (stepsOutsideAnimations.length >= 2) {
+                // Multi-select with 2+ steps outside animations - can create animation from them
+                const sortedSteps = [...stepsOutsideAnimations].sort((a, b) => a - b);
+                const isContiguous = sortedSteps.every((s, i) => i === 0 || s === sortedSteps[i - 1] + 1);
+                const canCreate = isContiguous && !doesRangeOverlapOtherLoop(sortedSteps[0], sortedSteps[sortedSteps.length - 1], -1);
+
+                if (canCreate) {
+                    animationContent = `
+                        <div class="section-header no-content">
+                            <div class="section-title">Animation</div>
+                            <button class="icon-btn" id="add-anim-btn" title="Create animation from selected steps">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="info-message">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 16v-4M12 8h.01"/>
+                            </svg>
+                            Click + to create animation from steps ${sortedSteps[0]} to ${sortedSteps[sortedSteps.length - 1]}
+                        </div>
+                    `;
+                } else {
+                    animationContent = `
+                        <div class="section-header no-content">
+                            <div class="section-title">Animation</div>
+                            <button class="icon-btn disabled" id="add-anim-btn" title="Selected steps must be contiguous">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M12 5v14M5 12h14"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <div class="info-message">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <path d="M12 16v-4M12 8h.01"/>
+                            </svg>
+                            Selected steps must be contiguous to create an animation.
+                        </div>
+                    `;
+                }
+            } else {
+                // Single step or single step outside animation
+                const canCreate = canCreateAnimationAt(focusStep);
+                const disabledClass = canCreate ? '' : ' disabled';
+                const tooltip = canCreate
+                    ? 'Add animation'
+                    : (focusStep >= TOTAL_STEPS
+                        ? 'Cannot create animation on last step'
+                        : 'Next step is already in an animation');
+
+                animationContent = `
+                    <div class="section-header no-content">
+                        <div class="section-title">Animation</div>
+                        <button class="icon-btn${disabledClass}" id="add-anim-btn" title="${tooltip}">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 5v14M5 12h14"/>
+                            </svg>
+                        </button>
+                    </div>
+                `;
+            }
+
+            panel.innerHTML = `
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Step properties</div>
+                        <div class="panel-subtitle">${subtitle}</div>
+                    </div>
+                    <button class="panel-close" onclick="clearMultiSelection(); updateTimeline(); updatePanel();">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+                <div class="panel-section">
+                    ${animationContent}
+                </div>
+                <div class="panel-section">
+                    <div class="section-header no-content">
+                        <div class="section-title">Viewpoint</div>
+                        <button class="icon-btn" title="Add viewpoint">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M12 5v14M5 12h14"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            // Event listeners
+            const addAnimBtn = document.getElementById('add-anim-btn');
+            if (addAnimBtn) {
+                addAnimBtn.addEventListener('click', () => {
+                    // Determine which steps to include
+                    let startStep, endStep;
+
+                    if (isMultiSelect && stepsOutsideAnimations.length >= 2) {
+                        const sortedSteps = [...stepsOutsideAnimations].sort((a, b) => a - b);
+                        startStep = sortedSteps[0];
+                        endStep = sortedSteps[sortedSteps.length - 1];
+                    } else {
+                        // Single step - create animation from current to next
+                        if (!canCreateAnimationAt(focusStep)) return;
+                        startStep = focusStep;
+                        endStep = focusStep + 1;
+                    }
+
+                    // Validate
+                    if (doesRangeOverlapOtherLoop(startStep, endStep, -1)) return;
+
+                    const newAnim = {
+                        id: loopIdCounter++,
+                        type: 'playthrough',
+                        startStep: startStep,
+                        endStep: endStep,
+                        playAsOneStep: true,  // Navigate as one step ON by default
+                        delayBetweenSteps: 500,
+                        repeatIndefinitely: true,
+                        repeatInstances: 4
+                    };
+
+                    // Set transitions inside the animation to autoplay
+                    for (let s = newAnim.startStep; s < newAnim.endStep; s++) {
+                        const handleIdx = s - 1;
+                        if (handleIdx >= 0 && handleIdx < transitions.length) {
+                            transitions[handleIdx].trigger = 'autoplay';
+                            transitions[handleIdx].delayBeforeNext = newAnim.delayBetweenSteps;
+                        }
+                    }
+
+                    loops.push(newAnim);
+                    selectedAnimationIndex = loops.length - 1;
+                    clearMultiSelection();
+
+                    // Enter Edit mode and select the new animation
+                    if (!isEditMode) {
+                        setEditMode(true);
+                    }
+
+                    updateTimeline();
+                    updatePanel();
+                });
+            }
+
+            const editAnimBtn = document.getElementById('edit-anim-btn');
+            if (editAnimBtn) {
+                editAnimBtn.addEventListener('click', () => {
+                    const idx = getLoopForStep(focusStep);
+                    if (idx !== -1) {
+                        selectAnimation(idx);
+                    }
+                });
+            }
+
+            const deleteAnimBtn = document.getElementById('delete-anim-btn');
+            if (deleteAnimBtn) {
+                deleteAnimBtn.addEventListener('click', () => {
+                    const idx = getLoopForStep(focusStep);
+                    if (idx !== -1) {
+                        const anim = loops[idx];
+
+                        // Reset transitions inside the animation back to manual
+                        for (let s = anim.startStep; s < anim.endStep; s++) {
+                            const handleIdx = s - 1;
+                            if (handleIdx >= 0 && handleIdx < transitions.length) {
+                                transitions[handleIdx].trigger = 'manual';
+                            }
+                        }
+
+                        if (currentLoopIndex === idx) stopLoop();
+                        loops.splice(idx, 1);
+                        updateTimeline();
+                        updatePanel();
+                    }
+                });
+            }
+        }
+
+        // Helper to get animation type icon
+        function getAnimationTypeIcon(type) {
+            if (type === 'loop') {
+                return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;">
+                    <path d="M17 2l4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/>
+                    <path d="M7 22l-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>
+                </svg>`;
+            } else if (type === 'boomerang') {
+                return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;">
+                    <path d="M5 12h14M8 9l-3 3 3 3M16 9l3 3-3 3"/>
+                </svg>`;
+            } else {
+                return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:16px;height:16px;">
+                    <path d="M5 12h14M8 9l-3 3 3 3M16 9l3 3-3 3"/>
+                </svg>`;
+            }
+        }
+
+        function renderMultiTransitionPanel(panel) {
+            const count = multiSelectedTransitions.length;
+
+            // Check if all transitions have the same values
+            let allAutoplay = true;
+            let allManual = true;
+            let allSameType = true;
+            let allSameDuration = true;
+            let allSameDelay = true;
+
+            const firstTr = transitions[multiSelectedTransitions[0]];
+            const firstType = firstTr.type;
+            const firstDuration = firstTr.duration;
+            const firstDelay = firstTr.delayBeforeNext;
+
+            for (const idx of multiSelectedTransitions) {
+                const tr = transitions[idx];
+                if (tr.trigger !== 'autoplay') allAutoplay = false;
+                if (tr.trigger !== 'manual') allManual = false;
+                if (tr.type !== firstType) allSameType = false;
+                if (tr.duration !== firstDuration) allSameDuration = false;
+                if (tr.delayBeforeNext !== firstDelay) allSameDelay = false;
+            }
+
+            const triggerMixed = !allAutoplay && !allManual;
+            const isAutoplay = allAutoplay;
+
+            // Trigger toggle
+            let autoplayToggle = `
+                <div class="form-row">
+                    <label class="form-label">Autoplay</label>
+                    <div class="toggle ${triggerMixed ? '' : (isAutoplay ? 'active' : '')}" id="multi-autoplay-toggle" ${triggerMixed ? 'title="Mixed values"' : ''}></div>
+                </div>
+            `;
+
+            if (triggerMixed) {
+                autoplayToggle += `
+                    <div class="info-message">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/>
+                            <path d="M12 16v-4M12 8h.01"/>
+                        </svg>
+                        Mixed - some transitions have autoplay enabled
+                    </div>
+                `;
+            }
+
+            const delayValue = allSameDelay ? `${(firstDelay / 1000).toFixed(1)} s` : 'Mixed';
+            const delayField = (isAutoplay || triggerMixed) ? `
+                <div class="form-row" id="multi-delay-row">
+                    <label class="form-label">Delay before next step</label>
+                    <input type="text" class="form-input" id="multi-trigger-delay" value="${delayValue}" ${!allSameDelay ? 'style="color:#9ca3af;"' : ''}>
+                </div>
+            ` : '';
+
+            const typeValue = allSameType ? firstType : 'mixed';
+            const durationValue = allSameDuration ? `${(firstDuration / 1000).toFixed(1)} s` : 'Mixed';
+
+            panel.innerHTML = `
+                <div class="panel-header">
+                    <div>
+                        <div class="panel-title">Transitions</div>
+                        <div class="panel-subtitle">${count} selected (outside animations)</div>
+                    </div>
+                    <button class="panel-close" onclick="clearMultiSelection(); updateTimeline(); updatePanel();">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                    </button>
+                </div>
+
+                <div class="panel-section">
+                    <div class="section-header">
+                        <div class="section-title">Trigger</div>
+                    </div>
+                    ${autoplayToggle}
+                    ${delayField}
+                </div>
+
+                <div class="panel-section">
+                    <div class="section-header">
+                        <div class="section-title">Motion</div>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label">Type</label>
+                        <select class="form-select" id="multi-motion-type">
+                            <option value="mixed" ${typeValue === 'mixed' ? 'selected' : ''} disabled style="color:#9ca3af;">Mixed</option>
+                            <option value="linear" ${typeValue === 'linear' ? 'selected' : ''}>Linear</option>
+                            <option value="easeInOut" ${typeValue === 'easeInOut' ? 'selected' : ''}>Ease-In/Out</option>
+                            <option value="bounce" ${typeValue === 'bounce' ? 'selected' : ''}>Gentle bounce</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label class="form-label">Duration</label>
+                        <input type="text" class="form-input" id="multi-motion-duration" value="${durationValue}" ${!allSameDuration ? 'style="color:#9ca3af;"' : ''}>
+                    </div>
+                </div>
+            `;
+
+            // Event listeners for multi-edit
+            document.getElementById('multi-autoplay-toggle').addEventListener('click', function() {
+                const newTrigger = this.classList.contains('active') ? 'manual' : 'autoplay';
+                for (const idx of multiSelectedTransitions) {
+                    transitions[idx].trigger = newTrigger;
+                }
+                updateTimeline();
+                updatePanel();
+            });
+
+            const multiTriggerDelay = document.getElementById('multi-trigger-delay');
+            if (multiTriggerDelay) {
+                multiTriggerDelay.addEventListener('change', function() {
+                    const v = parseFloat(this.value);
+                    if (!isNaN(v)) {
+                        for (const idx of multiSelectedTransitions) {
+                            transitions[idx].delayBeforeNext = v * 1000;
+                        }
+                        updatePanel();
+                    }
+                });
+            }
+
+            document.getElementById('multi-motion-type').addEventListener('change', function() {
+                if (this.value !== 'mixed') {
+                    for (const idx of multiSelectedTransitions) {
+                        transitions[idx].type = this.value;
+                    }
+                    updatePanel();
+                }
+            });
+
+            document.getElementById('multi-motion-duration').addEventListener('change', function() {
+                const v = parseFloat(this.value);
+                if (!isNaN(v)) {
+                    for (const idx of multiSelectedTransitions) {
+                        transitions[idx].duration = v * 1000;
+                    }
+                    updatePanel();
+                }
+            });
+        }
+
+        // renderMultiStepPanel removed - multi-selection now handled in renderStepPanel
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+        document.getElementById('next-btn').addEventListener('click', goToNextStep);
+        document.getElementById('prev-btn').addEventListener('click', goToPrevStep);
+        document.getElementById('master-play-btn').addEventListener('click', toggleMasterPlay);
+
+        // Edit mode controls
+        document.getElementById('edit-toggle-btn').addEventListener('click', toggleEditMode);
+        document.getElementById('options-menu-btn').addEventListener('click', function(e) {
+            e.stopPropagation();
+            toggleOptionsMenu();
+        });
+        document.getElementById('select-all-steps').addEventListener('click', selectAllSteps);
+        document.getElementById('select-all-transitions').addEventListener('click', selectAllTransitions);
+        document.getElementById('reverse-timeline').addEventListener('click', reverseTimeline);
+        document.getElementById('settings-btn').addEventListener('click', openAutoplaySettingsPopup);
+
+        // Autoplay settings popup handlers
+        document.getElementById('popup-close-btn').addEventListener('click', closeAutoplaySettingsPopup);
+        document.getElementById('popup-cancel-btn').addEventListener('click', closeAutoplaySettingsPopup);
+        document.getElementById('popup-enable-btn').addEventListener('click', enableAutoplayForAll);
+        document.getElementById('autoplay-settings-popup').addEventListener('click', function(e) {
+            // Close if clicking on overlay (not the card)
+            if (e.target === this) {
+                closeAutoplaySettingsPopup();
+            }
+        });
+
+        // Click on canvas to exit Edit mode
+        renderer.domElement.addEventListener('click', function(e) {
+            if (isEditMode) {
+                setEditMode(false);
+            }
+        });
+
+        // Close options menu when clicking outside
+        document.addEventListener('click', function(e) {
+            if (optionsMenuOpen) {
+                const optionsContainer = document.getElementById('options-menu-container');
+                if (!optionsContainer.contains(e.target)) {
+                    closeOptionsMenu();
+                }
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            if (e.key === 'ArrowRight') goToNextStep();
+            else if (e.key === 'ArrowLeft') goToPrevStep();
+            else if (e.key >= '1' && e.key <= String(TOTAL_STEPS)) goToStep(parseInt(e.key));
+            else if (e.key === ' ') { e.preventDefault(); toggleMasterPlay(); }
+            else if (e.key === 'Escape') {
+                if (isEditMode) setEditMode(false);
+                closeOptionsMenu();
+            }
+        });
+
+        window.addEventListener('resize', function() {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+        
+        // ============================================
+        // INIT
+        // ============================================
+        function render() { 
+            requestAnimationFrame(render); 
+            renderer.render(scene, camera); 
+        }
+        
+        updateTimeline();
+        updatePanel();
+        render();
+    </script>
+</body>
+</html>

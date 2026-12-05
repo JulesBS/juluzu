@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Object Properties — Interactive Panel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<!-- Satoshi (font-secondary) from Fontshare, the official source for the typeface -->
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@700,400&display=swap" rel="stylesheet" />
+<style>
+  /* ---- Design tokens (Figma: Unity UI Toolkit | Design System, node 593:7623) ---- */
+  :root {
+    --text-default:  #101b31;
+    --text-subtle:   #525c76;
+    --text-disabled: #cacdd5;
+    --text-button:   #ffffff;
+    --surface-default: #ffffff;
+    --surface-subtle:  #fafafb;
+    --border-default:  #e2e4e8;
+    --brand-primary:   #2f4de4;
+    --notif-primary:   #0284fe;
+    --notif-secondary: #f8fbff;
+    --surface-muted:   #eeeff2; /* Button disabled bg (from Button set 11:236) */
+    --error-primary:   #f0433d; /* TextField error border (from Forms/TextField 10:1447) */
+
+    --font-primary: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-secondary: 'Satoshi', 'Inter', sans-serif;
+
+    --fs-sm: 14px; --fs-md: 16px; --fs-lg: 18px;
+    --space-2xs: 4px; --space-xs: 8px; --space-sm: 12px; --space-md: 16px;
+    --radius-sm: 4px; --radius-md: 8px;
+
+    --page-bg: #f4f6fa;
+    --hairline: #e6e9f0;
+    --muted: #6b7689;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+
+  body {
+    font-family: var(--font-primary);
+    background: var(--page-bg);
+    color: var(--text-default);
+    min-height: 100vh;
+    padding: 40px 24px;
+  }
+  .wrap { max-width: 920px; margin: 0 auto; }
+
+  header.page-head { margin-bottom: 22px; }
+  header.page-head h1 { font-size: 24px; font-weight: 600; letter-spacing: -0.02em; margin: 0 0 6px; }
+  header.page-head p  { font-size: 14px; line-height: 22px; color: var(--muted); margin: 0; max-width: 640px; }
+
+  .playground { display: grid; grid-template-columns: 300px 1fr; gap: 20px; align-items: start; }
+  @media (max-width: 760px) { .playground { grid-template-columns: 1fr; } }
+
+  .props-panel {
+    background: #fff; border: 1px solid var(--hairline); border-radius: 14px; padding: 20px;
+    box-shadow: 0 10px 30px rgba(16,27,49,0.05);
+  }
+  .props-panel .panel-label { font-size: 12px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 8px; }
+  .prop-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--hairline); }
+  .prop-row:last-child { border-bottom: none; }
+  .prop-row label.ctl-label { font-size: 13px; color: var(--text-default); }
+  .props-panel select { font-family: var(--font-primary); font-size: 13px; color: var(--text-default); border: 1px solid var(--hairline); border-radius: 7px; padding: 7px 9px; background: #fff; }
+  .props-panel input[type="text"] { font-family: var(--font-primary); font-size: 13px; color: var(--text-default); border: 1px solid var(--hairline); border-radius: 7px; padding: 7px 9px; width: 150px; }
+  .props-panel input[type="text"]:focus { outline: 2px solid rgba(2,132,254,0.35); border-color: var(--notif-primary); }
+
+  .switch { position: relative; display: inline-block; width: 38px; height: 22px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider { position: absolute; cursor: pointer; inset: 0; background: #cdd3de; border-radius: 999px; transition: background 0.18s ease; }
+  .slider::before { content: ""; position: absolute; height: 18px; width: 18px; left: 2px; top: 2px; background: #fff; border-radius: 50%; transition: transform 0.18s ease; box-shadow: 0 1px 2px rgba(0,0,0,0.25); }
+  .switch input:checked + .slider { background: var(--notif-primary); }
+  .switch input:checked + .slider::before { transform: translateX(16px); }
+
+  .preview-stage { background: repeating-conic-gradient(#eef1f6 0% 25%, #fff 0% 50%) 50% / 18px 18px; border: 1px solid var(--hairline); border-radius: 10px; padding: 28px; display: flex; justify-content: center; }
+  .stage-caption { font-size: 12px; color: var(--muted); margin-top: 10px; }
+
+  /* =================== Object Properties panel (faithful to Figma) =================== */
+  .panel {
+    width: 300px;
+    background: var(--surface-default);
+    /* Panel border = LEFT only, OUTSIDE alignment (read from export: border strip sits at x=0..1,
+       outside the 300px content). An outside border via box-shadow doesn't affect the 300px width. */
+    box-shadow: -1px 0 0 0 var(--border-default);
+    display: flex; flex-direction: column; align-items: stretch;
+    /* Height hugs content. NOTE: the Figma frame is 1083px tall (likely a full-height dock) — flagged. */
+  }
+
+  /* Header */
+  .panel-header { background: var(--surface-default); display: flex; gap: var(--space-md); align-items: flex-start; padding: var(--space-md); }
+  .header-text { display: flex; flex-direction: column; gap: var(--space-2xs); flex: 1 0 0; min-width: 0; justify-content: center; }
+  .panel-title { font-family: var(--font-secondary); font-weight: 700; font-size: var(--fs-lg); line-height: normal; color: var(--text-default); }
+  .panel-subtitle { font-family: var(--font-primary); font-weight: 500; font-size: 12px; line-height: normal; color: var(--text-subtle); }
+
+  .icon-btn { width: 24px; height: 24px; flex-shrink: 0; border: none; padding: 0; background: var(--surface-default); border-radius: var(--radius-sm); display: flex; align-items: center; justify-content: center; cursor: pointer; color: var(--text-subtle); }
+  .icon-btn svg { display: block; width: 24px; height: 24px; }
+  /* States resolved via REST API → main components: Icon_Button (11:336), Toggle_Button (20:524).
+     Hover = black 10% overlay, OnPress = black 25% overlay over the white bg (system pattern,
+     Hover verified; OnPress follows the documented 10%/25% overlay used across Button/Toggle). */
+  .icon-btn:hover  { background-image: linear-gradient(rgba(0,0,0,.10), rgba(0,0,0,.10)); }
+  .icon-btn:active { background-image: linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,.25)); }
+  /* GAP: icon buttons define Idle/Hover/OnPress/Disabled but NO keyboard-focus state in Figma.
+     focus-visible ring below is an accessibility addition, not from the design — confirm treatment. */
+  .icon-btn:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 1px; }
+  /* Toggle_Button uses radius-md (8px), NOT the Icon_Button radius-sm (4px). It's invisible while
+     the bg is transparent and only shows once Selected fills it brand — verified rx=8 on node 20:537. */
+  .icon-btn.toggle-btn { border-radius: var(--radius-md); }
+  /* Toggle_Button Selected=Yes → brand fill + white icon (node 20:537) */
+  .toggle-btn.selected { background-color: var(--brand-primary); color: var(--text-button); background-image: none; }
+
+  /* Separator: a 1px FILL line (not a stroke), inset 16px each side */
+  .separator { height: 1px; background: var(--border-default); margin: 0 var(--space-md); }
+
+  .section { display: flex; flex-direction: column; }
+
+  /* Section title row ("Pivot point") */
+  .section-title { background: var(--surface-default); display: flex; gap: var(--space-md); align-items: flex-start; padding: var(--space-md) var(--space-md) var(--space-xs); }
+  .section-title-text { flex: 1 0 0; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2xs); justify-content: center; }
+  .section-title-row { display: flex; gap: var(--space-2xs); align-items: center; }
+  .section-title-row .label { font-family: var(--font-primary); font-weight: 600; font-size: var(--fs-md); line-height: normal; color: var(--text-default); white-space: nowrap; }
+  .icon-24 { width: 24px; height: 24px; flex-shrink: 0; display: block; }
+  .icon-24 svg { display: block; width: 24px; height: 24px; }
+  .help-icon { color: var(--text-disabled); }            /* sampled #cacdd5 */
+  .section-title-icons { display: flex; gap: var(--space-xs); align-items: center; }
+
+  /* Panel item (Position / Rotation) */
+  .panel-item { background: var(--surface-default); display: flex; flex-direction: column; gap: var(--space-xs); justify-content: center; padding: var(--space-2xs) var(--space-md); }
+  .item-title { display: flex; gap: var(--space-xs); align-items: center; }
+  .item-label { display: flex; flex: 1 0 0; gap: var(--space-2xs); align-items: center; min-width: 0; }
+  .item-label .label { font-family: var(--font-primary); font-weight: 500; font-size: var(--fs-sm); line-height: normal; color: var(--text-subtle); white-space: nowrap; }
+  .snap-icons { display: flex; gap: var(--space-xs); align-items: center; }
+
+  /* Fields (X / Y / Z inputs) */
+  .properties { display: flex; gap: var(--space-xs); align-items: flex-start; }
+  .field { flex: 1 0 0; min-width: 0; }
+  .input {
+    background: var(--surface-default);
+    /* Input border = 1px INSIDE (read from export: stroke path inset 0.5, rx 7.5). */
+    box-shadow: inset 0 0 0 1px var(--border-default);
+    border-radius: var(--radius-md);
+    display: flex; gap: var(--space-xs); align-items: center; padding: var(--space-sm);
+    font-family: var(--font-primary); font-weight: 500; font-size: var(--fs-sm);
+  }
+  .input .axis { color: var(--text-disabled); flex-shrink: 0; }
+  .input .val { flex: 1 0 0; min-width: 0; border: none; outline: none; background: none; text-align: right; color: var(--text-default); font: inherit; padding: 0; }
+  /* TextField states resolved via REST API → main component (Forms/TextField 10:1447):
+     Active=focus→brand border, Error→error border, Desactivate=disabled→subtle bg + disabled text. */
+  .input:focus-within, .input.is-active { box-shadow: inset 0 0 0 1px var(--brand-primary); } /* Active */
+  .input.is-error    { box-shadow: inset 0 0 0 1px var(--error-primary); }                     /* Error */
+  .input.is-disabled { background: var(--surface-subtle); }                                    /* Desactivate */
+  .input.is-disabled .val, .input.is-disabled .axis { color: var(--text-disabled); }
+
+  /* Buttons row */
+  .buttons { background: var(--surface-default); display: flex; gap: var(--space-md); align-items: flex-start; justify-content: flex-end; padding: var(--space-xs) var(--space-md); }
+  .btn { height: 40px; display: inline-flex; gap: var(--space-2xs); align-items: center; justify-content: center; padding: var(--space-xs) var(--space-md); border-radius: var(--radius-md); border: none; cursor: pointer; font-family: var(--font-secondary); font-weight: 700; font-size: var(--fs-md); line-height: normal; }
+  /* Button states resolved via REST API → main component (Button set 11:236).
+     Hover/OnPress = black 10% / 25% overlay over the base fill, exactly as in Figma. */
+  .btn-primary   { background-color: var(--brand-primary); color: var(--text-button); }
+  .btn-primary:hover    { background-image: linear-gradient(rgba(0,0,0,.10), rgba(0,0,0,.10)); }
+  .btn-primary:active   { background-image: linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,.25)); }
+  .btn-primary:disabled { background-color: var(--surface-muted); background-image: none; color: var(--text-disabled); cursor: not-allowed; }
+
+  .btn-secondary { background-color: var(--surface-subtle); color: var(--text-default); box-shadow: inset 0 0 0 2px var(--border-default); } /* 2px INSIDE border */
+  .btn-secondary:hover    { background-image: linear-gradient(rgba(0,0,0,.10), rgba(0,0,0,.10)); color: #283246; } /* hover text #283246 — exact Figma value, not a token */
+  .btn-secondary:active   { background-image: linear-gradient(rgba(0,0,0,.25), rgba(0,0,0,.25)); color: var(--text-default); }
+  .btn-secondary:disabled { background-color: var(--surface-muted); background-image: none; box-shadow: none; color: var(--text-disabled); cursor: not-allowed; } /* disabled drops the 2px border */
+
+  /* GAP: Button set defines Default/Hover/OnPress/Disabled but NO keyboard-focus state.
+     focus-visible ring is an accessibility addition, not from Figma — confirm desired treatment. */
+  .btn:focus-visible { outline: 2px solid var(--brand-primary); outline-offset: 2px; }
+
+  /* Notification (Info) — reused component, all values from the design */
+  .notif-row { background: var(--surface-default); display: flex; align-items: center; padding: var(--space-2xs) var(--space-md); }
+  .notification {
+    flex: 1 0 0; min-width: 0;
+    background: var(--notif-secondary);
+    box-shadow: inset 0 0 0 1px var(--notif-primary);  /* 1px INSIDE (verified) */
+    border-radius: 8px; padding: var(--space-xs);
+    display: flex; flex-direction: column; align-items: center; justify-content: center;
+  }
+  .notif-content { display: flex; gap: var(--space-2xs); align-items: center; justify-content: center; width: 100%; }
+  .notif-left { display: flex; flex: 1 0 0; gap: var(--space-2xs); align-items: center; min-width: 0; }
+  .notif-icon { width: 24px; height: 24px; flex-shrink: 0; color: var(--notif-primary); }
+  .notif-icon svg { display: block; width: 24px; height: 24px; }
+  .notif-text { flex: 1 0 0; min-width: 0; font-family: var(--font-primary); font-weight: 500; font-size: 14px; line-height: 24px; color: var(--text-default); word-break: break-word; }
+  .notif-close { width: 24px; height: 24px; flex-shrink: 0; border: none; background: none; padding: 0; cursor: pointer; color: var(--notif-primary); display: flex; align-items: center; justify-content: center; }
+  .notif-close svg { display: block; width: 24px; height: 24px; }
+  .notif-row.hidden { display: none; }
+</style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="page-head">
+      <h1>Object properties — interactive panel</h1>
+      <p>The Figma <code>Panels / PivotProperties</code> component (node 593:7623), built faithfully. The X/Y/Z fields are editable; the controls expose the configurable subcomponent properties.</p>
+    </header>
+
+    <div class="playground">
+      <div class="props-panel">
+        <div class="panel-label">Component properties</div>
+        <div class="prop-row">
+          <label class="ctl-label" for="ctlTitle">Title</label>
+          <input type="text" id="ctlTitle" value="Object properties" />
+        </div>
+        <div class="prop-row">
+          <label class="ctl-label" for="ctlSubtitle">Subtitle</label>
+          <input type="text" id="ctlSubtitle" value="Object_name_01" />
+        </div>
+        <div class="prop-row">
+          <label class="ctl-label" for="ctlShowSubtitle">Show subtitle</label>
+          <label class="switch"><input type="checkbox" id="ctlShowSubtitle" checked /><span class="slider"></span></label>
+        </div>
+        <div class="prop-row">
+          <label class="ctl-label" for="ctlShowNotif">Show notification</label>
+          <label class="switch"><input type="checkbox" id="ctlShowNotif" checked /><span class="slider"></span></label>
+        </div>
+
+        <div class="panel-label" style="margin-top:16px;">Subcomponent states</div>
+        <!-- Hover / OnPress fire on real interaction. Active / Error / Disabled are exposed here
+             because they can't be triggered by hovering. All resolved from the main component sets
+             via the Figma REST API (Button 11:236, Forms/TextField 10:1447, Icon_Button 11:336,
+             Toggle_Button 20:524). Edit/snap toggles show their Selected state on click. -->
+        <div class="prop-row">
+          <label class="ctl-label" for="ctlFieldState">Field state</label>
+          <select id="ctlFieldState">
+            <option value="default">Default</option>
+            <option value="active">Active (focus)</option>
+            <option value="error">Error</option>
+            <option value="disabled">Disabled</option>
+          </select>
+        </div>
+        <div class="prop-row">
+          <label class="ctl-label" for="ctlBtnDisabled">Buttons disabled</label>
+          <label class="switch"><input type="checkbox" id="ctlBtnDisabled" /><span class="slider"></span></label>
+        </div>
+      </div>
+
+      <div>
+        <div class="preview-stage">
+          <div class="panel" id="panel">
+            <!-- Header -->
+            <div class="panel-header">
+              <div class="header-text">
+                <div class="panel-title" id="panelTitle">Object properties</div>
+                <div class="panel-subtitle" id="panelSubtitle">Object_name_01</div>
+              </div>
+              <button class="icon-btn" aria-label="Close panel" title="Close (behavior not defined in Figma)">
+                <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M16.9497 18.364C17.3403 18.7545 17.9734 18.7545 18.364 18.364C18.7545 17.9734 18.7545 17.3403 18.364 16.9497L13.4142 12L18.364 7.05025C18.7545 6.65973 18.7545 6.02656 18.364 5.63604C17.9734 5.24552 17.3403 5.24552 16.9497 5.63604L12 10.5858L7.05025 5.63604C6.65972 5.24552 6.02656 5.24552 5.63603 5.63604C5.24551 6.02656 5.24551 6.65973 5.63603 7.05025L10.5858 12L5.63603 16.9497C5.24551 17.3403 5.24551 17.9734 5.63603 18.364C6.02656 18.7545 6.65972 18.7545 7.05025 18.364L12 13.4142L16.9497 18.364Z"/></svg>
+              </button>
+            </div>
+
+            <div class="separator"></div>
+
+            <div class="section">
+              <!-- Section title: Pivot point -->
+              <div class="section-title">
+                <div class="section-title-text">
+                  <div class="section-title-row">
+                    <span class="label">Pivot point</span>
+                    <span class="icon-24 help-icon">
+                      <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M11.29 15.29C11.247 15.3375 11.2069 15.3876 11.17 15.44C11.1322 15.4957 11.1019 15.5563 11.08 15.62C11.0512 15.6767 11.031 15.7374 11.02 15.8C11.0151 15.8666 11.0151 15.9334 11.02 16C11.0166 16.1312 11.044 16.2613 11.1 16.38C11.1449 16.5041 11.2166 16.6168 11.3099 16.7101C11.4032 16.8034 11.5159 16.8751 11.64 16.92C11.7597 16.9729 11.8891 17.0002 12.02 17.0002C12.1509 17.0002 12.2803 16.9729 12.4 16.92C12.5241 16.8751 12.6368 16.8034 12.7301 16.7101C12.8234 16.6168 12.8951 16.5041 12.94 16.38C12.9844 16.2584 13.0048 16.1294 13 16C13.0008 15.8684 12.9755 15.7379 12.9258 15.6161C12.876 15.4943 12.8027 15.3834 12.71 15.29C12.617 15.1963 12.5064 15.1219 12.3846 15.0711C12.2627 15.0203 12.132 14.9942 12 14.9942C11.868 14.9942 11.7373 15.0203 11.6154 15.0711C11.4936 15.1219 11.383 15.1963 11.29 15.29ZM12 2C10.0222 2 8.08879 2.58649 6.4443 3.6853C4.79981 4.78412 3.51809 6.3459 2.76121 8.17317C2.00433 10.0004 1.8063 12.0111 2.19215 13.9509C2.578 15.8907 3.53041 17.6725 4.92894 19.0711C6.32746 20.4696 8.10929 21.422 10.0491 21.8079C11.9889 22.1937 13.9996 21.9957 15.8268 21.2388C17.6541 20.4819 19.2159 19.2002 20.3147 17.5557C21.4135 15.9112 22 13.9778 22 12C22 10.6868 21.7413 9.38642 21.2388 8.17317C20.7363 6.95991 19.9997 5.85752 19.0711 4.92893C18.1425 4.00035 17.0401 3.26375 15.8268 2.7612C14.6136 2.25866 13.3132 2 12 2ZM12 20C10.4178 20 8.87104 19.5308 7.55544 18.6518C6.23985 17.7727 5.21447 16.5233 4.60897 15.0615C4.00347 13.5997 3.84504 11.9911 4.15372 10.4393C4.4624 8.88743 5.22433 7.46197 6.34315 6.34315C7.46197 5.22433 8.88743 4.4624 10.4393 4.15372C11.9911 3.84504 13.5997 4.00346 15.0615 4.60896C16.5233 5.21447 17.7727 6.23984 18.6518 7.55544C19.5308 8.87103 20 10.4177 20 12C20 14.1217 19.1572 16.1566 17.6569 17.6569C16.1566 19.1571 14.1217 20 12 20ZM12 7C11.4731 6.99966 10.9553 7.13812 10.4989 7.40144C10.0425 7.66476 9.66347 8.04366 9.4 8.5C9.32765 8.61382 9.27907 8.7411 9.25718 8.87418C9.23529 9.00726 9.24055 9.14339 9.27263 9.27439C9.30472 9.40538 9.36297 9.52854 9.44389 9.63643C9.52481 9.74433 9.62671 9.83475 9.74348 9.90224C9.86024 9.96974 9.98945 10.0129 10.1233 10.0292C10.2572 10.0454 10.393 10.0345 10.5225 9.99688C10.6521 9.9593 10.7727 9.89591 10.8771 9.81052C10.9814 9.72513 11.0675 9.6195 11.13 9.5C11.2181 9.3474 11.345 9.22078 11.4978 9.13298C11.6505 9.04518 11.8238 8.9993 12 9C12.2652 9 12.5196 9.10536 12.7071 9.29289C12.8946 9.48043 13 9.73478 13 10C13 10.2652 12.8946 10.5196 12.7071 10.7071C12.5196 10.8946 12.2652 11 12 11C11.7348 11 11.4804 11.1054 11.2929 11.2929C11.1054 11.4804 11 11.7348 11 12V13C11 13.2652 11.1054 13.5196 11.2929 13.7071C11.4804 13.8946 11.7348 14 12 14C12.2652 14 12.5196 13.8946 12.7071 13.7071C12.8946 13.5196 13 13.2652 13 13V12.82C13.6614 12.58 14.2174 12.1152 14.5708 11.5069C14.9242 10.8985 15.0525 10.1853 14.9334 9.49189C14.8143 8.79849 14.4552 8.16902 13.919 7.71352C13.3828 7.25801 12.7035 7.00546 12 7Z"/></svg>
+                    </span>
+                  </div>
+                </div>
+                <div class="section-title-icons">
+                  <button class="icon-btn" aria-label="Pivot center" title="Pivot center (behavior not defined in Figma)">
+                    <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M8.4 19.2H5.7C5.46131 19.2 5.23239 19.1052 5.0636 18.9364C4.89482 18.7676 4.8 18.5387 4.8 18.3V15.6C4.8 15.3613 4.70518 15.1324 4.5364 14.9636C4.36761 14.7948 4.13869 14.7 3.9 14.7C3.66131 14.7 3.43239 14.7948 3.2636 14.9636C3.09482 15.1324 3 15.3613 3 15.6V18.3C3 19.0161 3.28446 19.7028 3.79081 20.2092C4.29716 20.7155 4.98392 21 5.7 21H8.4C8.6387 21 8.86761 20.9052 9.0364 20.7364C9.20518 20.5676 9.3 20.3387 9.3 20.1C9.3 19.8613 9.20518 19.6324 9.0364 19.4636C8.86761 19.2948 8.6387 19.2 8.4 19.2ZM3.9 9.3C4.13869 9.3 4.36761 9.20518 4.5364 9.0364C4.70518 8.86761 4.8 8.6387 4.8 8.4V5.7C4.8 5.46131 4.89482 5.23239 5.0636 5.0636C5.23239 4.89482 5.46131 4.8 5.7 4.8H8.4C8.6387 4.8 8.86761 4.70518 9.0364 4.5364C9.20518 4.36761 9.3 4.13869 9.3 3.9C9.3 3.66131 9.20518 3.43239 9.0364 3.2636C8.86761 3.09482 8.6387 3 8.4 3H5.7C4.98392 3 4.29716 3.28446 3.79081 3.79081C3.28446 4.29716 3 4.98392 3 5.7V8.4C3 8.6387 3.09482 8.86761 3.2636 9.0364C3.43239 9.20518 3.66131 9.3 3.9 9.3ZM18.3 3H15.6C15.3613 3 15.1324 3.09482 14.9636 3.2636C14.7948 3.43239 14.7 3.66131 14.7 3.9C14.7 4.13869 14.7948 4.36761 14.9636 4.5364C15.1324 4.70518 15.3613 4.8 15.6 4.8H18.3C18.5387 4.8 18.7676 4.89482 18.9364 5.0636C19.1052 5.23239 19.2 5.46131 19.2 5.7V8.4C19.2 8.6387 19.2948 8.86761 19.4636 9.0364C19.6324 9.20518 19.8613 9.3 20.1 9.3C20.3387 9.3 20.5676 9.20518 20.7364 9.0364C20.9052 8.86761 21 8.6387 21 8.4V5.7C21 4.98392 20.7155 4.29716 20.2092 3.79081C19.7028 3.28446 19.0161 3 18.3 3ZM20.1 14.7C19.8613 14.7 19.6324 14.7948 19.4636 14.9636C19.2948 15.1324 19.2 15.3613 19.2 15.6V18.3C19.2 18.5387 19.1052 18.7676 18.9364 18.9364C18.7676 19.1052 18.5387 19.2 18.3 19.2H15.6C15.3613 19.2 15.1324 19.2948 14.9636 19.4636C14.7948 19.6324 14.7 19.8613 14.7 20.1C14.7 20.3387 14.7948 20.5676 14.9636 20.7364C15.1324 20.9052 15.3613 21 15.6 21H18.3C19.0161 21 19.7028 20.7155 20.2092 20.2092C20.7155 19.7028 21 19.0161 21 18.3V15.6C21 15.3613 20.9052 15.1324 20.7364 14.9636C20.5676 14.7948 20.3387 14.7 20.1 14.7Z"/><path d="M13.2273 12C13.2273 12.6778 12.6778 13.2273 12 13.2273C11.3222 13.2273 10.7727 12.6778 10.7727 12C10.7727 11.3222 11.3222 10.7727 12 10.7727C12.6778 10.7727 13.2273 11.3222 13.2273 12Z"/></svg>
+                  </button>
+                  <button class="icon-btn" aria-label="Reset" title="Reset (behavior not defined in Figma)">
+                    <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M15.5398 3.45387C13.8496 2.75376 11.9897 2.57058 10.1954 2.9275C8.40108 3.28441 6.75288 4.16539 5.45925 5.45902L3.98438 6.9339V5.59839C3.98438 5.0461 3.53666 4.59839 2.98438 4.59839C2.43209 4.59839 1.98438 5.0461 1.98438 5.59839L1.98438 9.34774C1.98438 9.90002 2.43209 10.3484 2.98438 10.3484H6.73438C7.28666 10.3484 7.73438 9.90067 7.73438 9.34839C7.73438 8.7961 7.28666 8.34839 6.73438 8.34839H5.39831L6.87346 6.87324C7.88739 5.85931 9.17922 5.16881 10.5856 4.88907C11.9919 4.60932 13.4497 4.7529 14.7744 5.30163C16.0992 5.85037 17.2315 6.77962 18.0281 7.97188C18.8248 9.16413 19.25 10.5658 19.25 11.9998C19.25 13.4337 18.8248 14.8354 18.0281 16.0276C17.2315 17.2199 16.0992 18.1492 14.7744 18.6979C13.4497 19.2466 11.9919 19.3902 10.5856 19.1105C9.17922 18.8307 7.88739 18.1402 6.87346 17.1263C6.48294 16.7358 5.84977 16.7358 5.45925 17.1263C5.06872 17.5168 5.06872 18.15 5.45925 18.5405C6.75288 19.8341 8.40108 20.7151 10.1954 21.072C11.9897 21.4289 13.8496 21.2458 15.5398 20.5456C17.23 19.8455 18.6747 18.6599 19.6911 17.1388C20.7075 15.6176 21.25 13.8292 21.25 11.9998C21.25 10.1703 20.7075 8.38189 19.6911 6.86074C18.6747 5.33958 17.23 4.15399 15.5398 3.45387Z"/></svg>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Position [W] -->
+              <div class="panel-item">
+                <div class="item-title">
+                  <div class="item-label">
+                    <span class="label">Position [W]</span>
+                    <span class="snap-icons">
+                      <button class="icon-btn toggle-btn" aria-label="Edit position" title="Toggle_Button — click toggles Selected. Functional effect (edit mode) not defined in Figma">
+                        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.5356 3.8076C15.7071 2.63603 17.6066 2.63603 18.7782 3.8076L20.1924 5.22182C21.364 6.39339 21.364 8.29289 20.1924 9.46446L9.7999 19.857C9.6603 19.9966 9.4825 20.0917 9.28891 20.1304L3.98561 21.1911C3.28589 21.331 2.66897 20.7141 2.80892 20.0144L3.86958 14.7111C3.90829 14.5175 4.00345 14.3397 4.14305 14.2001L14.5356 3.8076ZM17.364 5.22182L18.7782 6.63603C19.1687 7.02656 19.1687 7.65972 18.7782 8.05024L17.364 9.46446L14.5356 6.63603L15.9498 5.22182C16.3403 4.83129 16.9735 4.83129 17.364 5.22182ZM13.1213 8.05025L5.77136 15.4002L5.06425 18.9358L8.59978 18.2287L15.9498 10.8787L13.1213 8.05025Z"/></svg>
+                      </button>
+                      <button class="icon-btn toggle-btn" aria-label="Snap to face" title="Toggle_Button — click toggles Selected. Functional effect (snap to face) not defined in Figma">
+                        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.0002 1.90332C12.2756 1.90338 12.5464 1.97436 12.7864 2.10938L20.3489 6.36328C20.5969 6.50281 20.8038 6.70553 20.9475 6.95117C21.0912 7.19687 21.1663 7.47708 21.1663 7.76172V16.2383C21.1663 16.5227 21.091 16.8023 20.9475 17.0479C20.8038 17.2936 20.597 17.4972 20.3489 17.6367L12.7864 21.8906C12.5464 22.0256 12.2756 22.0966 12.0002 22.0967C11.7247 22.0967 11.4532 22.0257 11.2131 21.8906L3.65063 17.6367C3.40264 17.4972 3.19664 17.2935 3.05298 17.0479C2.90937 16.8022 2.83325 16.5228 2.83325 16.2383V7.76172C2.83325 7.47708 2.90928 7.19687 3.05298 6.95117C3.19662 6.70573 3.4028 6.50275 3.65063 6.36328L11.2131 2.10938C11.4532 1.97431 11.7248 1.90332 12.0002 1.90332ZM4.66626 7.89551V16.1045L12.0002 20.2295L19.3333 16.1045V7.89551L12.0002 3.77051L4.66626 7.89551Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M12.0913 11.0833C12.5976 11.0877 13.0044 11.5017 12.9999 12.008L12.9192 21.1879C12.9148 21.6942 12.5008 22.101 11.9945 22.0965C11.4883 22.0921 11.0815 21.6781 11.086 21.1718L11.1666 11.9919C11.1711 11.4856 11.5851 11.0788 12.0913 11.0833Z"/><path d="M2.83325 7.7851C2.83325 7.41325 3.23192 7.17752 3.55775 7.35672L11.7466 11.8606C11.9029 11.9465 11.9999 12.1107 11.9999 12.289V21.5139C11.9999 21.8858 11.6012 22.1215 11.2754 21.9423L3.08654 17.4384C2.93031 17.3525 2.83325 17.1883 2.83325 17.01V7.7851Z"/></svg>
+                      </button>
+                      <button class="icon-btn toggle-btn" aria-label="Snap to vertex" title="Toggle_Button — click toggles Selected. Functional effect (snap to vertex) not defined in Figma">
+                        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M12.0004 1.9032C12.2757 1.90325 12.5465 1.97424 12.7865 2.10925L20.349 6.36316C20.597 6.50269 20.8039 6.7054 20.9476 6.95105C21.0913 7.19675 21.1664 7.47695 21.1664 7.7616V16.2382C21.1664 16.5226 21.0911 16.8022 20.9476 17.0477C20.8039 17.2934 20.5971 17.497 20.349 17.6366L12.7865 21.8905C12.5465 22.0255 12.2757 22.0965 12.0004 22.0966C11.7249 22.0966 11.4534 22.0256 11.2133 21.8905L3.65076 17.6366C3.40277 17.4971 3.19676 17.2934 3.0531 17.0477C2.90949 16.8021 2.83337 16.5227 2.83337 16.2382V7.7616C2.83337 7.47696 2.9094 7.19675 3.0531 6.95105C3.19674 6.70561 3.40292 6.50263 3.65076 6.36316L11.2133 2.10925C11.4534 1.97419 11.7249 1.9032 12.0004 1.9032ZM4.66638 7.89539V16.1044L12.0004 20.2294L19.3334 16.1044V7.89539L12.0004 3.77039L4.66638 7.89539Z"/><path d="M12.8851 20.9344C12.8809 21.422 12.4821 21.8146 11.9945 21.8104C11.5069 21.806 11.1152 21.4064 11.1195 20.9188L11.1547 16.8143C11.4294 16.8622 11.712 16.8895 12.0004 16.8895C12.3153 16.8894 12.6229 16.8575 12.9213 16.8006L12.8851 20.9344Z"/><path d="M19.4203 6.89825C19.8443 6.65741 20.3835 6.80542 20.6244 7.2293C20.8653 7.65332 20.7164 8.1925 20.2924 8.43341L16.6527 10.4998C16.4686 9.92843 16.1829 9.40309 15.8158 8.94513L19.4203 6.89825Z"/><path d="M3.37342 7.23516C3.61072 6.80927 4.14861 6.65624 4.57459 6.89337L8.20642 8.91583C7.83575 9.37119 7.54616 9.89487 7.35779 10.4647L3.71521 8.43634C3.2893 8.19899 3.13618 7.66115 3.37342 7.23516Z"/><path d="M15.0556 12C15.0556 13.6876 13.6876 15.0556 12 15.0556C10.3125 15.0556 8.94446 13.6876 8.94446 12C8.94446 10.3125 10.3125 8.94446 12 8.94446C13.6876 8.94446 15.0556 10.3125 15.0556 12Z"/></svg>
+                      </button>
+                    </span>
+                  </div>
+                </div>
+                <div class="properties">
+                  <div class="field"><div class="input"><span class="axis">X</span><input class="val" value="100" /></div></div>
+                  <div class="field"><div class="input"><span class="axis">Y</span><input class="val" value="100" /></div></div>
+                  <div class="field"><div class="input"><span class="axis">Z</span><input class="val" value="100" /></div></div>
+                </div>
+              </div>
+
+              <!-- Rotation [E] -->
+              <div class="panel-item">
+                <div class="item-title">
+                  <div class="item-label">
+                    <span class="label">Rotation [E]</span>
+                    <span class="snap-icons">
+                      <button class="icon-btn toggle-btn" aria-label="Edit rotation" title="Toggle_Button — click toggles Selected. Functional effect (edit mode) not defined in Figma">
+                        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M14.5356 3.8076C15.7071 2.63603 17.6066 2.63603 18.7782 3.8076L20.1924 5.22182C21.364 6.39339 21.364 8.29289 20.1924 9.46446L9.7999 19.857C9.6603 19.9966 9.4825 20.0917 9.28891 20.1304L3.98561 21.1911C3.28589 21.331 2.66897 20.7141 2.80892 20.0144L3.86958 14.7111C3.90829 14.5175 4.00345 14.3397 4.14305 14.2001L14.5356 3.8076ZM17.364 5.22182L18.7782 6.63603C19.1687 7.02656 19.1687 7.65972 18.7782 8.05024L17.364 9.46446L14.5356 6.63603L15.9498 5.22182C16.3403 4.83129 16.9735 4.83129 17.364 5.22182ZM13.1213 8.05025L5.77136 15.4002L5.06425 18.9358L8.59978 18.2287L15.9498 10.8787L13.1213 8.05025Z"/></svg>
+                      </button>
+                    </span>
+                  </div>
+                </div>
+                <div class="properties">
+                  <div class="field"><div class="input"><span class="axis">X</span><input class="val" value="0°" /></div></div>
+                  <div class="field"><div class="input"><span class="axis">Y</span><input class="val" value="0°" /></div></div>
+                  <div class="field"><div class="input"><span class="axis">Z</span><input class="val" value="0°" /></div></div>
+                </div>
+              </div>
+
+              <!-- Buttons -->
+              <div class="buttons">
+                <button class="btn btn-secondary">Cancel</button>
+                <button class="btn btn-primary">Save changes</button>
+              </div>
+
+              <!-- Notification (Info) -->
+              <div class="notif-row" id="notifRow">
+                <div class="notification">
+                  <div class="notif-content">
+                    <div class="notif-left">
+                      <span class="notif-icon">
+                        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M12 10C12.5523 10 13 10.4477 13 11V16.0009C13 16.5532 12.5523 17.0009 12 17.0009C11.4477 17.0009 11 16.5532 11 16.0009V11C11 10.4477 11.4477 10 12 10Z"/><path d="M13 8C13 8.55228 12.5523 9 12 9C11.4477 9 11 8.55228 11 8C11 7.44772 11.4477 7 12 7C12.5523 7 13 7.44772 13 8Z"/></svg>
+                      </span>
+                      <span class="notif-text">Switch between Position and Rotation by using the (W) and (E) keyboard shortcuts </span>
+                    </div>
+                    <button class="notif-close" id="notifClose" aria-label="Dismiss">
+                      <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M16.9497 18.364C17.3403 18.7545 17.9734 18.7545 18.364 18.364C18.7545 17.9734 18.7545 17.3403 18.364 16.9497L13.4142 12L18.364 7.05025C18.7545 6.65973 18.7545 6.02656 18.364 5.63604C17.9734 5.24552 17.3403 5.24552 16.9497 5.63604L12 10.5858L7.05025 5.63604C6.65972 5.24552 6.02656 5.24552 5.63603 5.63604C5.24551 6.02656 5.24551 6.65973 5.63603 7.05025L10.5858 12L5.63603 16.9497C5.24551 17.3403 5.24551 17.9734 5.63603 18.364C6.02656 18.7545 6.65972 18.7545 7.05025 18.364L12 13.4142L16.9497 18.364Z"/></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="stage-caption">Subcomponents: PanelHeader · Separator · Section · TextField ×6 · Button ×2 · Notification (Info). Borders verified: panel <b>outside</b>, inputs/buttons/notification <b>inside</b>.</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = id => document.getElementById(id);
+    const ctlTitle = $('ctlTitle'), ctlSubtitle = $('ctlSubtitle'),
+          ctlShowSubtitle = $('ctlShowSubtitle'), ctlShowNotif = $('ctlShowNotif'),
+          ctlFieldState = $('ctlFieldState'), ctlBtnDisabled = $('ctlBtnDisabled');
+    const panelTitle = $('panelTitle'), panelSubtitle = $('panelSubtitle'),
+          notifRow = $('notifRow');
+
+    function render() {
+      panelTitle.textContent = ctlTitle.value;
+      panelSubtitle.textContent = ctlSubtitle.value;
+      panelSubtitle.style.display = ctlShowSubtitle.checked ? '' : 'none';
+      notifRow.classList.toggle('hidden', !ctlShowNotif.checked);
+
+      // TextField state (Active / Error / Desactivate) applied to every X/Y/Z input
+      const st = ctlFieldState.value;
+      document.querySelectorAll('.input').forEach(inp => {
+        inp.classList.toggle('is-active', st === 'active');
+        inp.classList.toggle('is-error', st === 'error');
+        inp.classList.toggle('is-disabled', st === 'disabled');
+        inp.querySelector('.val').disabled = (st === 'disabled');
+      });
+      // Button Disabled state on Cancel + Save
+      document.querySelectorAll('.buttons .btn').forEach(b => { b.disabled = ctlBtnDisabled.checked; });
+    }
+    [ctlTitle, ctlSubtitle, ctlShowSubtitle, ctlShowNotif, ctlFieldState, ctlBtnDisabled].forEach(c => {
+      c.addEventListener('input', render); c.addEventListener('change', render);
+    });
+    // Notification close hides it and syncs the toggle (consistent with the Notification component)
+    $('notifClose').addEventListener('click', () => { ctlShowNotif.checked = false; render(); });
+    // Toggle_Button instances flip their Selected state on click (faithful to the component)
+    document.querySelectorAll('.toggle-btn').forEach(b =>
+      b.addEventListener('click', () => b.classList.toggle('selected')));
+    render();
+  </script>
+</body>
+</html>

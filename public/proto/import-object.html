@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Import object — Popup</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@700,400&display=swap" rel="stylesheet" />
+<style>
+  /* ---- Tokens (Figma: Unity UI Toolkit | Design System, node 507:1045) ---- */
+  :root {
+    --text-default:#101b31; --text-subtle:#525c76; --text-button:#ffffff;
+    --surface-default:#ffffff; --surface-subtle:#fafafb; --surface-muted:#eeeff2;
+    --border-default:#e2e4e8; --brand-primary:#2f4de4;
+    --tag-bg:#e0e5ff; --tag-text:#5465fc;
+    --font-primary:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;
+    --font-secondary:'Satoshi','Inter',sans-serif;
+    --fs-lg:18px; --fs-md:16px; --fs-sm:14px; --fs-body-sm:12px;
+    --space-2xs:4px; --space-xs:8px; --space-sm:12px; --space-md:16px; --space-lg:24px;
+    --radius-md:8px; --radius-xl:16px;
+    /* Popup Shadow token = two layers */
+    --popup-shadow: 0px 20px 48px -8px rgba(0,0,0,0.05), 0px 5px 14px -4px rgba(0,0,0,0.2);
+    /* Toggle pointer shadow (Z-index E3) */
+    --pointer-shadow: 0px 4px 5px -1px rgba(0,0,0,0.1);
+    --page-bg:#eef1f6;
+  }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; }
+  body {
+    font-family:var(--font-primary); background:var(--page-bg); color:var(--text-default);
+    min-height:100vh; display:flex; align-items:center; justify-content:center; padding:40px 24px;
+  }
+
+  /* ===================== Card / Modal ===================== */
+  .card {
+    width:550px; max-width:100%;
+    background:var(--surface-default);
+    border-radius:var(--radius-xl);
+    box-shadow:var(--popup-shadow);
+    padding:var(--space-lg);
+    display:flex; flex-direction:column; gap:var(--space-lg);
+  }
+
+  /* ---- Header ---- */
+  .header {
+    display:flex; align-items:center; justify-content:space-between;
+    padding-bottom:var(--space-md);
+    /* Divider is the header's INSIDE bottom stroke (header frame = 56px incl. it). A real
+       border-bottom would add 1px (→57) and shift the whole modal down — use an inset shadow. */
+    box-shadow:inset 0 -1px 0 var(--border-default);
+  }
+  .title { font-family:var(--font-secondary); font-weight:700; font-size:var(--fs-lg); line-height:normal; color:var(--text-default); }
+  /* Popups/Close button (128:689): Idle bg surface-subtle, circular; Hover/OnPress = black 10%/25% overlay */
+  .close-btn {
+    flex-shrink:0; border:none; cursor:pointer; padding:var(--space-xs);
+    background-color:var(--surface-subtle); border-radius:32px;
+    display:flex; align-items:center; justify-content:center;
+    color:var(--text-subtle); /* GAP: close-icon color not bound to a token; using text-subtle (matches render) */
+  }
+  .close-btn svg { display:block; width:24px; height:24px; }
+  .close-btn:hover  { background-image:linear-gradient(rgba(0,0,0,.10),rgba(0,0,0,.10)); }
+  .close-btn:active { background-image:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)); }
+  .close-btn:focus-visible { outline:2px solid var(--brand-primary); outline-offset:2px; } /* GAP: no focus state defined in Figma — a11y addition */
+
+  /* ---- Generic labels ---- */
+  .label-md { font-family:var(--font-primary); font-weight:500; font-size:var(--fs-sm); line-height:normal; color:var(--text-default); }
+
+  .section { display:flex; flex-direction:column; gap:var(--space-xs); }
+
+  /* ---- Dropdown (Forms/Dropdown 34:4284) ---- */
+  .dropdown {
+    display:flex; align-items:center; gap:var(--space-xs);
+    background:var(--surface-default);
+    box-shadow:inset 0 0 0 1px var(--border-default); /* 1px INSIDE border */
+    border-radius:var(--radius-md); padding:var(--space-sm);
+    cursor:pointer; user-select:none;
+  }
+  .dropdown .dd-value { flex:1 0 0; min-width:0; font-family:var(--font-primary); font-weight:500; font-size:var(--fs-sm); line-height:normal; color:var(--text-default); }
+  .dropdown .dd-chevron { flex-shrink:0; width:16px; height:16px; color:var(--text-subtle); display:flex; }
+  .dropdown .dd-chevron svg { display:block; width:16px; height:16px; transition:transform .18s ease; }
+  .dropdown:focus-within, .dropdown.is-open { box-shadow:inset 0 0 0 1px var(--brand-primary); } /* Active/focus → brand border */
+  .dropdown.is-open .dd-chevron svg { transform:rotate(180deg); }
+  /* GAP: this node only contains the closed Dropdown field. The open menu (Forms/Dropdown/Drop/Item 34:6680)
+     is a separate component not present here — open/menu behavior is not defined in 507:1045. */
+
+  /* ---- Content section ---- */
+  .content { display:flex; flex-direction:column; gap:var(--space-2xs); }
+  .row-head { display:flex; align-items:center; gap:var(--space-xs); }
+  /* Tag (Beta) is present in the design but set to opacity 0 (hidden). Reproduced faithfully. */
+  .tag { opacity:0; background:var(--tag-bg); color:var(--tag-text); font-family:var(--font-primary); font-weight:600; font-size:11px; line-height:15px; letter-spacing:-0.11px; padding:4px 8px; border-radius:8px; }
+
+  /* ---- Forms/Toggle switch (12:191) ---- */
+  .toggle-row { display:flex; align-items:center; gap:var(--space-xs); padding:var(--space-2xs); }
+  .switch {
+    flex-shrink:0; width:40px; height:24px; border:none; background:none; padding:0; position:relative; cursor:pointer;
+  }
+  .switch .back { position:absolute; left:50%; top:50%; transform:translate(-50%,-50%); width:36px; height:20px; border-radius:32px; background:var(--border-default); transition:background .18s ease; }
+  .switch .dot  { position:absolute; top:50%; left:calc(50% - 8px); transform:translate(-50%,-50%); width:14px; height:14px; border-radius:20px; background:#fff; box-shadow:var(--pointer-shadow); transition:left .18s ease; }
+  .switch[aria-checked="true"] .back { background:var(--brand-primary); }
+  .switch[aria-checked="true"] .dot  { left:calc(50% + 8px); }
+  .switch:focus-visible { outline:2px solid var(--brand-primary); outline-offset:2px; border-radius:32px; } /* Toggle has a Focus variant (12:210) */
+  .toggle-label { font-family:var(--font-primary); font-weight:500; font-size:var(--fs-sm); line-height:normal; color:var(--text-subtle); white-space:nowrap; }
+  .info { flex-shrink:0; width:14px; height:14px; color:var(--text-subtle); display:flex; }
+  .info svg { display:block; width:14px; height:14px; }
+  /* GAP: Forms/Toggle also defines Disabled ON, Disabled OFF, and Focus variants (12:204/499:40/12:210)
+     not wired here — only ON/OFF are used in this modal. */
+
+  .row3 { display:flex; align-items:center; gap:var(--space-md); }
+
+  /* ---- Slider (Forms/Slider 33:2297) — active #2f4de4, inactive #e2e4e8, 12px handle ---- */
+  .slider { width:102px; height:32px; -webkit-appearance:none; appearance:none; background:transparent; cursor:pointer; }
+  .slider:focus { outline:none; }
+  .slider::-webkit-slider-runnable-track { height:4px; border-radius:2px; background:var(--slider-fill,var(--border-default)); }
+  .slider::-moz-range-track { height:4px; border-radius:2px; background:var(--border-default); }
+  .slider::-moz-range-progress { height:4px; border-radius:2px; background:var(--brand-primary); }
+  .slider::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:12px; height:12px; border-radius:50%; background:var(--brand-primary); margin-top:-4px; }
+  .slider::-moz-range-thumb { width:12px; height:12px; border:none; border-radius:50%; background:var(--brand-primary); }
+  /* GAP: slider handle exact treatment + hover/drag states come from image assets in Figma (not tokens);
+     handle reproduced as a 12px brand circle. Forms/Slider 33:2297 holds the full states if needed. */
+
+  /* ---- Dashboard/Input Field (4592:30111) — the "0.5" number field ---- */
+  .num-field { width:52px; flex-shrink:0; }
+  .num-field .num-input {
+    width:100%; height:40px; box-shadow:inset 0 0 0 1px var(--border-default); border:none; border-radius:var(--radius-md);
+    background:var(--surface-default); padding:0 15px; font-family:var(--font-primary); font-weight:500; font-size:var(--fs-body-sm); line-height:normal; color:var(--text-subtle); outline:none;
+  }
+  .num-field .num-input:focus { box-shadow:inset 0 0 0 1px var(--brand-primary); color:var(--text-default); }
+
+  /* ---- Footer (Button set 11:236: Secondary + Primary) ---- */
+  .footer { display:flex; align-items:center; justify-content:flex-end; gap:var(--space-md); }
+  .btn { height:40px; display:inline-flex; align-items:center; justify-content:center; gap:var(--space-2xs); padding:var(--space-xs) var(--space-md); border-radius:var(--radius-md); border:none; cursor:pointer; font-family:var(--font-secondary); font-weight:700; font-size:var(--fs-md); line-height:normal; }
+  .btn-secondary { background-color:var(--surface-subtle); color:var(--text-default); box-shadow:inset 0 0 0 2px var(--border-default); }
+  .btn-secondary:hover  { background-image:linear-gradient(rgba(0,0,0,.10),rgba(0,0,0,.10)); color:#283246; }
+  .btn-secondary:active { background-image:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)); color:var(--text-default); }
+  .btn-secondary:disabled { background-color:var(--surface-muted); background-image:none; box-shadow:none; color:#cacdd5; cursor:not-allowed; }
+  .btn-primary { background-color:var(--brand-primary); color:var(--text-button); }
+  .btn-primary:hover  { background-image:linear-gradient(rgba(0,0,0,.10),rgba(0,0,0,.10)); }
+  .btn-primary:active { background-image:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,.25)); }
+  .btn-primary:disabled { background-color:var(--surface-muted); background-image:none; color:#cacdd5; cursor:not-allowed; }
+  .btn:focus-visible { outline:2px solid var(--brand-primary); outline-offset:2px; } /* GAP: no focus state in Figma — a11y addition */
+</style>
+</head>
+<body>
+  <div class="card" role="dialog" aria-label="Importing FileName_9742748343.fbx">
+    <!-- Header -->
+    <div class="header">
+      <div class="title">Importing FileName_9742748343.fbx</div>
+      <button class="close-btn" aria-label="Close">
+        <svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path d="M16.9497 18.364C17.3403 18.7545 17.9734 18.7545 18.364 18.364C18.7545 17.9734 18.7545 17.3403 18.364 16.9497L13.4142 12L18.364 7.05025C18.7545 6.65973 18.7545 6.02656 18.364 5.63604C17.9734 5.24552 17.3403 5.24552 16.9497 5.63604L12 10.5858L7.05025 5.63604C6.65972 5.24552 6.02656 5.24552 5.63603 5.63604C5.24551 6.02656 5.24551 6.65973 5.63603 7.05025L10.5858 12L5.63603 16.9497C5.24551 17.3403 5.24551 17.9734 5.63603 18.364C6.02656 18.7545 6.65972 18.7545 7.05025 18.364L12 13.4142L16.9497 18.364Z"/></svg>
+      </button>
+    </div>
+
+    <!-- Import to selected steps -->
+    <div class="section">
+      <div class="label-md">Import to selected steps</div>
+      <div class="dropdown" id="dropdown" role="button" tabindex="0" aria-haspopup="listbox">
+        <span class="dd-value">All steps</span>
+        <span class="dd-chevron"><svg viewBox="0 0 16 16" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M3.29289 5.29289C3.68342 4.90237 4.31658 4.90237 4.70711 5.29289L8 8.58579L11.2929 5.29289C11.6834 4.90237 12.3166 4.90237 12.7071 5.29289C13.0976 5.68342 13.0976 6.31658 12.7071 6.70711L8.70711 10.7071C8.31658 11.0976 7.68342 11.0976 7.29289 10.7071L3.29289 6.70711C2.90237 6.31658 2.90237 5.68342 3.29289 5.29289Z"/></svg></span>
+      </div>
+    </div>
+
+    <!-- Content: Optimization settings -->
+    <div class="content">
+      <div class="row-head">
+        <span class="label-md">Optimization settings</span>
+        <span class="tag">Beta</span>
+      </div>
+
+      <div class="toggle-row">
+        <button class="switch" role="switch" aria-checked="false" aria-label="Auto-optimize large files"><span class="back"></span><span class="dot"></span></button>
+        <span class="toggle-label">Auto-optimize large files</span>
+        <span class="info" data-info>ICON</span>
+      </div>
+
+      <div class="toggle-row">
+        <button class="switch" role="switch" aria-checked="true" aria-label="Merge similar objects in hierarchy"><span class="back"></span><span class="dot"></span></button>
+        <span class="toggle-label">Merge similar objects in hierarchy</span>
+        <span class="info" data-info>ICON</span>
+      </div>
+
+      <div class="row3">
+        <div class="toggle-row">
+          <button class="switch" role="switch" aria-checked="true" aria-label="Decimate geometry"><span class="back"></span><span class="dot"></span></button>
+          <span class="toggle-label">Decimate geometry</span>
+          <span class="info" data-info>ICON</span>
+        </div>
+        <input type="range" class="slider" id="slider" min="0" max="1" step="0.01" value="0.5" aria-label="Decimate geometry amount" />
+        <div class="num-field"><input class="num-input" id="numInput" value="0.5" inputmode="decimal" aria-label="Decimate value" /></div>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <div class="footer">
+      <button class="btn btn-secondary">Cancel</button>
+      <button class="btn btn-primary">Import</button>
+    </div>
+  </div>
+
+  <script>
+    const INFO_SVG = `<svg viewBox="0 0 24 24" fill="currentColor" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 20C16.4183 20 20 16.4183 20 12C20 7.58172 16.4183 4 12 4C7.58172 4 4 7.58172 4 12C4 16.4183 7.58172 20 12 20ZM12 22C17.5228 22 22 17.5228 22 12C22 6.47715 17.5228 2 12 2C6.47715 2 2 6.47715 2 12C2 17.5228 6.47715 22 12 22Z"/><path fill-rule="evenodd" clip-rule="evenodd" d="M12 10C12.5523 10 13 10.4477 13 11V16.0009C13 16.5532 12.5523 17.0009 12 17.0009C11.4477 17.0009 11 16.5532 11 16.0009V11C11 10.4477 11.4477 10 12 10Z"/><path d="M13 8C13 8.55228 12.5523 9 12 9C11.4477 9 11 8.55228 11 8C11 7.44772 11.4477 7 12 7C12.5523 7 13 7.44772 13 8Z"/></svg>`;
+    document.querySelectorAll('[data-info]').forEach(s => s.innerHTML = INFO_SVG);
+
+    // Toggles flip ON/OFF (the design's Type=ON / Type=OFF variants)
+    document.querySelectorAll('.switch').forEach(sw =>
+      sw.addEventListener('click', e => { e.preventDefault(); sw.setAttribute('aria-checked', sw.getAttribute('aria-checked') !== 'true'); }));
+
+    // Dropdown open/close (visual only — menu content not defined in this node, see GAP)
+    const dd = document.getElementById('dropdown');
+    dd.addEventListener('click', () => dd.classList.toggle('is-open'));
+    dd.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); dd.classList.toggle('is-open'); } });
+
+    // Slider ↔ number input sync, with the brand active-fill (WebKit needs a gradient driven by value)
+    const slider = document.getElementById('slider'), num = document.getElementById('numInput');
+    function paint(v) {
+      const pct = (v - slider.min) / (slider.max - slider.min) * 100;
+      slider.style.setProperty('--slider-fill', `linear-gradient(90deg, var(--brand-primary) ${pct}%, var(--border-default) ${pct}%)`);
+    }
+    slider.addEventListener('input', () => { num.value = (+slider.value).toFixed(2).replace(/\.?0+$/,'') || '0'; paint(slider.value); });
+    num.addEventListener('change', () => { let v = parseFloat(num.value); if (isNaN(v)) v = 0; v = Math.min(1, Math.max(0, v)); slider.value = v; num.value = v; paint(v); });
+    paint(slider.value);
+  </script>
+</body>
+</html>

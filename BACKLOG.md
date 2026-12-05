@@ -20,3 +20,7 @@
 - The skills tiles for systems, AI, code, motion, writing and team use small drawn pictures. Real artefacts (a Lottie file, a Figma screenshot, a Help Center article) would be stronger.
 - The Vision Pro room is drawn with gradients. A real blurred room photo would look closer to the device.
 - Every picture is JigSpace product content (engine, ventilator, F1 car), which still reads as selling the product. To show Jules instead: his own artefacts (Figma files, rule documents, prototypes, sketches, before and after), and any work outside JigSpace. Needs material from Jules.
+- Version B: the prototypes in `public/proto/` load Three.js and the Inter font from public CDNs (cdnjs, jsDelivr, Google Fonts, Fontshare). Bundle them locally before the site goes live.
+- Version B: the live prototype needs a mouse (right-click) and is tiny on a phone. On touch screens show a short recording or a tap-through instead.
+- Version B was only polished on the Web surface. Check the iPhone, Vision Pro and Desktop surfaces if B is chosen.
+- Version B: the six small prototype previews each run live, which is heavy. Swap for screenshots that load the prototype on click if the page feels slow.

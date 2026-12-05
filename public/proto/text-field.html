@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Text Field — UIToolkit Components</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<style>
+  /* ============================================================
+     Design tokens — extracted verbatim from Figma
+     (get_variable_defs on node 10:1447)
+     ============================================================ */
+  :root {
+    /* Colours */
+    --text-subtle:      #525c76;
+    --text-disabled:    #cacdd5;
+    --text-default:     #101b31;
+    --surface-default:  #ffffff;
+    --surface-subtle:   #fafafb;
+    --border-default:   #e2e4e8;
+    --brand-primary:    #2f4de4;
+    --brand-subtle:     #2f4de41a; /* brand @ 10% — hover overlay */
+    --success-primary:  #0ca977;
+    --error-primary:    #f0433d;
+
+    /* Typography */
+    --font-primary: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+    --font-size-xs: 12px;  /* label / hint  */
+    --font-size-sm: 14px;  /* input text    */
+
+    /* Spacing */
+    --space-3xs: 2px;
+    --space-2xs: 4px;
+    --space-xs:  8px;
+    --space-sm:  12px;
+    --space-md:  16px;
+
+    /* Radius */
+    --radius-md: 8px;
+  }
+
+  /* ---- page chrome (not part of the component) ---- */
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: var(--font-primary);
+    background: #f4f5f7;
+    color: var(--text-default);
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    display: flex;
+    gap: 48px;
+    align-items: flex-start;
+    padding: 48px;
+    flex-wrap: wrap;
+  }
+  .stage {
+    background: #fff;
+    border: 1px solid var(--border-default);
+    border-radius: 16px;
+    padding: 32px;
+  }
+  .stage-inner { width: 240px; }          /* documentation frame width */
+  .stage h2, .controls h2 {
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .02em;
+    text-transform: uppercase;
+    color: #8a90a0;
+    margin: 0 0 20px;
+  }
+
+  /* ---- controls panel ---- */
+  .controls {
+    background: #fff;
+    border: 1px solid var(--border-default);
+    border-radius: 16px;
+    padding: 32px;
+    width: 300px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .ctrl { display: flex; flex-direction: column; gap: 6px; }
+  .ctrl label { font-size: 12px; font-weight: 600; color: var(--text-subtle); }
+  .ctrl select, .ctrl input[type="text"] {
+    font-family: var(--font-primary);
+    font-size: 14px;
+    padding: 8px 10px;
+    border: 1px solid var(--border-default);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--text-default);
+  }
+  .ctrl.row { flex-direction: row; align-items: center; gap: 10px; }
+  .ctrl.row label { font-weight: 500; color: var(--text-default); }
+  .ctrl.row input[type="checkbox"] { width: 16px; height: 16px; accent-color: var(--brand-primary); }
+  .ctrl.disabled { opacity: .4; pointer-events: none; }
+
+  /* ============================================================
+     Text Field component
+     ============================================================ */
+  .tf {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);          /* 8px */
+    width: 100%;                   /* component fills its container (Figma: Fill width) */
+    align-items: flex-start;
+  }
+
+  /* Label row */
+  .tf-label {
+    display: flex;
+    gap: var(--space-2xs);         /* 4px */
+    align-items: center;
+    width: 100%;
+  }
+  .tf-label-text {
+    font: 500 var(--font-size-xs)/normal var(--font-primary);
+    color: var(--text-subtle);
+    word-break: break-word;
+    white-space: nowrap;
+  }
+
+  /* Input row */
+  .tf-input {
+    display: flex;
+    gap: var(--space-xs);          /* 8px */
+    align-items: center;
+    width: 100%;
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    padding: var(--space-sm);      /* 12px (default state overrides horizontal) */
+    background: var(--surface-default);
+    /* INSIDE stroke (verified on 10:1447) — inset shadow keeps height at 40px */
+    box-shadow: inset 0 0 0 1px var(--border-default);
+  }
+  .tf-prop {
+    font: 500 var(--font-size-sm)/normal var(--font-primary);
+    color: var(--text-disabled);
+    height: 16px;
+    flex-shrink: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tf-text {
+    flex: 1 0 0;
+    min-width: 0;
+    height: 16px;
+    font: 500 var(--font-size-sm)/16px var(--font-primary);
+    color: var(--text-disabled);   /* default/placeholder colour; overridden per state */
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tf-icon { width: 16px; height: 16px; flex-shrink: 0; display: block; }
+  .tf-icon svg { display: block; width: 100%; height: 100%; }
+
+  /* Hint row */
+  .tf-hint, .tf-error-hint {
+    display: flex;
+    gap: var(--space-3xs);         /* 2px */
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+  }
+  .tf-hint-text {
+    flex: 1 0 0;
+    min-width: 0;
+    font: 500 var(--font-size-xs)/normal var(--font-primary);
+    color: var(--text-subtle);
+    word-break: break-word;
+  }
+  .tf-error-hint .tf-hint-text { color: var(--error-primary); }
+
+  /* ---- per-state styling ---- */
+  /* Default: white bg, default border, WIDER horizontal padding (16px), placeholder text */
+  .tf[data-state="Default"] .tf-input { padding: var(--space-sm) var(--space-md); } /* 12px 16px */
+
+  /* Filled: white bg, default border, subtle text */
+  .tf[data-state="Filled"] .tf-text { color: var(--text-subtle); }
+
+  /* Hover: default border, brand-10% overlay over white */
+  .tf[data-state="Hover"] .tf-input {
+    background:
+      linear-gradient(90deg, var(--brand-subtle) 0%, var(--brand-subtle) 100%),
+      linear-gradient(90deg, var(--surface-default) 0%, var(--surface-default) 100%);
+  }
+  .tf[data-state="Hover"] .tf-text { color: var(--text-subtle); }
+
+  /* Active: white bg, brand border, dark (typed) text */
+  .tf[data-state="Active"] .tf-input { box-shadow: inset 0 0 0 1px var(--brand-primary); }
+  .tf[data-state="Active"] .tf-text  { color: var(--text-default); }
+
+  /* Success: white bg, success border, subtle text */
+  .tf[data-state="Success"] .tf-input { box-shadow: inset 0 0 0 1px var(--success-primary); }
+  .tf[data-state="Success"] .tf-text  { color: var(--text-subtle); }
+
+  /* Error: white bg, error border, subtle text + forced error hint */
+  .tf[data-state="Error"] .tf-input { box-shadow: inset 0 0 0 1px var(--error-primary); }
+  .tf[data-state="Error"] .tf-text  { color: var(--text-subtle); }
+
+  /* Disabled: subtle-surface bg, default border, disabled text */
+  .tf[data-state="Disabled"] .tf-input { background: var(--surface-subtle); }
+  .tf[data-state="Disabled"] .tf-text  { color: var(--text-disabled); }
+
+  /* icon tints */
+  .tf-info    { color: var(--text-subtle); }
+  .tf-check   { color: var(--success-primary); }
+  .tf[data-state="Error"] .tf-check { color: var(--error-primary); }
+  .tf-warning { color: var(--error-primary); }
+</style>
+</head>
+<body>
+  <div class="page">
+    <div class="stage">
+      <h2>Text Field</h2>
+      <div class="stage-inner" id="preview"></div>
+    </div>
+
+    <div class="controls">
+      <h2>Properties</h2>
+
+      <div class="ctrl">
+        <label for="c-state">State</label>
+        <select id="c-state">
+          <option>Default</option>
+          <option>Filled</option>
+          <option>Hover</option>
+          <option>Active</option>
+          <option>Success</option>
+          <option>Error</option>
+          <option>Disabled</option>
+        </select>
+      </div>
+
+      <div class="ctrl row">
+        <input type="checkbox" id="c-showLabel" checked />
+        <label for="c-showLabel">Show Label</label>
+      </div>
+      <div class="ctrl" id="wrap-label">
+        <label for="c-label">Label text</label>
+        <input type="text" id="c-label" value="Label" />
+      </div>
+      <div class="ctrl row" id="wrap-info">
+        <input type="checkbox" id="c-infoOnLabel" />
+        <label for="c-infoOnLabel">Info icon on label</label>
+      </div>
+
+      <div class="ctrl">
+        <label for="c-text">Text</label>
+        <input type="text" id="c-text" value="Input Text" />
+      </div>
+
+      <div class="ctrl row">
+        <input type="checkbox" id="c-showProperty" />
+        <label for="c-showProperty">Show Property</label>
+      </div>
+      <div class="ctrl" id="wrap-prop">
+        <label for="c-property">Property text</label>
+        <input type="text" id="c-property" value="X" />
+      </div>
+
+      <div class="ctrl row">
+        <input type="checkbox" id="c-showIcon" />
+        <label for="c-showIcon">Show Icon</label>
+      </div>
+
+      <div class="ctrl row" id="wrap-hint">
+        <input type="checkbox" id="c-showHint" />
+        <label for="c-showHint">Show Hint</label>
+      </div>
+    </div>
+  </div>
+
+<script>
+  /* ---- inline icon SVGs (extracted from Figma, tinted via currentColor) ---- */
+  const ICONS = {
+    info: '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 13.3333C10.9455 13.3333 13.3333 10.9455 13.3333 8C13.3333 5.05448 10.9455 2.66667 8 2.66667C5.05448 2.66667 2.66667 5.05448 2.66667 8C2.66667 10.9455 5.05448 13.3333 8 13.3333ZM8 14.6667C11.6819 14.6667 14.6667 11.6819 14.6667 8C14.6667 4.3181 11.6819 1.33333 8 1.33333C4.3181 1.33333 1.33333 4.3181 1.33333 8C1.33333 11.6819 4.3181 14.6667 8 14.6667Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M8 6.66667C8.36819 6.66667 8.66667 6.96514 8.66667 7.33333V10.6673C8.66667 11.0354 8.36819 11.3339 8 11.3339C7.63181 11.3339 7.33333 11.0354 7.33333 10.6673V7.33333C7.33333 6.96514 7.63181 6.66667 8 6.66667Z" fill="currentColor"/><path d="M8.66667 5.33333C8.66667 5.70152 8.36819 6 8 6C7.63181 6 7.33333 5.70152 7.33333 5.33333C7.33333 4.96514 7.63181 4.66667 8 4.66667C8.36819 4.66667 8.66667 4.96514 8.66667 5.33333Z" fill="currentColor"/></svg>',
+    check: '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M8.00033 1.33333C11.6821 1.33351 14.6663 4.31854 14.6663 8.00033C14.6662 11.682 11.682 14.6662 8.00033 14.6663C4.31854 14.6663 1.33351 11.6821 1.33333 8.00033C1.33333 4.31843 4.31843 1.33333 8.00033 1.33333ZM7.05794 9.21908L5.17122 7.33333L4.22884 8.27572L7.05794 11.1038L11.7708 6.38997L10.8285 5.44759L7.05794 9.21908Z" fill="currentColor"/></svg>',
+    warning: '<svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M8 9.99999C8.36819 9.99999 8.66667 9.70152 8.66667 9.33333V6C8.66667 5.63181 8.36819 5.33333 8 5.33333C7.63181 5.33333 7.33333 5.63181 7.33333 6V9.33333C7.33333 9.70152 7.63181 9.99999 8 9.99999Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M13.1159 11.6699L8.57921 3.70928C8.32345 3.2605 7.67653 3.2605 7.42078 3.70927L2.88414 11.6699C2.63086 12.1143 2.95182 12.6667 3.46335 12.6667H12.5367C13.0482 12.6667 13.3691 12.1143 13.1159 11.6699ZM9.73763 3.0491C8.97038 1.70278 7.0296 1.70278 6.26235 3.04911L1.72571 11.0097C0.965884 12.343 1.92874 14 3.46335 14H12.5367C14.0713 14 15.0341 12.343 14.2743 11.0097L9.73763 3.0491Z" fill="currentColor"/><path d="M8.66667 11.3333C8.66667 11.7015 8.36819 12 8 12C7.63181 12 7.33333 11.7015 7.33333 11.3333C7.33333 10.9651 7.63181 10.6667 8 10.6667C8.36819 10.6667 8.66667 10.9651 8.66667 11.3333Z" fill="currentColor"/></svg>'
+  };
+
+  const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+  /* Renders the Text Field from props — mirrors the Figma component's per-state logic */
+  function renderTextField(p) {
+    const isError = p.state === "Error";
+    const parts = [];
+
+    // Label
+    if (p.showLabel) {
+      let lbl = `<span class="tf-label-text">${esc(p.label)}</span>`;
+      if (p.infoOnLabel) lbl += `<span class="tf-icon tf-info">${ICONS.info}</span>`;
+      parts.push(`<div class="tf-label">${lbl}</div>`);
+    }
+
+    // Input row — order: property, text, icon (per Figma)
+    let inner = "";
+    if (p.showProperty) inner += `<span class="tf-prop">${esc(p.property)}</span>`;
+    inner += `<span class="tf-text">${esc(p.text)}</span>`;
+    if (p.showIcon) inner += `<span class="tf-icon tf-check">${ICONS.check}</span>`;
+    parts.push(`<div class="tf-input">${inner}</div>`);
+
+    // Hint — Error forces its own hint; otherwise controlled by showHint (not shown on Error)
+    if (isError) {
+      parts.push(`<div class="tf-error-hint"><span class="tf-icon tf-warning">${ICONS.warning}</span><span class="tf-hint-text">Hint Text</span></div>`);
+    } else if (p.showHint) {
+      parts.push(`<div class="tf-hint"><span class="tf-hint-text">Hint Text</span></div>`);
+    }
+
+    return `<div class="tf" data-state="${p.state}">${parts.join("")}</div>`;
+  }
+
+  // ---- wire controls ----
+  const $ = (id) => document.getElementById(id);
+  const preview = $("preview");
+
+  function readProps() {
+    return {
+      state:       $("c-state").value,
+      showLabel:   $("c-showLabel").checked,
+      label:       $("c-label").value,
+      infoOnLabel: $("c-infoOnLabel").checked,
+      text:        $("c-text").value,
+      showProperty:$("c-showProperty").checked,
+      property:    $("c-property").value,
+      showIcon:    $("c-showIcon").checked,
+      showHint:    $("c-showHint").checked,
+    };
+  }
+
+  function update() {
+    const p = readProps();
+    preview.innerHTML = renderTextField(p);
+
+    // Mirror Figma's conditional control availability
+    $("wrap-label").classList.toggle("disabled", !p.showLabel);
+    $("wrap-info").classList.toggle("disabled", !p.showLabel);
+    $("wrap-prop").classList.toggle("disabled", !p.showProperty);
+    // Error state forces the error hint, so the generic Show Hint control is inert
+    $("wrap-hint").classList.toggle("disabled", p.state === "Error");
+  }
+
+  document.querySelectorAll("select, input").forEach(el => {
+    el.addEventListener("input", update);
+    el.addEventListener("change", update);
+  });
+  update();
+</script>
+</body>
+</html>

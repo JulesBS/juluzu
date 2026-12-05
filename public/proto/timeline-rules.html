@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Timeline Component - UX Specification</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            font-size: 11pt;
+            line-height: 1.5;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 40px;
+            color: #1a1a1a;
+        }
+        h1 {
+            font-size: 24pt;
+            color: #1a73e8;
+            border-bottom: 2px solid #1a73e8;
+            padding-bottom: 8px;
+        }
+        h2 {
+            font-size: 16pt;
+            color: #1a73e8;
+            margin-top: 32px;
+            border-bottom: 1px solid #dadce0;
+            padding-bottom: 4px;
+        }
+        h3 {
+            font-size: 12pt;
+            color: #202124;
+            margin-top: 20px;
+        }
+        table {
+            border-collapse: collapse;
+            width: 100%;
+            margin: 16px 0;
+        }
+        th, td {
+            border: 1px solid #dadce0;
+            padding: 8px 12px;
+            text-align: left;
+        }
+        th {
+            background-color: #f1f3f4;
+            font-weight: bold;
+        }
+        tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        code {
+            background-color: #f1f3f4;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: 'Roboto Mono', monospace;
+            font-size: 10pt;
+        }
+        .note {
+            background-color: #e8f0fe;
+            border-left: 4px solid #1a73e8;
+            padding: 12px 16px;
+            margin: 16px 0;
+        }
+        .warning {
+            background-color: #fef7e0;
+            border-left: 4px solid #f9ab00;
+            padding: 12px 16px;
+            margin: 16px 0;
+        }
+        ul, ol {
+            margin: 8px 0;
+            padding-left: 24px;
+        }
+        li {
+            margin: 4px 0;
+        }
+        hr {
+            border: none;
+            border-top: 1px solid #dadce0;
+            margin: 32px 0;
+        }
+        .toc {
+            background-color: #f8f9fa;
+            padding: 16px 24px;
+            border-radius: 8px;
+            margin: 24px 0;
+        }
+        .toc ol {
+            margin: 0;
+            padding-left: 20px;
+        }
+        .color-swatch {
+            display: inline-block;
+            width: 16px;
+            height: 16px;
+            border-radius: 2px;
+            vertical-align: middle;
+            margin-right: 8px;
+            border: 1px solid #dadce0;
+        }
+    </style>
+</head>
+<body>
+
+<h1>Timeline Component - UX Specification</h1>
+<p>This document defines the complete UX rules and specifications for the Jig Step Timeline component.</p>
+
+<div class="toc">
+    <strong>Table of Contents</strong>
+    <ol>
+        <li>Overview</li>
+        <li>Timeline Modes</li>
+        <li>Step Tiles</li>
+        <li>Transition Handles</li>
+        <li>Animation Groups</li>
+        <li>Selection Model</li>
+        <li>Multi-Selection</li>
+        <li>Autoplay System</li>
+        <li>Wrap-Around Transition</li>
+        <li>Options Menu</li>
+        <li>Autoplay Settings Popup</li>
+        <li>Validation Rules</li>
+        <li>Visual Specifications</li>
+    </ol>
+</div>
+
+<hr>
+
+<h2>1. Overview</h2>
+<p>The timeline is a horizontal strip displaying all steps in a Jig. Users can navigate between steps, configure transitions, and create animation groups.</p>
+
+<h3>Key Concepts</h3>
+<ul>
+    <li><strong>Steps</strong>: Individual states/views in the Jig (numbered 1, 2, 3...)</li>
+    <li><strong>Transitions</strong>: Connections between steps defining how to advance</li>
+    <li><strong>Animation Groups</strong>: Consecutive steps that play together as a unit</li>
+</ul>
+
+<hr>
+
+<h2>2. Timeline Modes</h2>
+
+<h3>Default Mode</h3>
+<table>
+    <tr><th>Element</th><th>Behavior</th></tr>
+    <tr><td>Transition handles</td><td>Hidden</td></tr>
+    <tr><td>Animation groups</td><td>Subtle styling (light blue background, no label)</td></tr>
+    <tr><td>Step gap</td><td>8px between steps outside groups</td></tr>
+    <tr><td>Step gap in groups</td><td>4px between steps inside animation groups</td></tr>
+    <tr><td>Step click</td><td>Navigates to that step</td></tr>
+    <tr><td>Edit button</td><td>Shows pencil icon</td></tr>
+</table>
+
+<h3>Edit Mode</h3>
+<table>
+    <tr><th>Element</th><th>Behavior</th></tr>
+    <tr><td>Transition handles</td><td>Visible</td></tr>
+    <tr><td>Animation groups</td><td>Full blue wrapper with label below</td></tr>
+    <tr><td>Step gap</td><td>8px (handles appear between steps)</td></tr>
+    <tr><td>Options menu</td><td>Visible</td></tr>
+    <tr><td>Autoplay settings button</td><td>Visible</td></tr>
+    <tr><td>Edit button</td><td>Shows checkmark icon</td></tr>
+</table>
+
+<h3>Mode Transitions</h3>
+
+<p><strong>Entering Edit Mode:</strong></p>
+<ul>
+    <li>Click Edit toggle button (pencil icon)</li>
+    <li>Click any transition handle</li>
+</ul>
+
+<p><strong>Exiting Edit Mode:</strong></p>
+<ul>
+    <li>Click Edit toggle button (checkmark icon)</li>
+    <li>Click on 3D canvas</li>
+    <li>Press Escape key</li>
+</ul>
+
+<p><strong>On Exit - Clear:</strong></p>
+<ul>
+    <li>Selected transition</li>
+    <li>Selected animation</li>
+    <li>Focused transition</li>
+    <li>Multi-selected transitions</li>
+    <li>Options menu (close)</li>
+</ul>
+
+<hr>
+
+<h2>3. Step Tiles</h2>
+
+<h3>Visual States</h3>
+<table>
+    <tr><th>State</th><th>Appearance</th></tr>
+    <tr><td>Default</td><td>White background, subtle shadow</td></tr>
+    <tr><td>Focus</td><td>Blue border (full opacity), enhanced shadow</td></tr>
+    <tr><td>Multi-selected</td><td>Blue border (40% opacity)</td></tr>
+    <tr><td>Focus + Multi-selected</td><td>Focus style wins (full opacity)</td></tr>
+</table>
+
+<h3>Click Behaviors</h3>
+<table>
+    <tr><th>Action</th><th>Result</th></tr>
+    <tr><td>Click</td><td>Select only this step, clear multi-selection, navigate 3D view</td></tr>
+    <tr><td>Shift+Click</td><td>Extend selection from focus to clicked (range)</td></tr>
+    <tr><td>Cmd/Ctrl+Click</td><td>Toggle step in multi-selection, move focus to clicked</td></tr>
+</table>
+
+<h3>Focus Rules</h3>
+<ul>
+    <li>A step shows focus styling only when NO transition or animation is selected</li>
+    <li>Focus step is the "anchor" for Shift+Click range selection</li>
+    <li>There is always exactly one focus step (never none)</li>
+</ul>
+
+<hr>
+
+<h2>4. Transition Handles</h2>
+
+<h3>Shape Meanings</h3>
+<table>
+    <tr><th>Shape</th><th>Trigger Type</th><th>Meaning</th></tr>
+    <tr><td>Circle</td><td>Manual</td><td>User must click to advance</td></tr>
+    <tr><td>Triangle (pointing right)</td><td>Autoplay</td><td>Auto-advances after delay</td></tr>
+</table>
+
+<h3>Visual States</h3>
+<table>
+    <tr><th>State</th><th>Appearance</th></tr>
+    <tr><td>Idle (manual)</td><td>Small white circle</td></tr>
+    <tr><td>Idle (autoplay)</td><td>Small white triangle</td></tr>
+    <tr><td>Hover</td><td>Expands to rounded rectangle with arrow icon</td></tr>
+    <tr><td>Selected</td><td>Blue rounded rectangle with white arrow</td></tr>
+    <tr><td>Focus</td><td>Light blue background, blue arrow</td></tr>
+    <tr><td>Multi-selected</td><td>Light blue background (40% opacity)</td></tr>
+    <tr><td>Wrap-around</td><td>Dashed border, lighter background</td></tr>
+</table>
+
+<h3>Click Behaviors (Edit Mode Only)</h3>
+<table>
+    <tr><th>Action</th><th>Result</th></tr>
+    <tr><td>Click</td><td>Select this transition, show Transition panel</td></tr>
+    <tr><td>Shift+Click</td><td>Extend selection from focus transition to clicked</td></tr>
+    <tr><td>Cmd/Ctrl+Click</td><td>Toggle transition in multi-selection</td></tr>
+</table>
+
+<h3>Visibility Rules</h3>
+<ul>
+    <li>Hidden in Default mode</li>
+    <li>Visible in Edit mode</li>
+    <li>Clicking a handle when in Default mode auto-enters Edit mode</li>
+</ul>
+
+<hr>
+
+<h2>5. Animation Groups</h2>
+
+<h3>Visual Appearance</h3>
+
+<p><strong>Default Mode:</strong></p>
+<ul>
+    <li>Light blue background (12% opacity)</li>
+    <li>Rounded container</li>
+    <li>4px gap between steps</li>
+    <li>No label</li>
+</ul>
+
+<p><strong>Edit Mode:</strong></p>
+<ul>
+    <li>Stronger blue background (50% opacity)</li>
+    <li>Rounded container</li>
+    <li>No gap between steps (handles visible)</li>
+    <li>Label visible below group</li>
+    <li>Hover: 75% opacity background</li>
+    <li>Selected: 100% opacity (solid blue)</li>
+</ul>
+
+<h3>Labels</h3>
+<table>
+    <tr><th>Type</th><th>Icon</th><th>Label Text</th></tr>
+    <tr><td>Playthrough</td><td>Double arrow (→→)</td><td>"Playthrough"</td></tr>
+    <tr><td>Loop</td><td>Circular arrows</td><td>"Loop"</td></tr>
+    <tr><td>Boomerang</td><td>Bidirectional arrows (←→)</td><td>"Boomerang"</td></tr>
+</table>
+
+<h3>Animation Types</h3>
+<table>
+    <tr><th>Type</th><th>Behavior</th></tr>
+    <tr><td>Playthrough</td><td>Play once from start to end</td></tr>
+    <tr><td>Loop</td><td>Repeat N times (start → end, restart)</td></tr>
+    <tr><td>Boomerang</td><td>Ping-pong N times (start → end → start)</td></tr>
+</table>
+
+<h3>Selection</h3>
+<ul>
+    <li>Click on group background (not steps/handles) to select</li>
+    <li>Only works in Edit mode</li>
+    <li>Shows Animation Properties panel when selected</li>
+</ul>
+
+<h3>Internal Transitions</h3>
+<div class="note">
+    Transitions between steps within a group are <strong>always autoplay</strong>. Cannot change to manual. Panel shows disabled toggle with message: "Autoplay is controlled by the Animation"
+</div>
+
+<hr>
+
+<h2>6. Selection Model</h2>
+
+<h3>Mutual Exclusivity</h3>
+<p>Only ONE of these can be active at a time:</p>
+<ul>
+    <li>Step selection (single or multi)</li>
+    <li>Transition selection (single or multi)</li>
+    <li>Animation selection</li>
+</ul>
+
+<h3>Selection Priority for Panel Display</h3>
+<ol>
+    <li>Animation selected → Animation panel</li>
+    <li>Transition selected → Transition panel</li>
+    <li>Multiple transitions selected → Multi-Transition panel</li>
+    <li>Multiple steps selected → Step panel (multi-selection mode)</li>
+    <li>Default → Step panel for focus step</li>
+</ol>
+
+<h3>Clearing Rules</h3>
+
+<p><strong>When clicking a Step:</strong></p>
+<ul>
+    <li>Clears transition selection</li>
+    <li>Clears animation selection</li>
+    <li>Clears transition focus</li>
+    <li>Clears multi-selected transitions</li>
+</ul>
+
+<p><strong>When clicking a Transition:</strong></p>
+<ul>
+    <li>Clears multi-selected steps</li>
+    <li>Clears animation selection</li>
+</ul>
+
+<p><strong>When clicking an Animation:</strong></p>
+<ul>
+    <li>Clears multi-selected steps</li>
+    <li>Clears multi-selected transitions</li>
+    <li>Clears transition selection</li>
+</ul>
+
+<hr>
+
+<h2>7. Multi-Selection</h2>
+
+<h3>Model (Google Sheets Style)</h3>
+<ul>
+    <li><strong>Focus</strong>: The "anchor" item (full-color highlight)</li>
+    <li><strong>Multi-selected</strong>: Other items in selection (lighter highlight)</li>
+    <li>Focus is always part of multi-selection when multi-selection exists</li>
+</ul>
+
+<h3>Step Multi-Selection</h3>
+
+<p><strong>Shift+Click:</strong></p>
+<ol>
+    <li>Keep focus unchanged (anchor)</li>
+    <li>Select all steps from focus to clicked (inclusive)</li>
+    <li>Navigate to clicked step</li>
+</ol>
+
+<p><strong>Cmd/Ctrl+Click:</strong></p>
+<ol>
+    <li>If no multi-selection and clicking different step:
+        <ul><li>Create selection with [focus, clicked]</li></ul>
+    </li>
+    <li>If multi-selection exists:
+        <ul>
+            <li>Toggle clicked step in/out of selection</li>
+            <li>If removing focus, move focus to first remaining item</li>
+        </ul>
+    </li>
+    <li>Move focus to clicked step</li>
+</ol>
+
+<p><strong>Regular Click:</strong></p>
+<ul>
+    <li>Clear multi-selection</li>
+    <li>Set focus to clicked step</li>
+</ul>
+
+<h3>Transition Multi-Selection</h3>
+<p>Same logic as steps.</p>
+
+<h3>Creating Animation from Multi-Selection</h3>
+<p><strong>Requirements:</strong></p>
+<ul>
+    <li>2+ steps selected</li>
+    <li>All steps outside existing animations</li>
+    <li>Steps are contiguous (no gaps)</li>
+</ul>
+
+<p><strong>When valid:</strong></p>
+<ul>
+    <li>"+" button appears to create animation</li>
+    <li>Animation spans from first to last selected step</li>
+</ul>
+
+<hr>
+
+<h2>8. Autoplay System</h2>
+
+<h3>Trigger Types</h3>
+<table>
+    <tr><th>Trigger</th><th>Behavior</th></tr>
+    <tr><td>Manual</td><td>User must click Next or a step to advance</td></tr>
+    <tr><td>Autoplay</td><td>Automatically advances after configured delay</td></tr>
+</table>
+
+<h3>Autoplay Flow</h3>
+<div class="note">
+    Current Step → wait delay → animate to Next Step → check next transition → repeat if autoplay
+</div>
+
+<h3>Wrap-Around</h3>
+<ul>
+    <li>Last step can autoplay back to first step</li>
+    <li>Creates continuous loop when all transitions are autoplay</li>
+</ul>
+
+<h3>Playback Behavior</h3>
+<ul>
+    <li>Autoplay begins automatically when entering a step with autoplay trigger</li>
+    <li>User interaction (clicking step/handle) interrupts autoplay sequence</li>
+</ul>
+
+<hr>
+
+<h2>9. Wrap-Around Transition</h2>
+
+<h3>Purpose</h3>
+<p>Connects the last step back to the first step, enabling continuous playback.</p>
+
+<h3>Appearance</h3>
+<ul>
+    <li>Appears after the last step in timeline</li>
+    <li>Visual distinction: dashed border, lighter background</li>
+    <li>Same interaction behavior as other handles</li>
+</ul>
+
+<h3>Panel Display</h3>
+<ul>
+    <li>Subtitle shows "From step N to 1"</li>
+    <li>Same properties as other transitions</li>
+</ul>
+
+<h3>Restrictions</h3>
+<div class="warning">
+    Cannot create animation starting from last step. Animation requires at least 2 steps, and last step has no "next" step to include.
+</div>
+
+<hr>
+
+<h2>10. Options Menu</h2>
+
+<p>Dropdown from "Options" button (Edit mode only).</p>
+
+<h3>Menu Items</h3>
+
+<p><strong>Select all steps</strong></p>
+<ul>
+    <li>Selects all steps NOT inside any animation group</li>
+    <li>First valid step becomes focus</li>
+    <li>If no valid steps, nothing happens</li>
+</ul>
+
+<p><strong>Select all transitions</strong></p>
+<ul>
+    <li>Selects all transitions NOT inside any animation group</li>
+    <li>Enters Edit mode if not already</li>
+    <li>First valid transition becomes focus</li>
+</ul>
+
+<p><strong>Reverse timeline</strong></p>
+<ul>
+    <li>(Future feature)</li>
+</ul>
+
+<h3>Close Behavior</h3>
+<ul>
+    <li>Clicking menu item closes menu</li>
+    <li>Clicking outside menu closes menu</li>
+    <li>Exiting Edit mode closes menu</li>
+</ul>
+
+<hr>
+
+<h2>11. Autoplay Settings Popup</h2>
+
+<h3>Trigger</h3>
+<p>Click the fast-forward (>>) button in timeline controls (Edit mode only).</p>
+
+<h3>Purpose</h3>
+<p>Batch-enable autoplay for all transitions not inside animation groups.</p>
+
+<h3>Content</h3>
+<ul>
+    <li><strong>Title</strong>: "Play through steps automatically"</li>
+    <li><strong>Description</strong>: "Automatically advance through steps when viewing this Jig. Set how long to pause on each step before continuing."</li>
+    <li><strong>Field</strong>: "Delay between steps" (default: 0.8 s)</li>
+</ul>
+
+<h3>Buttons</h3>
+<table>
+    <tr><th>Button</th><th>Action</th></tr>
+    <tr><td>Cancel</td><td>Close without changes</td></tr>
+    <tr><td>Enable autoplay</td><td>Apply to all valid transitions, close</td></tr>
+</table>
+
+<h3>Scope</h3>
+<div class="note">
+    Only affects transitions NOT inside animation groups. Transitions within animations are controlled by the animation itself.
+</div>
+
+<h3>Close Behavior</h3>
+<ul>
+    <li>Cancel button</li>
+    <li>X button</li>
+    <li>Click outside popup (on overlay)</li>
+</ul>
+
+<hr>
+
+<h2>12. Validation Rules</h2>
+
+<h3>Animation Group Overlap</h3>
+
+<div class="warning">
+    <strong>Rule</strong>: A step can only belong to ONE animation group.
+</div>
+
+<p><strong>When creating animation:</strong></p>
+<ul>
+    <li>Check that no selected step is already in another animation</li>
+    <li>Check that range doesn't overlap existing animations</li>
+</ul>
+
+<p><strong>When editing animation range:</strong></p>
+<ul>
+    <li>New range cannot include steps from other animations</li>
+    <li>Increment/decrement buttons disabled at boundaries</li>
+</ul>
+
+<h3>Animation Creation Restrictions</h3>
+<table>
+    <tr><th>Condition</th><th>Can Create?</th></tr>
+    <tr><td>Starting from last step</td><td>No</td></tr>
+    <tr><td>Step already in animation</td><td>No</td></tr>
+    <tr><td>Next step already in animation</td><td>No</td></tr>
+    <tr><td>Non-contiguous selection</td><td>No</td></tr>
+    <tr><td>Valid contiguous steps</td><td>Yes</td></tr>
+</table>
+
+<h3>Transition Inside Animation</h3>
+<ul>
+    <li>Cannot set to manual trigger</li>
+    <li>UI shows disabled state with explanation</li>
+</ul>
+
+<hr>
+
+<h2>13. Visual Specifications</h2>
+
+<h3>Colors</h3>
+<table>
+    <tr><th>Token</th><th>Value</th><th>Usage</th></tr>
+    <tr><td><span class="color-swatch" style="background-color: #2F4DE4;"></span>Accent</td><td>#2F4DE4</td><td>Primary blue, selections, buttons</td></tr>
+    <tr><td><span class="color-swatch" style="background-color: #e0e7ff;"></span>Accent Light</td><td>#e0e7ff</td><td>Hover states, focus backgrounds</td></tr>
+    <tr><td><span class="color-swatch" style="background-color: #f0f4ff;"></span>Accent Lighter</td><td>#f0f4ff</td><td>Subtle highlights</td></tr>
+    <tr><td><span class="color-swatch" style="background-color: #1e293b;"></span>Text Primary</td><td>#1e293b</td><td>Main text</td></tr>
+    <tr><td><span class="color-swatch" style="background-color: #64748b;"></span>Text Secondary</td><td>#64748b</td><td>Descriptions, labels</td></tr>
+    <tr><td><span class="color-swatch" style="background-color: #f8fafc;"></span>Background</td><td>#f8fafc</td><td>Page background</td></tr>
+</table>
+
+<h3>Dimensions</h3>
+<table>
+    <tr><th>Element</th><th>Size</th></tr>
+    <tr><td>Step tile</td><td>140px × 112px</td></tr>
+    <tr><td>Step tile radius</td><td>20px</td></tr>
+    <tr><td>Handle (idle)</td><td>16px × 16px</td></tr>
+    <tr><td>Handle (expanded)</td><td>40px × 40px</td></tr>
+    <tr><td>Timeline gap</td><td>8px</td></tr>
+    <tr><td>Animation group padding</td><td>8px (default) / 10px (edit)</td></tr>
+    <tr><td>Animation group internal gap</td><td>4px (default) / 0 (edit)</td></tr>
+</table>
+
+<h3>Animation Timing</h3>
+<table>
+    <tr><th>Property</th><th>Easing</th></tr>
+    <tr><td>Bouncy interactions</td><td>cubic-bezier(0.34, 1.56, 0.64, 1)</td></tr>
+    <tr><td>Smooth transitions</td><td>cubic-bezier(0.22, 1, 0.36, 1)</td></tr>
+</table>
+
+<h3>Selection Opacity</h3>
+<table>
+    <tr><th>State</th><th>Border Opacity</th></tr>
+    <tr><td>Focus</td><td>100%</td></tr>
+    <tr><td>Multi-selected (not focus)</td><td>40%</td></tr>
+</table>
+
+<hr>
+
+<h2>Interaction Flow Examples</h2>
+
+<h3>Navigate to Step 3</h3>
+<ol>
+    <li>User clicks Step 3 tile</li>
+    <li>Step 3 becomes focus (blue border)</li>
+    <li>3D view animates to Step 3</li>
+    <li>Property panel shows Step 3 properties</li>
+</ol>
+
+<h3>Range Select Steps 2-5</h3>
+<ol>
+    <li>User clicks Step 2 (becomes focus)</li>
+    <li>User Shift+clicks Step 5</li>
+    <li>Steps 2, 3, 4, 5 all selected</li>
+    <li>Step 2 shows focus style (full opacity)</li>
+    <li>Steps 3, 4, 5 show multi-selected style (40% opacity)</li>
+    <li>Property panel shows multi-selection state</li>
+</ol>
+
+<h3>Select Transition</h3>
+<ol>
+    <li>User clicks transition handle between Step 2 and 3</li>
+    <li>If in Default mode, enters Edit mode</li>
+    <li>Handle shows selected state (blue)</li>
+    <li>Step selection cleared</li>
+    <li>Property panel shows Transition properties</li>
+</ol>
+
+<h3>Enable Autoplay for All</h3>
+<ol>
+    <li>User clicks >> button</li>
+    <li>Popup appears</li>
+    <li>User sets delay to "1.2 s"</li>
+    <li>User clicks "Enable autoplay"</li>
+    <li>All transitions outside animations become autoplay</li>
+    <li>Handles change from circles to triangles</li>
+    <li>Popup closes</li>
+</ol>
+
+<h3>Create Animation from Selection</h3>
+<ol>
+    <li>User selects Steps 2, 3, 4 (Shift+click or Cmd+click)</li>
+    <li>"+" button appears (all steps valid)</li>
+    <li>User clicks "+"</li>
+    <li>Animation created spanning Steps 2-4</li>
+    <li>Steps now wrapped in blue container</li>
+    <li>Animation panel appears</li>
+</ol>
+
+<hr>
+
+<p style="text-align: center; color: #64748b; font-size: 10pt;">
+    <em>Document version: 2.0 | Last updated: January 2025</em>
+</p>
+
+</body>
+</html>

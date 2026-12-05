@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jig Workshop — Right-Click Menu System Documentation</title>
+    <style>
+        :root {
+            --green: #00cc6a;
+            --blue: #00b4d8;
+            --red: #ef4444;
+            --gray-50: #f9fafb;
+            --gray-100: #f3f4f6;
+            --gray-200: #e5e7eb;
+            --gray-300: #d1d5db;
+            --gray-500: #6b7280;
+            --gray-700: #374151;
+            --gray-900: #111827;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            line-height: 1.6;
+            color: var(--gray-900);
+            background: var(--gray-50);
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: var(--gray-900);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: var(--gray-500);
+            margin-bottom: 48px;
+        }
+
+        h2 {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-top: 48px;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--gray-200);
+        }
+
+        h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-top: 32px;
+            margin-bottom: 12px;
+            color: var(--gray-700);
+        }
+
+        h4 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            margin-top: 24px;
+            margin-bottom: 8px;
+            color: var(--gray-700);
+        }
+
+        p {
+            margin-bottom: 16px;
+            color: var(--gray-700);
+        }
+
+        ul, ol {
+            margin-bottom: 16px;
+            padding-left: 24px;
+        }
+
+        li {
+            margin-bottom: 8px;
+            color: var(--gray-700);
+        }
+
+        code {
+            background: var(--gray-100);
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.9em;
+            font-family: 'SF Mono', Monaco, monospace;
+        }
+
+        pre {
+            background: var(--gray-900);
+            color: #e5e7eb;
+            padding: 16px 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin-bottom: 16px;
+            font-size: 0.85rem;
+            line-height: 1.5;
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: inherit;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 24px;
+            font-size: 0.9rem;
+        }
+
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid var(--gray-200);
+        }
+
+        th {
+            background: var(--gray-100);
+            font-weight: 600;
+            color: var(--gray-700);
+        }
+
+        tr:hover {
+            background: var(--gray-50);
+        }
+
+        .rule-box {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 20px;
+            margin-bottom: 16px;
+        }
+
+        .rule-box.important {
+            border-left: 4px solid var(--blue);
+        }
+
+        .rule-box.warning {
+            border-left: 4px solid var(--red);
+        }
+
+        .rule-box.success {
+            border-left: 4px solid var(--green);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .badge.green {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .badge.blue {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .badge.purple {
+            background: #f3e8ff;
+            color: #7c3aed;
+        }
+
+        .badge.gray {
+            background: var(--gray-100);
+            color: var(--gray-700);
+        }
+
+        .badge.red {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .toc {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 32px;
+        }
+
+        .toc h3 {
+            margin-top: 0;
+            margin-bottom: 16px;
+        }
+
+        .toc ol {
+            margin-bottom: 0;
+        }
+
+        .toc a {
+            color: var(--gray-700);
+            text-decoration: none;
+        }
+
+        .toc a:hover {
+            color: var(--blue);
+        }
+
+        .menu-example {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 12px;
+            padding: 8px;
+            width: 240px;
+            font-size: 13px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .menu-example .header {
+            padding: 8px 12px 6px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .menu-example .item {
+            padding: 8px 12px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .menu-example .item:hover {
+            background: var(--gray-100);
+        }
+
+        .menu-example .item.destructive {
+            color: var(--red);
+        }
+
+        .menu-example .item.disabled {
+            opacity: 0.4;
+        }
+
+        .menu-example .item.loading {
+            color: var(--gray-400);
+        }
+
+        .menu-example .separator {
+            height: 1px;
+            background: var(--gray-200);
+            margin: 4px 12px;
+        }
+
+        .menu-example .icon {
+            width: 16px;
+            height: 16px;
+            background: currentColor;
+            border-radius: 3px;
+            opacity: 0.6;
+        }
+
+        .flex-row {
+            display: flex;
+            gap: 24px;
+            flex-wrap: wrap;
+        }
+
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .comparison > div {
+            background: white;
+            border: 1px solid var(--gray-200);
+            border-radius: 8px;
+            padding: 16px;
+        }
+
+        .comparison .label {
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--gray-500);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        .do { border-top: 3px solid var(--green); }
+        .dont { border-top: 3px solid var(--red); }
+
+        @media (max-width: 600px) {
+            .comparison {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Right-Click Menu System</h1>
+        <p class="subtitle">Jig Workshop — Design Documentation v1.0</p>
+
+        <nav class="toc">
+            <h3>Table of Contents</h3>
+            <ol>
+                <li><a href="#selection-model">Selection Model</a></li>
+                <li><a href="#selection-behavior">Selection Behavior</a></li>
+                <li><a href="#menu-architecture">Menu Architecture</a></li>
+                <li><a href="#menu-grouping">Menu Grouping & Order</a></li>
+                <li><a href="#divider-rules">Divider Rules</a></li>
+                <li><a href="#item-visibility">Item Visibility Rules</a></li>
+                <li><a href="#server-states">Server-Dependent Items</a></li>
+                <li><a href="#loading-states">Loading States</a></li>
+                <li><a href="#menu-positioning">Menu Positioning</a></li>
+                <li><a href="#keyboard">Keyboard Shortcuts</a></li>
+                <li><a href="#menu-definitions">Menu Definitions by Type</a></li>
+                <li><a href="#appendix-a">Appendix A: Selection Domain Cross-Reference</a></li>
+                <li><a href="#appendix-b">Appendix B: Left-Click vs Right-Click Comparison</a></li>
+                <li><a href="#appendix-c">Appendix C: Quick Reference</a></li>
+            </ol>
+        </nav>
+
+        <!-- ============================================ -->
+        <h2 id="selection-model">1. Selection Model</h2>
+        <!-- ============================================ -->
+
+        <h3>Selection Modes</h3>
+        <p>The Workshop supports two selection modes for 3D objects:</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Mode</th>
+                    <th>Visual</th>
+                    <th>What It Selects</th>
+                    <th>Use Case</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="badge green">Sub-Object</span></td>
+                    <td>🟢 Green outline</td>
+                    <td>Individual mesh/part</td>
+                    <td>Editing individual pieces (wheel, door, etc.)</td>
+                </tr>
+                <tr>
+                    <td><span class="badge blue">Whole Object</span></td>
+                    <td>🔵 Blue outline (all children)</td>
+                    <td>InnerParent group</td>
+                    <td>Moving/editing entire imported object</td>
+                </tr>
+                <tr>
+                    <td><span class="badge purple">Mixed</span></td>
+                    <td>🟢 + 🔵 Both</td>
+                    <td>Combination of both types</td>
+                    <td>Batch operations on diverse selection</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Selection Domains</h3>
+        <p>Selection domains interact with specific rules to maintain consistency:</p>
+
+        <div class="rule-box important">
+            <p><strong>Focus Step is Always Selected</strong></p>
+            <p>There is always exactly one "focus step" — the step currently being viewed. This step tile always appears selected. Multi-selection can add additional steps, but the focus step persists.</p>
+        </div>
+
+        <div class="rule-box">
+            <p><strong>Edit Mode = Transition Domain</strong></p>
+            <ul>
+                <li>Edit Mode shows transition handles between steps</li>
+                <li><strong>Entering Edit Mode</strong> (button or transition click) → clears 3D selection</li>
+                <li>Transitions are only accessible while in Edit Mode</li>
+            </ul>
+        </div>
+
+        <div class="rule-box">
+            <p><strong>3D Selection Rules</strong></p>
+            <ul>
+                <li>Selecting any 3D object (click or right-click) → <strong>exits Edit Mode</strong> (clears transitions)</li>
+                <li>Selecting any 3D object → <strong>clears Step multi-select</strong> (keeps focus step)</li>
+                <li>Single step + 3D = OK (both visually selected)</li>
+            </ul>
+        </div>
+
+        <div class="rule-box">
+            <p><strong>Step Interactions Never Touch Edit Mode</strong></p>
+            <ul>
+                <li>Left-click or right-click on a Step → <strong>keeps</strong> Edit Mode on/off</li>
+                <li>Step clicks always <strong>clear transition selection</strong> (but handles stay visible)</li>
+                <li>Steps and Edit Mode are independent — you can click steps while seeing transition handles</li>
+            </ul>
+        </div>
+
+        <div class="rule-box warning">
+            <p><strong>Step Multi-Select Clears 3D</strong></p>
+            <ul>
+                <li>Shift/Cmd+Click on Steps → <strong>clears</strong> 3D selection</li>
+                <li>Multi-selection signals intent to work exclusively with steps</li>
+            </ul>
+        </div>
+
+        <div class="rule-box">
+            <p><strong>Within 3D Domain:</strong></p>
+            <ul>
+                <li>Mixed selection IS allowed (Whole Objects + Sub-Objects together)</li>
+                <li>Object List selection syncs with 3D viewport selection</li>
+            </ul>
+        </div>
+
+        <h3>Preferred Selection Mode</h3>
+        <p>The system remembers the user's preferred selection mode:</p>
+
+        <div class="rule-box success">
+            <ul>
+                <li>Clicking the mode toggle button sets the <strong>preferred mode</strong></li>
+                <li>Clicking a new object uses the preferred mode</li>
+                <li>If preferred is "Whole Object" but object has no parent → falls back to Sub-Object</li>
+                <li>TAB key toggles between modes (and updates the preference)</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <h2 id="selection-behavior">2. Selection Behavior</h2>
+        <!-- ============================================ -->
+
+        <h3>Click Behaviors</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Action</th>
+                    <th>Behavior</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>Click</code></td>
+                    <td>Select single object (clears previous), uses preferred mode</td>
+                </tr>
+                <tr>
+                    <td><code>Shift + Click</code></td>
+                    <td>Add/remove from multi-selection (respects current mode)</td>
+                </tr>
+                <tr>
+                    <td><code>Right-click on selected</code></td>
+                    <td>Show context menu for current selection</td>
+                </tr>
+                <tr>
+                    <td><code>Right-click on unselected</code></td>
+                    <td><strong>B1 Rule:</strong> Select it first, then show its menu</td>
+                </tr>
+                <tr>
+                    <td><code>Right-click on empty</code></td>
+                    <td>Show canvas menu (keeps current selection)</td>
+                </tr>
+                <tr>
+                    <td><code>TAB</code></td>
+                    <td>Toggle Sub-Object ↔ Whole Object mode</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>B1 Rule: Right-Click Selects</h3>
+
+        <div class="rule-box important">
+            <p><strong>Rule:</strong> Right-clicking on an unselected object ALWAYS selects it first, then shows its context menu.</p>
+            <p>This ensures the menu always reflects what the user clicked on, eliminating confusion about "which object will this action affect?"</p>
+        </div>
+
+        <h3>Contextual Menu Rule</h3>
+
+        <div class="rule-box important">
+            <p><strong>Rule:</strong> The context menu is always for <strong>what was right-clicked</strong>, regardless of other visual selections.</p>
+            <p>Example: If a 3D object AND a Step both appear selected, right-clicking the Step shows the Step menu, not a combined menu.</p>
+        </div>
+
+        <h3>Multi-Selection Focus</h3>
+
+        <div class="rule-box">
+            <p><strong>Rule:</strong> Right-clicking within a multi-selection does NOT change focus.</p>
+            <p>If the user has 3 objects selected and right-clicks on one of them, all 3 remain selected and the menu shows multi-selection options.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <h2 id="menu-architecture">3. Menu Architecture</h2>
+        <!-- ============================================ -->
+
+        <h3>Single vs Multi Menus</h3>
+        <p>Each entity type defines two menus:</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Menu</th>
+                    <th>When Used</th>
+                    <th>Characteristics</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>single</code></td>
+                    <td>Exactly 1 item selected</td>
+                    <td>Full menu with all applicable actions</td>
+                </tr>
+                <tr>
+                    <td><code>multi</code></td>
+                    <td>2+ items of same type selected</td>
+                    <td>Only batch-applicable actions</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Mixed Selection: Intersection Rule</h3>
+
+        <div class="rule-box important">
+            <p><strong>The Intersection Rule:</strong> When multiple types are selected together, the menu shows only actions that appear in ALL selected types' multi-menus.</p>
+        </div>
+
+        <p><strong>Example:</strong></p>
+        <pre><code>Whole Object multi:  [Hide, Duplicate, Snap, Reset, Clear labels, Group, Delete]
+Sub Object multi:    [Hide, Snap, Reset, Edit labels, Group]
+                     ─────────────────────────────────────────
+INTERSECTION:        [Hide, Snap, Reset, Group]</code></pre>
+
+        <p>This ensures every action in the menu can be applied to ALL selected items.</p>
+
+        <!-- ============================================ -->
+        <h2 id="menu-grouping">4. Menu Grouping & Order</h2>
+        <!-- ============================================ -->
+
+        <h3>Universal Group Order</h3>
+        <p>All menus follow this top-to-bottom ordering:</p>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Group</th>
+                    <th>Intent</th>
+                    <th>Example Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>1</td>
+                    <td><strong>Visibility & Clone</strong></td>
+                    <td>"Can I see it? Copy it? Organize it?"</td>
+                    <td>Hide/Show, Duplicate, Group</td>
+                </tr>
+                <tr>
+                    <td>2</td>
+                    <td><strong>Edit</strong></td>
+                    <td>"Change its properties"</td>
+                    <td>Rename, Snap, Pivot, Reset</td>
+                </tr>
+                <tr>
+                    <td>3</td>
+                    <td><strong>Enrich</strong></td>
+                    <td>"Add meaning or behavior"</td>
+                    <td>Labels, Actions, Create viewpoint</td>
+                </tr>
+                <tr>
+                    <td>4</td>
+                    <td><strong>Collaborate</strong></td>
+                    <td>"Share or connect externally"</td>
+                    <td>Save to library, Replace, Share</td>
+                </tr>
+                <tr>
+                    <td>5</td>
+                    <td><strong>Structure</strong></td>
+                    <td>"Change hierarchy"</td>
+                    <td>Revert parenting, Release children</td>
+                </tr>
+                <tr>
+                    <td>6</td>
+                    <td><strong>Remove</strong></td>
+                    <td>"Delete it"</td>
+                    <td>Delete, Delete on all steps</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Ordering Principles</h3>
+
+        <div class="rule-box">
+            <ol>
+                <li><strong>Frequency first</strong> — Most-used actions at top</li>
+                <li><strong>Safe → Risky</strong> — Non-destructive before destructive</li>
+                <li><strong>Local → External</strong> — Instant actions before server-dependent</li>
+                <li><strong>Reversible → Permanent</strong> — Undoable before hard-to-undo</li>
+                <li><strong>Remove is always last</strong> — Separated by divider, no exceptions</li>
+            </ol>
+        </div>
+
+        <!-- ============================================ -->
+        <h2 id="divider-rules">5. Divider Rules</h2>
+        <!-- ============================================ -->
+
+        <div class="rule-box">
+            <h4>When to Add Dividers</h4>
+            <ol>
+                <li><strong>Between each group</strong> — if group has items</li>
+                <li><strong>Always before destructive actions</strong> — Delete must be visually separated</li>
+                <li><strong>Before external/server actions</strong> — Clear boundary for async operations</li>
+            </ol>
+        </div>
+
+        <div class="rule-box warning">
+            <h4>Divider Cleanup</h4>
+            <ul>
+                <li><strong>No leading dividers</strong> — Never start menu with a divider</li>
+                <li><strong>No trailing dividers</strong> — Never end menu with a divider</li>
+                <li><strong>No consecutive dividers</strong> — Collapse empty groups</li>
+                <li><strong>Maximum ~4 dividers</strong> — Simplify if menu gets too segmented</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <h2 id="item-visibility">6. Item Visibility Rules</h2>
+        <!-- ============================================ -->
+
+        <h3>The Core Principle</h3>
+
+        <div class="rule-box important">
+            <p><strong>"If you can't do it, don't show it"</strong></p>
+            <p>Items that don't apply to the current selection should be hidden, not disabled.</p>
+        </div>
+
+        <h3>When to HIDE Items</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Scenario</th>
+                    <th>Action</th>
+                    <th>Example</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Single-only action + multi-selection</td>
+                    <td>Hide</td>
+                    <td>"Edit pivot" hidden when 3 objects selected</td>
+                </tr>
+                <tr>
+                    <td>Multi-only action + single selection</td>
+                    <td>Hide</td>
+                    <td>"Group" hidden when 1 object selected</td>
+                </tr>
+                <tr>
+                    <td>Action doesn't apply to type</td>
+                    <td>Hide</td>
+                    <td>"Clear labels" hidden for Sub-Objects</td>
+                </tr>
+                <tr>
+                    <td>Mixed selection removes action from intersection</td>
+                    <td>Hide</td>
+                    <td>"Duplicate" hidden when mixing types that don't share it</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>When to Show DISABLED Items</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Scenario</th>
+                    <th>Action</th>
+                    <th>Tooltip</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Server timeout (10s)</td>
+                    <td>Show disabled</td>
+                    <td>"Loading failed, please try again"</td>
+                </tr>
+                <tr>
+                    <td>No permission from server</td>
+                    <td>Show disabled</td>
+                    <td>"Requires Editor role"</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <div class="rule-box success">
+            <p><strong>Why show disabled for server failures?</strong></p>
+            <p>The item appeared during loading, so removing it would cause menu resize and confuse users. Keeping it disabled (with explanation) is less jarring.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <h2 id="server-states">7. Server-Dependent Items</h2>
+        <!-- ============================================ -->
+
+        <p>Some menu items require server permission checks (e.g., "Save to Team library", "Share").</p>
+
+        <h3>State Progression</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>State</th>
+                    <th>Duration</th>
+                    <th>Visual</th>
+                    <th>Clickable</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><span class="badge gray">Loading</span></td>
+                    <td>0–10s</td>
+                    <td>Shimmer animation through text</td>
+                    <td>No</td>
+                </tr>
+                <tr>
+                    <td><span class="badge green">Enabled</span></td>
+                    <td>After success</td>
+                    <td>Normal appearance</td>
+                    <td>Yes</td>
+                </tr>
+                <tr>
+                    <td><span class="badge red">No Permission</span></td>
+                    <td>After denial</td>
+                    <td>Greyed out + tooltip</td>
+                    <td>No</td>
+                </tr>
+                <tr>
+                    <td><span class="badge red">Timeout</span></td>
+                    <td>After 10s</td>
+                    <td>Greyed out + tooltip</td>
+                    <td>No</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Identifying Server Items</h3>
+
+        <div class="rule-box">
+            <p>In menu definitions, server-dependent items have <code>local: false</code></p>
+            <pre><code>{ id: 'saveToLibrary', label: 'Save to Team library', local: false }</code></pre>
+        </div>
+
+        <!-- ============================================ -->
+        <h2 id="loading-states">8. Loading States</h2>
+        <!-- ============================================ -->
+
+        <h3>Skeleton Loading Animation</h3>
+        <p>Server-dependent items show a shimmer effect while checking permissions:</p>
+
+        <div class="rule-box">
+            <ul>
+                <li><strong>Technique:</strong> Gradient through text letterforms using <code>background-clip: text</code></li>
+                <li><strong>Colors:</strong> Gray base (#9ca3af) with lighter highlight (#d1d5db)</li>
+                <li><strong>Icon:</strong> Dims to 40% opacity during loading</li>
+                <li><strong>Animation:</strong> 1.5s ease-in-out infinite sweep</li>
+            </ul>
+        </div>
+
+        <h3>Timeout Handling</h3>
+
+        <div class="rule-box warning">
+            <ul>
+                <li><strong>Timeout threshold:</strong> 10 seconds</li>
+                <li><strong>On timeout:</strong> Item becomes disabled with tooltip "Loading failed, please try again"</li>
+                <li><strong>Cleanup:</strong> All pending server checks are cancelled when menu closes</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <h2 id="menu-positioning">9. Menu Positioning</h2>
+        <!-- ============================================ -->
+
+        <h3>Placement Rules</h3>
+
+        <div class="rule-box">
+            <ul>
+                <li><strong>Default position:</strong> 8px right of cursor, aligned to cursor Y</li>
+                <li><strong>Viewport margin:</strong> 24px from all edges</li>
+                <li><strong>Horizontal flip:</strong> If menu would overflow right edge, show left of cursor</li>
+                <li><strong>Vertical constraint:</strong> Push up if would overflow bottom</li>
+            </ul>
+        </div>
+
+        <h3>Scroll Support</h3>
+
+        <div class="rule-box">
+            <ul>
+                <li><strong>Max height:</strong> <code>calc(100vh - 48px)</code></li>
+                <li><strong>Overflow:</strong> <code>overflow-y: auto</code></li>
+                <li><strong>Scrollbar:</strong> 6px width, subtle gray thumb</li>
+                <li><strong>Close on scroll:</strong> Menu closes if page scrolls</li>
+            </ul>
+        </div>
+
+        <!-- ============================================ -->
+        <h2 id="keyboard">10. Keyboard Shortcuts</h2>
+        <!-- ============================================ -->
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Key</th>
+                    <th>Context</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><code>TAB</code></td>
+                    <td>Object selected</td>
+                    <td>Toggle Sub-Object ↔ Whole Object mode</td>
+                </tr>
+                <tr>
+                    <td><code>TAB</code></td>
+                    <td>Menu open</td>
+                    <td>Close menu, then toggle mode</td>
+                </tr>
+                <tr>
+                    <td><code>⌘A</code></td>
+                    <td>Workshop</td>
+                    <td>Select all steps (clears 3D selection)</td>
+                </tr>
+                <tr>
+                    <td><code>← →</code></td>
+                    <td>Workshop</td>
+                    <td>Navigate prev/next step (clears multi-selections)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>Shortcuts in Menu</h3>
+        <p>Menu items can display keyboard shortcuts on the right side:</p>
+        <pre><code>{ id: 'duplicate', label: 'Duplicate', shortcut: '⌘D' }</code></pre>
+
+        <!-- ============================================ -->
+        <h2 id="menu-definitions">11. Menu Definitions by Type</h2>
+        <!-- ============================================ -->
+
+        <h3>Whole Object (InnerParent) 🔵</h3>
+
+        <div class="comparison">
+            <div>
+                <div class="label">Single Selection</div>
+                <pre><code>Hide/Show
+Duplicate
+─────────────
+Snap to floor
+Edit pivot origin
+Reset aspect
+─────────────
+Clear all labels
+Add action
+─────────────
+Save to Team library
+Replace object
+─────────────
+Delete on all steps</code></pre>
+            </div>
+            <div>
+                <div class="label">Multi Selection</div>
+                <pre><code>Hide/Show
+Duplicate
+Group
+─────────────
+Snap to floor
+Reset aspect
+─────────────
+Clear all labels
+─────────────
+Delete on all steps</code></pre>
+            </div>
+        </div>
+
+        <h3>Sub-Object 🟢</h3>
+
+        <div class="comparison">
+            <div>
+                <div class="label">Single Selection</div>
+                <pre><code>Hide/Show
+─────────────
+Snap to floor
+Edit pivot origin
+Reset aspect
+─────────────
+Edit label
+Add action</code></pre>
+            </div>
+            <div>
+                <div class="label">Multi Selection</div>
+                <pre><code>Hide/Show
+Group
+─────────────
+Snap to floor
+Reset aspects
+─────────────
+Edit labels</code></pre>
+            </div>
+        </div>
+
+        <h3>Mixed Selection (Whole + Sub) 🔵🟢</h3>
+
+        <pre><code>Hide/Show
+Group
+─────────────
+Snap to floor
+Reset aspect</code></pre>
+
+        <p><em>Result of intersection between Whole Object multi and Sub-Object multi menus.</em></p>
+
+        <h3>Step Tile</h3>
+
+        <div class="comparison">
+            <div>
+                <div class="label">Single Selection</div>
+                <pre><code>Duplicate
+─────────────
+Create viewpoint
+─────────────
+Delete</code></pre>
+            </div>
+            <div>
+                <div class="label">Multi Selection</div>
+                <pre><code>Create animation
+─────────────
+Delete</code></pre>
+            </div>
+        </div>
+
+        <h3>Transition (Handle)</h3>
+
+        <div class="comparison">
+            <div>
+                <div class="label">Single Selection</div>
+                <pre><code>Select all
+Select all in animation
+─────────────
+Reset</code></pre>
+            </div>
+            <div>
+                <div class="label">Multi Selection</div>
+                <pre><code>Select all
+─────────────
+Reset</code></pre>
+            </div>
+        </div>
+
+        <h3>Object List Item</h3>
+
+        <div class="comparison">
+            <div>
+                <div class="label">Single Selection</div>
+                <pre><code>Hide/Show
+─────────────
+Rename
+─────────────
+Revert parenting changes
+Release all children
+─────────────
+Delete on all steps</code></pre>
+            </div>
+            <div>
+                <div class="label">Multi Selection</div>
+                <pre><code>Hide/Show
+─────────────
+Delete on all steps</code></pre>
+            </div>
+        </div>
+
+        <h3>Jig Tile (Gallery)</h3>
+
+        <div class="comparison">
+            <div>
+                <div class="label">Single Selection</div>
+                <pre><code>Make a copy
+─────────────
+Rename
+─────────────
+Share
+Manage access...
+─────────────
+Delete</code></pre>
+            </div>
+            <div>
+                <div class="label">Multi Selection</div>
+                <pre><code>Make copies
+─────────────
+Delete</code></pre>
+            </div>
+        </div>
+
+        <h3>Canvas (Background)</h3>
+
+        <pre><code>Select all objects
+Show all objects
+Reselect
+─────────────
+Preview Jig
+Show Jig performance
+─────────────
+Change background colour</code></pre>
+
+        <h3>Toolbar Item</h3>
+
+        <pre><code>Replicate...
+─────────────
+Reset changes</code></pre>
+
+        <!-- ============================================ -->
+        <h2 id="appendix-a">Appendix A: Selection Domain Cross-Reference</h2>
+        <!-- ============================================ -->
+
+        <p>Complete truth table for every user action and its effect on each selection domain.</p>
+
+        <div style="overflow-x: auto;">
+        <table style="font-size: 0.8rem; white-space: nowrap;">
+            <thead>
+                <tr>
+                    <th>Action</th>
+                    <th>3D Selection</th>
+                    <th>Edit Mode</th>
+                    <th>Transitions</th>
+                    <th>Step Multi</th>
+                    <th>Focus Step</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Click 3D object</td>
+                    <td>✅ Set</td>
+                    <td>🚫 Exit</td>
+                    <td>🧹 Clear</td>
+                    <td>🧹 Clear</td>
+                    <td>— Keep</td>
+                </tr>
+                <tr>
+                    <td>Right-click 3D (B1)</td>
+                    <td>✅ Set</td>
+                    <td>🚫 Exit</td>
+                    <td>🧹 Clear</td>
+                    <td>🧹 Clear</td>
+                    <td>— Keep</td>
+                </tr>
+                <tr>
+                    <td>Right-click 3D (in sel.)</td>
+                    <td>— Keep</td>
+                    <td>🚫 Exit</td>
+                    <td>🧹 Clear</td>
+                    <td>— Keep</td>
+                    <td>— Keep</td>
+                </tr>
+                <tr>
+                    <td>Click Step</td>
+                    <td>— Keep</td>
+                    <td>— Keep</td>
+                    <td>🧹 Clear</td>
+                    <td>🧹 Clear</td>
+                    <td>✅ Set</td>
+                </tr>
+                <tr>
+                    <td>Right-click Step</td>
+                    <td>— Keep</td>
+                    <td>— Keep</td>
+                    <td>🧹 Clear</td>
+                    <td>B1 only</td>
+                    <td>B1 only</td>
+                </tr>
+                <tr>
+                    <td>Shift+Click Step</td>
+                    <td>🧹 Clear</td>
+                    <td>— Keep</td>
+                    <td>🧹 Clear</td>
+                    <td>✅ Add</td>
+                    <td>— Keep</td>
+                </tr>
+                <tr>
+                    <td>Click Transition</td>
+                    <td>🧹 Clear</td>
+                    <td>✅ Enter</td>
+                    <td>✅ Set</td>
+                    <td>🧹 Clear</td>
+                    <td>— Keep (invisible)</td>
+                </tr>
+                <tr>
+                    <td>Right-click Transition</td>
+                    <td>— Keep</td>
+                    <td>— Keep</td>
+                    <td>B1 only</td>
+                    <td>B1 clear</td>
+                    <td>— Keep (invisible)</td>
+                </tr>
+                <tr>
+                    <td>Right-click Canvas</td>
+                    <td>— Keep</td>
+                    <td>— Keep</td>
+                    <td>— Keep</td>
+                    <td>— Keep</td>
+                    <td>— Keep</td>
+                </tr>
+                <tr>
+                    <td>Edit Mode button</td>
+                    <td>Enter: 🧹 Clear</td>
+                    <td>✅ Toggle</td>
+                    <td>Exit: 🧹 Clear</td>
+                    <td>— Keep</td>
+                    <td>— Keep</td>
+                </tr>
+                <tr>
+                    <td>Prev/Next navigation</td>
+                    <td>— Keep</td>
+                    <td>— Keep</td>
+                    <td>🧹 Clear</td>
+                    <td>🧹 Clear</td>
+                    <td>✅ Move</td>
+                </tr>
+            </tbody>
+        </table>
+        </div>
+
+        <div class="rule-box" style="margin-top: 16px;">
+            <p><strong>Key:</strong>
+                ✅ Set/Enter = actively changes to new value &nbsp;|&nbsp;
+                🚫 Exit = forced off &nbsp;|&nbsp;
+                🧹 Clear = selection emptied &nbsp;|&nbsp;
+                — Keep = unchanged &nbsp;|&nbsp;
+                B1 = only changes if target is not already selected
+            </p>
+            <p style="margin-top: 8px;"><strong>Keep (invisible)</strong> = the internal value persists (camera stays on that step, viewport doesn't jump) but the step tile loses its visual selected highlight. The user infers their position from the viewport.</p>
+        </div>
+
+        <!-- ============================================ -->
+        <h2 id="appendix-b">Appendix B: Left-Click vs Right-Click Comparison</h2>
+        <!-- ============================================ -->
+
+        <p>Steps and 3D objects have different left-click vs right-click behavior. This is by design — right-click is non-destructive to current state.</p>
+
+        <h3>Step Interactions</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Action</th>
+                    <th>Exit Edit Mode?</th>
+                    <th>Clear Transitions?</th>
+                    <th>Clear 3D?</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Left-click Step</td>
+                    <td>❌ No (Keep)</td>
+                    <td>✅ Yes (always)</td>
+                    <td>Only on Shift/Cmd</td>
+                </tr>
+                <tr>
+                    <td>Right-click Step</td>
+                    <td>❌ No (Keep)</td>
+                    <td>✅ Yes (always)</td>
+                    <td>❌ No</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <h3>3D Interactions</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Action</th>
+                    <th>Exit Edit Mode?</th>
+                    <th>Clear Transitions?</th>
+                    <th>Clear Step Multi?</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Left-click 3D</td>
+                    <td>✅ Yes</td>
+                    <td>✅ Yes</td>
+                    <td>✅ Yes</td>
+                </tr>
+                <tr>
+                    <td>Right-click 3D (B1)</td>
+                    <td>✅ Yes</td>
+                    <td>✅ Yes</td>
+                    <td>✅ Yes</td>
+                </tr>
+                <tr>
+                    <td>Right-click 3D (in sel.)</td>
+                    <td>✅ Yes</td>
+                    <td>✅ Yes</td>
+                    <td>❌ No (Keep)</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- ============================================ -->
+        <h2 id="appendix-c">Appendix C: Quick Reference</h2>
+        <!-- ============================================ -->
+
+        <h3>Decision Tree: What Menu to Show?</h3>
+
+        <pre><code>Is it a 3D object?
+├─ Yes → How many types selected?
+│        ├─ 1 type → How many items?
+│        │           ├─ 1 item → Use single menu
+│        │           └─ 2+ items → Use multi menu
+│        └─ 2+ types → Compute intersection of multi menus
+└─ No → Use single/multi menu for that entity type</code></pre>
+
+        <h3>Decision Tree: Show, Hide, or Disable?</h3>
+
+        <pre><code>Does action apply to this type?
+├─ No → HIDE
+└─ Yes → Does cardinality match?
+         ├─ No → HIDE
+         └─ Yes → Is it server-dependent?
+                  ├─ No → SHOW (enabled)
+                  └─ Yes → Did server respond?
+                           ├─ Loading → SHOW (loading state)
+                           ├─ Allowed → SHOW (enabled)
+                           ├─ Denied → SHOW (disabled + tooltip)
+                           └─ Timeout → SHOW (disabled + tooltip)</code></pre>
+
+        <hr style="margin: 48px 0; border: none; border-top: 1px solid var(--gray-200);">
+
+        <p style="text-align: center; color: var(--gray-500); font-size: 0.9rem;">
+            Jig Workshop Right-Click Menu System Documentation<br>
+            Last updated: February 2025 — v1.1
+        </p>
+
+    </div>
+</body>
+</html>

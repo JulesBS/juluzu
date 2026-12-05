@@ -1,0 +1,2805 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jig Workshop - Right Click Prototype</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #f5f7ff;
+            --bg-panel: #ffffff;
+            --border-color: #E2E4E8;
+            --text-primary: #1a1d21;
+            --text-secondary: #3a4662;
+            --text-muted: #6b7280;
+            --accent: #2F4DE4;
+            --accent-light: rgba(47, 77, 228, 0.5);
+            --accent-lighter: rgba(47, 77, 228, 0.1);
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 32px;
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.08), 0 2px 4px rgba(0,0,0,0.04);
+            --shadow-lg: 0 12px 32px rgba(0,0,0,0.12), 0 4px 8px rgba(0,0,0,0.06);
+            --spring-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+            --spring-smooth: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+        }
+        
+        .viewer-container { flex: 1; display: flex; flex-direction: column; position: relative; }
+        
+        #canvas-container {
+            flex: 1; position: relative; background: var(--bg-primary);
+            margin: 16px; margin-right: 0;
+            border-radius: var(--radius-md);
+            overflow: hidden;
+        }
+        
+        canvas { display: block; }
+
+        /* ==========================================
+           TIMELINE (Top ribbon)
+           ========================================== */
+        .timeline-wrapper {
+            position: absolute; top: 24px; left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            z-index: 10;
+        }
+
+        .timeline-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            padding-top: 8px;
+        }
+
+        .timeline-control-btn {
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            background: white;
+            color: var(--text-secondary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .timeline-control-btn:hover {
+            background: var(--accent-lighter);
+            color: var(--accent);
+        }
+
+        .timeline-control-btn svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .timeline-control-btn.edit-toggle.active {
+            background: var(--accent);
+            color: white;
+        }
+
+        .timeline-control-btn.edit-toggle.active:hover {
+            background: #2440c9;
+            color: white;
+        }
+
+        .timeline {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding-bottom: 40px;
+        }
+
+        .timeline.edit-mode {
+            gap: 0;
+        }
+        
+        /* Step Tile */
+        .step-tile {
+            width: 140px; 
+            height: 112px;
+            background: #ffffff;
+            border-radius: 20px;
+            border: none;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: flex-end;
+            padding-bottom: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: 
+                transform 0.3s var(--spring-bounce),
+                box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+        
+        .step-tile:hover {
+            box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+        
+        /* Focus state - the "active cell" with full opacity border */
+        .step-tile.focus {
+            box-shadow: 0 0 0 4px var(--accent), 0 4px 16px rgba(47, 77, 228, 0.2);
+        }
+
+        /* Multi-selected state - part of selection but not focus (lower opacity) */
+        .step-tile.multi-selected {
+            box-shadow: 0 0 0 3px rgba(47, 77, 228, 0.4), 0 4px 16px rgba(47, 77, 228, 0.1);
+        }
+
+        .step-tile.focus.multi-selected {
+            box-shadow: 0 0 0 4px var(--accent), 0 4px 16px rgba(47, 77, 228, 0.2);
+        }
+        
+        .step-tile .step-preview {
+            width: 80px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 4px;
+        }
+
+        .step-tile .step-preview img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            border-radius: 8px;
+        }
+
+        .step-tile .step-number {
+            background: white;
+            padding: 2px 12px;
+            border-radius: 20px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--text-muted);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        /* Tile action buttons container */
+        .step-tile .tile-actions {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 4px;
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .timeline:not(.edit-mode) .step-tile .tile-actions {
+            display: none;
+        }
+
+        .timeline.edit-mode .step-tile:hover .tile-actions {
+            opacity: 1;
+        }
+
+        .step-tile .tile-action-btn {
+            width: 28px;
+            height: 28px;
+            border-radius: 6px;
+            background: rgba(255,255,255,0.95);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transform: scale(0.8);
+            transition: transform 0.2s var(--spring-bounce), background 0.15s ease;
+        }
+
+        .timeline.edit-mode .step-tile:hover .tile-action-btn {
+            transform: scale(1);
+        }
+
+        .step-tile .tile-action-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .step-tile .duplicate-btn {
+            border: 1px solid #cbd5e1;
+        }
+        .step-tile .duplicate-btn:hover {
+            background: #f1f5f9;
+        }
+        .step-tile .duplicate-btn svg {
+            color: #475569;
+        }
+
+        .step-tile .delete-btn {
+            border: 1px solid #fecaca;
+        }
+        .step-tile .delete-btn:hover {
+            background: #fef2f2;
+        }
+        .step-tile .delete-btn svg {
+            color: #ef4444;
+        }
+
+        /* ==========================================
+           TRANSITION HANDLES (Edit mode only)
+           ========================================== */
+        .timeline:not(.edit-mode) .transition-handle {
+            display: none;
+        }
+
+        .transition-handle {
+            width: 24px;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            position: relative;
+            flex-shrink: 0;
+            transition: opacity 0.2s ease;
+        }
+        
+        .transition-handle .handle-shape {
+            width: 16px;
+            height: 16px;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.1);
+            transition: 
+                width 0.25s var(--spring-bounce),
+                height 0.25s var(--spring-bounce),
+                border-radius 0.25s var(--spring-smooth),
+                background 0.2s ease,
+                box-shadow 0.2s ease;
+        }
+        
+        .transition-handle .handle-shape svg {
+            width: 18px;
+            height: 18px;
+            position: absolute;
+            color: #6b7280;
+            opacity: 0;
+            transform: scale(0.7);
+            transition: 
+                opacity 0.2s ease,
+                color 0.2s ease,
+                transform 0.25s var(--spring-bounce);
+        }
+        
+        .transition-handle:hover .handle-shape {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        }
+        
+        .transition-handle:hover .handle-shape svg {
+            opacity: 1;
+            transform: scale(1);
+        }
+        
+        .transition-handle.active .handle-shape {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(47, 77, 228, 0.35);
+        }
+        
+        .transition-handle.active .handle-shape svg {
+            opacity: 1;
+            color: white;
+            transform: scale(1);
+        }
+
+        .transition-handle.multi-selected .handle-shape {
+            width: 32px;
+            height: 32px;
+            border-radius: 8px;
+            background: rgba(47, 77, 228, 0.15);
+            box-shadow: 0 0 0 2px rgba(47, 77, 228, 0.4);
+        }
+
+        .transition-handle.multi-selected .handle-shape svg {
+            opacity: 0.7;
+            color: var(--accent);
+            transform: scale(0.85);
+        }
+
+        /* ==========================================
+           NAV CONTROLS
+           ========================================== */
+        .nav-controls {
+            position: absolute;
+            bottom: 24px;
+            right: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .nav-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            border: none;
+            background: white;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: var(--shadow-md);
+            transition: all 0.2s ease;
+        }
+
+        .nav-btn:hover {
+            transform: scale(1.05);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .nav-btn svg {
+            width: 24px;
+            height: 24px;
+            color: var(--text-secondary);
+        }
+
+        /* ==========================================
+           PROPERTY PANEL
+           ========================================== */
+        .property-panel {
+            width: 320px;
+            background: white;
+            border-left: 1px solid var(--border-color);
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+        }
+
+        .panel-header {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .panel-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .panel-subtitle {
+            font-size: 13px;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .panel-close {
+            width: 32px;
+            height: 32px;
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 8px;
+            color: var(--text-muted);
+            transition: all 0.15s ease;
+        }
+
+        .panel-close:hover {
+            background: var(--bg-primary);
+            color: var(--text-primary);
+        }
+
+        .panel-close svg {
+            width: 18px;
+            height: 18px;
+        }
+
+        .panel-section {
+            padding: 20px;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .section-title {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 16px;
+        }
+
+        .form-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 12px;
+        }
+
+        .form-row:last-child {
+            margin-bottom: 0;
+        }
+
+        .form-label {
+            font-size: 14px;
+            color: var(--text-secondary);
+        }
+
+        .form-input {
+            width: 100px;
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            text-align: right;
+        }
+
+        .form-select {
+            padding: 8px 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            min-width: 120px;
+        }
+
+        /* Debug log in panel */
+        .debug-section {
+            padding: 20px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .debug-log {
+            background: #1a1d21;
+            border-radius: var(--radius-sm);
+            padding: 12px;
+            font-family: 'Monaco', 'Menlo', monospace;
+            font-size: 11px;
+            color: #a0a8b8;
+            flex: 1;
+            overflow-y: auto;
+            line-height: 1.6;
+            min-height: 150px;
+        }
+
+        .debug-log .log-entry {
+            padding: 2px 0;
+        }
+
+        .debug-log .log-entry.action {
+            color: #4ade80;
+        }
+
+        .debug-log .log-entry.info {
+            color: #60a5fa;
+        }
+
+        .debug-log .log-entry.warn {
+            color: #fbbf24;
+        }
+
+        /* Instructions bar */
+        .instructions-bar {
+            position: absolute;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: white;
+            padding: 12px 20px;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            gap: 24px;
+            font-size: 13px;
+            color: var(--text-secondary);
+        }
+
+        .instructions-bar kbd {
+            background: var(--bg-primary);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 500;
+            border: 1px solid var(--border-color);
+        }
+
+        /* Selection Mode Toggle */
+        .selection-mode-toggle {
+            position: absolute;
+            bottom: 80px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            background: white;
+            border-radius: 12px;
+            box-shadow: var(--shadow-md);
+            padding: 5px;
+            gap: 4px;
+            z-index: 100;
+        }
+
+        .mode-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 18px;
+            border: none;
+            border-radius: 8px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+            background: transparent;
+            color: var(--text-muted);
+        }
+
+        .mode-btn:hover {
+            background: var(--bg-secondary);
+        }
+
+        .mode-btn.active {
+            color: white;
+        }
+
+        .mode-btn.active.green {
+            background: #00cc6a;
+        }
+
+        .mode-btn.active.blue {
+            background: #00b4d8;
+        }
+
+        .mode-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            border: 2px solid currentColor;
+        }
+
+        .mode-btn.active .mode-indicator {
+            background: currentColor;
+            border-color: rgba(255,255,255,0.5);
+        }
+
+        .mode-shortcut {
+            font-size: 11px;
+            opacity: 0.6;
+            margin-left: 4px;
+        }
+
+        /* ==========================================
+           CONTEXT MENU
+           ========================================== */
+        .context-menu {
+            position: fixed;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.16), 0 0 0 1px rgba(0,0,0,0.05);
+            padding: 4px;
+            min-width: 160px;
+            max-width: 220px;
+            max-height: calc(100vh - 48px); /* 24px margin top + bottom */
+            overflow-y: auto;
+            overflow-x: hidden;
+            z-index: 10000;
+            opacity: 0;
+            transform: scale(0.95) translateY(-4px);
+            transform-origin: top left;
+            transition: opacity 0.15s ease, transform 0.15s ease;
+            pointer-events: none;
+        }
+
+        /* Custom scrollbar for menu */
+        .context-menu::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .context-menu::-webkit-scrollbar-track {
+            background: transparent;
+            margin: 4px 0;
+        }
+
+        .context-menu::-webkit-scrollbar-thumb {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 3px;
+        }
+
+        .context-menu::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 0, 0, 0.3);
+        }
+
+        .context-menu.visible {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            pointer-events: auto;
+        }
+
+        .context-menu.anchor-bottom {
+            transform-origin: bottom left;
+        }
+
+        .context-menu.anchor-right {
+            transform-origin: top right;
+        }
+
+        .context-menu.anchor-bottom.anchor-right {
+            transform-origin: bottom right;
+        }
+
+        /* Menu Header (for multi-selection) */
+        .context-menu-header {
+            padding: 8px 12px 6px 12px;
+            font-size: 11px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        /* Menu Item */
+        .context-menu-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            color: var(--text-primary);
+            transition: background 0.1s ease;
+            position: relative;
+        }
+
+        .context-menu-item:hover {
+            background: var(--accent-lighter);
+        }
+
+        .context-menu-item:active {
+            background: rgba(47, 77, 228, 0.2);
+        }
+
+        .context-menu-item.disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .context-menu-item.disabled:hover {
+            background: transparent;
+        }
+
+        .context-menu-item.destructive {
+            color: #ef4444;
+        }
+
+        .context-menu-item.destructive:hover {
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        .context-menu-item .item-icon {
+            width: 16px;
+            height: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        .context-menu-item .item-icon svg {
+            width: 16px;
+            height: 16px;
+        }
+
+        .context-menu-item.destructive .item-icon {
+            color: #ef4444;
+        }
+
+        .context-menu-item .item-label {
+            flex: 1;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .context-menu-item .item-shortcut {
+            font-size: 11px;
+            color: var(--text-muted);
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        .context-menu-item .item-chevron {
+            width: 12px;
+            height: 12px;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+
+        /* Separator */
+        .context-menu-separator {
+            height: 1px;
+            background: var(--border-color);
+            margin: 4px 8px;
+        }
+
+        /* Section label (for merged menus) */
+        .context-menu-section {
+            padding: 8px 12px 4px 12px;
+            font-size: 10px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        /* Skeleton loading state - gradient inside letters */
+        .context-menu-item.loading .item-label {
+            background: linear-gradient(
+                90deg, 
+                #9ca3af 0%,
+                #9ca3af 40%,
+                #d1d5db 50%, 
+                #9ca3af 60%,
+                #9ca3af 100%
+            );
+            background-size: 200% 100%;
+            animation: skeleton-shimmer 1.5s ease-in-out infinite;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .context-menu-item.loading .item-icon {
+            opacity: 0.4;
+        }
+
+        .context-menu-item.loading .item-shortcut {
+            background: linear-gradient(
+                90deg, 
+                #9ca3af 0%,
+                #9ca3af 40%,
+                #d1d5db 50%, 
+                #9ca3af 60%,
+                #9ca3af 100%
+            );
+            background-size: 200% 100%;
+            animation: skeleton-shimmer 1.5s ease-in-out infinite;
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .context-menu-item.loading:hover {
+            background: transparent;
+            cursor: wait;
+        }
+
+        @keyframes skeleton-shimmer {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        /* Error state for failed server items */
+        .context-menu-item.load-failed,
+        .context-menu-item.no-permission {
+            opacity: 0.4;
+            cursor: not-allowed;
+            position: relative;
+        }
+
+        .context-menu-item.load-failed:hover,
+        .context-menu-item.no-permission:hover {
+            background: transparent;
+        }
+
+        /* Tooltip for disabled states */
+        .context-menu-item[data-tooltip]::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            left: 100%;
+            top: 50%;
+            transform: translateY(-50%);
+            margin-left: 8px;
+            background: #1f2937;
+            color: white;
+            padding: 6px 10px;
+            border-radius: 6px;
+            font-size: 11px;
+            font-weight: 500;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s ease;
+            z-index: 10001;
+        }
+
+        .context-menu-item[data-tooltip]:hover::after {
+            opacity: 1;
+        }
+
+        /* Position tooltip on left if menu is anchored right */
+        .context-menu.anchor-right .context-menu-item[data-tooltip]::after {
+            left: auto;
+            right: 100%;
+            margin-left: 0;
+            margin-right: 8px;
+        }
+
+        /* Scroll fade indicators */
+        .context-menu.can-scroll-up::before,
+        .context-menu.can-scroll-down::after {
+            content: '';
+            position: sticky;
+            left: 0;
+            right: 0;
+            height: 24px;
+            pointer-events: none;
+            z-index: 1;
+        }
+
+        .context-menu.can-scroll-up::before {
+            top: 0;
+            background: linear-gradient(to bottom, white 0%, transparent 100%);
+            margin-bottom: -24px;
+        }
+
+        .context-menu.can-scroll-down::after {
+            bottom: 0;
+            background: linear-gradient(to top, white 0%, transparent 100%);
+            margin-top: -24px;
+        }
+
+        /* Submenu indicator */
+        .context-menu-item.has-submenu::after {
+            content: '';
+            width: 0;
+            height: 0;
+            border-top: 4px solid transparent;
+            border-bottom: 4px solid transparent;
+            border-left: 5px solid var(--text-muted);
+            margin-left: auto;
+        }
+    </style>
+</head>
+<body>
+    <div class="viewer-container">
+        <div id="canvas-container">
+            <div class="timeline-wrapper">
+                <div class="timeline-controls">
+                    <button class="timeline-control-btn edit-toggle" id="edit-toggle-btn" title="Edit mode">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" id="edit-toggle-icon">
+                            <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                            <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                        </svg>
+                    </button>
+                </div>
+                <div class="timeline" id="timeline"></div>
+            </div>
+            
+            <div class="nav-controls">
+                <button class="nav-btn" id="next-btn" title="Next Step">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg>
+                </button>
+                <button class="nav-btn" id="prev-btn" title="Previous Step">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg>
+                </button>
+            </div>
+
+            <!-- Selection Mode Toggle -->
+            <div class="selection-mode-toggle" id="selection-mode-toggle">
+                <button class="mode-btn green active" data-mode="subObject">
+                    <span class="mode-indicator"></span>
+                    Sub-Object
+                </button>
+                <button class="mode-btn blue" data-mode="innerParent">
+                    <span class="mode-indicator"></span>
+                    Whole Object
+                    <span class="mode-shortcut">TAB</span>
+                </button>
+            </div>
+
+            <div class="instructions-bar">
+                <span><kbd>Drag</kbd> Orbit</span>
+                <span><kbd>Scroll</kbd> Zoom</span>
+                <span><kbd>Click</kbd> Select</span>
+                <span><kbd>Shift</kbd> Multi</span>
+                <span><kbd>Tab</kbd> Toggle mode</span>
+                <span><kbd>Right-click</kbd> Menu</span>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Context Menu -->
+    <div class="context-menu" id="context-menu"></div>
+
+    <aside class="property-panel" id="property-panel">
+        <div class="panel-header">
+            <div>
+                <div class="panel-title">Step 1</div>
+                <div class="panel-subtitle">Selected</div>
+            </div>
+        </div>
+        <div class="debug-section">
+            <div class="section-title">Event Log</div>
+            <div class="debug-log" id="debug-log">
+                <div class="log-entry info">Ready — right-click to test</div>
+            </div>
+        </div>
+    </aside>
+
+    <script>
+        // ============================================
+        // DEBUG LOGGING
+        // ============================================
+        const debugLog = document.getElementById('debug-log');
+        
+        function log(message, type = 'info') {
+            const entry = document.createElement('div');
+            entry.className = `log-entry ${type}`;
+            entry.textContent = `> ${message}`;
+            debugLog.appendChild(entry);
+            debugLog.scrollTop = debugLog.scrollHeight;
+            
+            while (debugLog.children.length > 30) {
+                debugLog.removeChild(debugLog.firstChild);
+            }
+        }
+
+        // ============================================
+        // CONFIGURATION
+        // ============================================
+        let TOTAL_STEPS = 6;
+        const stepConfigs = [
+            { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: 0, z: 0 } },
+            { position: { x: 1, y: 0, z: 0 }, rotation: { x: 0, y: 0.3, z: 0 } },
+            { position: { x: 0, y: 0.5, z: 0 }, rotation: { x: 0, y: 0.8, z: 0 } },
+            { position: { x: -0.5, y: 0, z: 0.5 }, rotation: { x: 0.1, y: 1.2, z: 0 } },
+            { position: { x: 0.5, y: 0, z: -0.5 }, rotation: { x: -0.1, y: 1.8, z: 0 } },
+            { position: { x: 0, y: 0, z: 0 }, rotation: { x: 0, y: Math.PI * 2, z: 0 } }
+        ];
+        
+        // Transitions between steps
+        const defaultTransition = { type: 'easeInOut', duration: 300 };
+        const transitions = [];
+        for (let i = 0; i < TOTAL_STEPS; i++) {
+            transitions.push({ ...defaultTransition });
+        }
+        
+        // ============================================
+        // STATE
+        // ============================================
+        let currentStep = 1;
+        let isAnimating = false;
+        let currentTweenId = 0;
+        let isEditMode = false;
+
+        // Selection state (Google Sheets style)
+        let focusStep = 1;
+        let multiSelectedSteps = [];
+
+        // Transition selection
+        let selectedTransitionIndex = -1;
+        let focusTransition = -1;
+        let multiSelectedTransitions = [];
+
+        // ============================================
+        // THREE.JS SETUP
+        // ============================================
+        const container = document.getElementById('canvas-container');
+        const scene = new THREE.Scene();
+        scene.background = new THREE.Color(0xf5f7ff);
+        const camera = new THREE.PerspectiveCamera(50, container.clientWidth / container.clientHeight, 0.1, 1000);
+        camera.position.set(4, 3, 6);
+        camera.lookAt(0, 0, 0);
+        const renderer = new THREE.WebGLRenderer({ antialias: true });
+        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setPixelRatio(window.devicePixelRatio);
+        renderer.shadowMap.enabled = true;
+        container.appendChild(renderer.domElement);
+
+        // Orbit Controls for camera movement
+        const controls = new THREE.OrbitControls(camera, renderer.domElement);
+        controls.enableDamping = true;
+        controls.dampingFactor = 0.05;
+        controls.screenSpacePanning = true;
+        controls.minDistance = 3;
+        controls.maxDistance = 20;
+        controls.maxPolarAngle = Math.PI / 1.5;
+        // Use left-click for orbit, but let clicks through to selection
+        // Right-click is disabled for OrbitControls (we use it for context menu)
+        controls.mouseButtons = {
+            LEFT: THREE.MOUSE.ROTATE,
+            MIDDLE: THREE.MOUSE.DOLLY,
+            RIGHT: null // Disable right-click panning
+        };
+
+        scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+        const dirLight = new THREE.DirectionalLight(0xffffff, 0.8);
+        dirLight.position.set(5, 10, 7);
+        dirLight.castShadow = true;
+        scene.add(dirLight);
+
+        // ============================================
+        // 3D OBJECT HIERARCHY
+        // ============================================
+        // RootParent (scene) → InnerParent (Car) → SubObjects (Body, Wheels)
+        
+        // Create the Car (InnerParent)
+        const carGroup = new THREE.Group();
+        carGroup.userData = {
+            type: 'innerParent',
+            name: 'Car',
+            selectable: true
+        };
+        scene.add(carGroup);
+
+        // Body (SubObject) - stretched box
+        const bodyGeometry = new THREE.BoxGeometry(2.4, 0.6, 1.2);
+        const bodyMaterial = new THREE.MeshStandardMaterial({ 
+            color: 0xe8e8e8, 
+            roughness: 0.3, 
+            metalness: 0.2 
+        });
+        const body = new THREE.Mesh(bodyGeometry, bodyMaterial);
+        body.position.y = 0.5;
+        body.castShadow = true;
+        body.userData = {
+            type: 'subObject',
+            name: 'Body',
+            innerParent: carGroup,
+            selectable: true
+        };
+        carGroup.add(body);
+
+        // Wheels (SubObjects) - 4 spheres
+        const wheelGeometry = new THREE.SphereGeometry(0.3, 16, 16);
+        const wheelMaterial = new THREE.MeshStandardMaterial({ 
+            color: 0x222222, 
+            roughness: 0.8, 
+            metalness: 0.1 
+        });
+
+        const wheelPositions = [
+            { x: 0.8, y: 0.1, z: 0.6, name: 'Wheel FL' },   // Front Left
+            { x: 0.8, y: 0.1, z: -0.6, name: 'Wheel FR' },  // Front Right
+            { x: -0.8, y: 0.1, z: 0.6, name: 'Wheel RL' },  // Rear Left
+            { x: -0.8, y: 0.1, z: -0.6, name: 'Wheel RR' }  // Rear Right
+        ];
+
+        const wheels = [];
+        wheelPositions.forEach((pos, i) => {
+            const wheel = new THREE.Mesh(wheelGeometry, wheelMaterial.clone());
+            wheel.position.set(pos.x, pos.y, pos.z);
+            wheel.castShadow = true;
+            wheel.userData = {
+                type: 'subObject',
+                name: pos.name,
+                innerParent: carGroup,
+                selectable: true
+            };
+            carGroup.add(wheel);
+            wheels.push(wheel);
+        });
+
+        // ============================================
+        // TREE (InnerParent with 2 SubObjects)
+        // ============================================
+        const treeGroup = new THREE.Group();
+        treeGroup.position.set(3, 0, 1.5);
+        treeGroup.userData = {
+            type: 'innerParent',
+            name: 'Tree',
+            selectable: true
+        };
+        scene.add(treeGroup);
+
+        // Trunk (SubObject) - cylinder
+        const trunkGeometry = new THREE.CylinderGeometry(0.15, 0.2, 1.2, 12);
+        const trunkMaterial = new THREE.MeshStandardMaterial({ 
+            color: 0x8B4513, 
+            roughness: 0.9, 
+            metalness: 0.0 
+        });
+        const trunk = new THREE.Mesh(trunkGeometry, trunkMaterial);
+        trunk.position.y = 0.6;
+        trunk.castShadow = true;
+        trunk.userData = {
+            type: 'subObject',
+            name: 'Trunk',
+            innerParent: treeGroup,
+            selectable: true
+        };
+        treeGroup.add(trunk);
+
+        // Leafs (SubObject) - sphere on top
+        const leafsGeometry = new THREE.SphereGeometry(0.6, 16, 12);
+        const leafsMaterial = new THREE.MeshStandardMaterial({ 
+            color: 0x228B22, 
+            roughness: 0.8, 
+            metalness: 0.0 
+        });
+        const leafs = new THREE.Mesh(leafsGeometry, leafsMaterial);
+        leafs.position.y = 1.5;
+        leafs.castShadow = true;
+        leafs.userData = {
+            type: 'subObject',
+            name: 'Leafs',
+            innerParent: treeGroup,
+            selectable: true
+        };
+        treeGroup.add(leafs);
+
+        // ============================================
+        // SOLO CONE (SubObject with no InnerParent)
+        // ============================================
+        const coneGeometry = new THREE.ConeGeometry(0.4, 0.8, 16);
+        const coneMaterial = new THREE.MeshStandardMaterial({ 
+            color: 0xFF6B35, 
+            roughness: 0.5, 
+            metalness: 0.3 
+        });
+        const cone = new THREE.Mesh(coneGeometry, coneMaterial);
+        cone.position.set(-2.5, 0.4, 2);
+        cone.castShadow = true;
+        cone.userData = {
+            type: 'subObject',
+            name: 'Cone',
+            innerParent: null,  // No parent!
+            selectable: true
+        };
+        scene.add(cone);
+
+        // Store all selectable objects for raycasting
+        const selectableObjects = [body, ...wheels, trunk, leafs, cone];
+
+        // Ground plane
+        const ground = new THREE.Mesh(
+            new THREE.PlaneGeometry(20, 20), 
+            new THREE.ShadowMaterial({ opacity: 0.1 })
+        );
+        ground.rotation.x = -Math.PI / 2;
+        ground.position.y = -0.2;
+        ground.receiveShadow = true;
+        scene.add(ground);
+
+        // ============================================
+        // 3D SELECTION STATE
+        // ============================================
+        let selected3DObject = null;        // Primary selected object
+        let selectionMode = null;           // 'subObject', 'innerParent', or 'mixed'
+        let preferredSelectionMode = 'subObject'; // Persists across clicks
+        let lastClickedSubObject = null;    // Remember for TAB toggle back to subobject
+        
+        // Multi-selection arrays (can have both populated for mixed selection)
+        let multiSelectedSubObjects = [];   // SubObjects (green outline)
+        let multiSelectedInnerParents = []; // InnerParents (blue outline)
+
+        // Outline materials
+        const outlineMaterialGreen = new THREE.MeshBasicMaterial({ 
+            color: 0x00ff88, 
+            side: THREE.BackSide 
+        });
+        const outlineMaterialBlue = new THREE.MeshBasicMaterial({ 
+            color: 0x00d4ff, 
+            side: THREE.BackSide 
+        });
+
+        // Store outline meshes
+        let outlineMeshes = [];
+
+        function clearOutlines() {
+            outlineMeshes.forEach(mesh => {
+                if (mesh.parent) mesh.parent.remove(mesh);
+            });
+            outlineMeshes = [];
+        }
+
+        function createOutline(object, color) {
+            const outlineMaterial = color === 'green' ? outlineMaterialGreen.clone() : outlineMaterialBlue.clone();
+            
+            if (object.geometry) {
+                const outlineMesh = new THREE.Mesh(object.geometry.clone(), outlineMaterial);
+                outlineMesh.scale.multiplyScalar(1.08);
+                outlineMesh.position.copy(object.position);
+                outlineMesh.rotation.copy(object.rotation);
+                outlineMesh.userData.isOutline = true;
+                object.parent.add(outlineMesh);
+                outlineMeshes.push(outlineMesh);
+            }
+        }
+
+        function selectSubObject(subObject, addToSelection = false) {
+            // 3D selection exits edit mode and clears timeline multi-selection
+            exitEditModeFor3DSelection();
+            
+            if (addToSelection) {
+                // Shift+Click: Add to multi-selection
+                addSubObjectToSelection(subObject);
+            } else {
+                // Regular click: Single selection (clears everything)
+                clearOutlines();
+                multiSelectedSubObjects = [subObject];
+                multiSelectedInnerParents = [];
+                selected3DObject = subObject;
+                selectionMode = 'subObject';
+                preferredSelectionMode = 'subObject';
+                lastClickedSubObject = subObject;
+                
+                createOutline(subObject, 'green');
+                
+                log(`Selected SubObject: ${subObject.userData.name}`, 'action');
+            }
+            updateSelectionIndicator();
+            updateModeToggleUI();
+        }
+
+        // Helper: Exit edit mode and clear timeline multi-selection when selecting 3D
+        function exitEditModeFor3DSelection() {
+            // Exit edit mode (which hides transition handles)
+            if (isEditMode) {
+                isEditMode = false;
+                updateEditModeUI();
+            }
+            // Clear transition selection
+            selectedTransitionIndex = -1;
+            focusTransition = -1;
+            multiSelectedTransitions = [];
+            // Clear step multi-selection (but keep focusStep - always need one selected)
+            multiSelectedSteps = [];
+            updateTimeline();
+        }
+
+        function addSubObjectToSelection(subObject) {
+            // Check if already selected
+            if (multiSelectedSubObjects.includes(subObject)) {
+                // Remove from selection
+                const idx = multiSelectedSubObjects.indexOf(subObject);
+                multiSelectedSubObjects.splice(idx, 1);
+                log(`Removed from selection: ${subObject.userData.name}`, 'action');
+            } else {
+                // Add to selection
+                multiSelectedSubObjects.push(subObject);
+                log(`Added SubObject to selection: ${subObject.userData.name}`, 'action');
+            }
+            lastClickedSubObject = subObject;
+            
+            // Update selection mode
+            updateSelectionModeFromArrays();
+            
+            // Rebuild all outlines
+            rebuildOutlines();
+            updateSelectionIndicator();
+        }
+
+        function selectInnerParent(innerParent, addToSelection = false) {
+            // 3D selection exits edit mode and clears timeline multi-selection
+            exitEditModeFor3DSelection();
+            
+            if (addToSelection) {
+                // Shift+Click: Add to multi-selection
+                addInnerParentToSelection(innerParent);
+            } else {
+                // Regular click: Single selection
+                clearOutlines();
+                multiSelectedSubObjects = [];
+                multiSelectedInnerParents = [innerParent];
+                selected3DObject = innerParent;
+                selectionMode = 'innerParent';
+                preferredSelectionMode = 'innerParent';
+                
+                // Create blue outline around ALL children
+                innerParent.children.forEach(child => {
+                    if (child.userData.selectable && child.geometry) {
+                        createOutline(child, 'blue');
+                    }
+                });
+                
+                log(`Selected InnerParent: ${innerParent.userData.name}`, 'action');
+            }
+            updateSelectionIndicator();
+            updateModeToggleUI();
+        }
+
+        function addInnerParentToSelection(innerParent) {
+            // Check if already selected
+            if (multiSelectedInnerParents.includes(innerParent)) {
+                // Remove from selection
+                const idx = multiSelectedInnerParents.indexOf(innerParent);
+                multiSelectedInnerParents.splice(idx, 1);
+                log(`Removed InnerParent from selection: ${innerParent.userData.name}`, 'action');
+            } else {
+                // Add to selection
+                multiSelectedInnerParents.push(innerParent);
+                log(`Added InnerParent to selection: ${innerParent.userData.name}`, 'action');
+            }
+            
+            // Update selection mode
+            updateSelectionModeFromArrays();
+            
+            // Rebuild all outlines
+            rebuildOutlines();
+            updateSelectionIndicator();
+        }
+
+        function updateSelectionModeFromArrays() {
+            const hasSubObjects = multiSelectedSubObjects.length > 0;
+            const hasInnerParents = multiSelectedInnerParents.length > 0;
+            
+            if (hasSubObjects && hasInnerParents) {
+                selectionMode = 'mixed';
+            } else if (hasInnerParents) {
+                selectionMode = 'innerParent';
+            } else if (hasSubObjects) {
+                selectionMode = 'subObject';
+            } else {
+                selectionMode = null;
+            }
+        }
+
+        function rebuildOutlines() {
+            clearOutlines();
+            
+            // Green outlines for SubObjects
+            multiSelectedSubObjects.forEach(obj => {
+                createOutline(obj, 'green');
+            });
+            
+            // Blue outlines for InnerParent children
+            multiSelectedInnerParents.forEach(parent => {
+                parent.children.forEach(child => {
+                    if (child.userData.selectable && child.geometry) {
+                        createOutline(child, 'blue');
+                    }
+                });
+            });
+        }
+
+        function clearSelection() {
+            clearOutlines();
+            selected3DObject = null;
+            selectionMode = null;
+            multiSelectedSubObjects = [];
+            multiSelectedInnerParents = [];
+            // Don't clear lastClickedSubObject - keep it for potential re-selection
+            // Don't clear preferredSelectionMode - keep it for next selection
+            updateSelectionIndicator();
+        }
+
+        function getTotalSelectionCount() {
+            return multiSelectedSubObjects.length + multiSelectedInnerParents.length;
+        }
+
+        // Select object using the preferred mode
+        function selectWithPreferredMode(subObject) {
+            if (preferredSelectionMode === 'innerParent' && subObject.userData.innerParent) {
+                // Preferred mode is InnerParent and object has one
+                lastClickedSubObject = subObject;
+                selectInnerParent(subObject.userData.innerParent);
+            } else {
+                // Fall back to SubObject mode
+                selectSubObject(subObject);
+            }
+        }
+
+        // Shift+Click handler - adds to selection based on object type
+        function shiftClickObject(subObject) {
+            // 3D selection exits edit mode and clears timeline multi-selection
+            exitEditModeFor3DSelection();
+            
+            const innerParent = subObject.userData.innerParent;
+            
+            if (preferredSelectionMode === 'innerParent' && innerParent) {
+                // In blue mode and object has parent: add InnerParent
+                addInnerParentToSelection(innerParent);
+                lastClickedSubObject = subObject;
+            } else {
+                // In green mode OR object is solo: add SubObject
+                addSubObjectToSelection(subObject);
+            }
+        }
+
+        // Update the mode toggle button UI
+        function updateModeToggleUI() {
+            const toggle = document.getElementById('selection-mode-toggle');
+            if (!toggle) return;
+            
+            const greenBtn = toggle.querySelector('.mode-btn.green');
+            const blueBtn = toggle.querySelector('.mode-btn.blue');
+            
+            if (preferredSelectionMode === 'subObject') {
+                greenBtn.classList.add('active');
+                blueBtn.classList.remove('active');
+            } else {
+                greenBtn.classList.remove('active');
+                blueBtn.classList.add('active');
+            }
+        }
+
+        function toggleSelectionMode() {
+            const totalCount = getTotalSelectionCount();
+            if (totalCount === 0) return;
+
+            // Close context menu when toggling selection mode
+            hideContextMenu();
+
+            if (selectionMode === 'subObject' && multiSelectedSubObjects.length > 0) {
+                // Green → Blue: Try to select InnerParent of first item
+                const firstObj = multiSelectedSubObjects[0];
+                const innerParent = firstObj.userData.innerParent;
+                if (innerParent) {
+                    selectInnerParent(innerParent);
+                    preferredSelectionMode = 'innerParent';
+                    log(`TAB: SubObject → InnerParent`, 'info');
+                } else {
+                    log(`TAB: No InnerParent (solo object)`, 'warn');
+                }
+            } else if (selectionMode === 'innerParent' || selectionMode === 'mixed') {
+                // Blue/Mixed → Green: Go back to the last clicked SubObject
+                if (lastClickedSubObject) {
+                    selectSubObject(lastClickedSubObject);
+                    preferredSelectionMode = 'subObject';
+                    log(`TAB: → SubObject (${lastClickedSubObject.userData.name})`, 'info');
+                }
+            }
+            updateModeToggleUI();
+        }
+
+        // Selection indicator in UI
+        function updateSelectionIndicator() {
+            const totalCount = getTotalSelectionCount();
+            
+            if (totalCount === 0) return;
+            
+            if (selectionMode === 'mixed') {
+                // Mixed selection
+                const subCount = multiSelectedSubObjects.length;
+                const parentCount = multiSelectedInnerParents.length;
+                updatePanelFor3D(`${totalCount} items`, `🔵 ${parentCount} Whole + 🟢 ${subCount} Sub`);
+            } else if (selectionMode === 'innerParent') {
+                if (multiSelectedInnerParents.length > 1) {
+                    updatePanelFor3D(`${multiSelectedInnerParents.length} objects`, '🔵 Whole Objects');
+                } else {
+                    updatePanelFor3D(multiSelectedInnerParents[0].userData.name, '🔵 InnerParent · Press TAB to toggle');
+                }
+            } else if (selectionMode === 'subObject') {
+                if (multiSelectedSubObjects.length > 1) {
+                    updatePanelFor3D(`${multiSelectedSubObjects.length} objects`, '🟢 SubObjects');
+                } else {
+                    const obj = multiSelectedSubObjects[0];
+                    const name = obj.userData.name;
+                    const hasParent = obj.userData.innerParent;
+                    const label = hasParent ? '🟢 SubObject · Press TAB to toggle' : '🟢 SubObject (solo)';
+                    updatePanelFor3D(name, label);
+                }
+            }
+        }
+
+        function updatePanelFor3D(name, mode) {
+            const panel = document.getElementById('property-panel');
+            const header = panel.querySelector('.panel-header');
+            header.innerHTML = `
+                <div>
+                    <div class="panel-title">${name}</div>
+                    <div class="panel-subtitle">${mode}</div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // RAYCASTING FOR 3D SELECTION
+        // ============================================
+        const raycaster = new THREE.Raycaster();
+        const mouse = new THREE.Vector2();
+
+        function getIntersectedObject(event) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            mouse.x = ((event.clientX - rect.left) / rect.width) * 2 - 1;
+            mouse.y = -((event.clientY - rect.top) / rect.height) * 2 + 1;
+            
+            raycaster.setFromCamera(mouse, camera);
+            const intersects = raycaster.intersectObjects(selectableObjects, false);
+            
+            if (intersects.length > 0) {
+                return intersects[0].object;
+            }
+            return null;
+        }
+
+        // 3D canvas click handler
+        renderer.domElement.addEventListener('click', (e) => {
+            // Ignore if clicking on UI elements
+            if (e.target !== renderer.domElement) return;
+            
+            const intersected = getIntersectedObject(e);
+            
+            if (intersected && intersected.userData.selectable) {
+                const isShift = e.shiftKey;
+                
+                if (isShift) {
+                    // Shift+Click: Add to multi-selection (handles mixed selection)
+                    shiftClickObject(intersected);
+                } else {
+                    // Regular click: Use preferred selection mode
+                    selectWithPreferredMode(intersected);
+                }
+            } else {
+                // Clicked on empty space - clear 3D selection
+                clearSelection();
+            }
+        });
+
+        // 3D canvas right-click handler
+        renderer.domElement.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            // Check if we clicked on a 3D object
+            const intersected = getIntersectedObject(e);
+            
+            if (intersected && intersected.userData.selectable) {
+                // ANY 3D interaction exits Edit Mode
+                if (isEditMode) {
+                    isEditMode = false;
+                    updateEditModeUI();
+                }
+                selectedTransitionIndex = -1;
+                focusTransition = -1;
+                multiSelectedTransitions = [];
+                multiSelectedSteps = [];
+                updateTimeline();
+
+                // Check if clicked object is in current selection
+                const isSubObjectSelected = multiSelectedSubObjects.includes(intersected);
+                const innerParent = intersected.userData.innerParent;
+                const isInnerParentSelected = innerParent && multiSelectedInnerParents.includes(innerParent);
+                const isInSelection = isSubObjectSelected || isInnerParentSelected;
+                
+                if (!isInSelection) {
+                    // B1: Right-click on non-selected object - select it first using preferred mode
+                    selectWithPreferredMode(intersected);
+                }
+                
+                // Build selectionInfo for the new menu system
+                const types = [];
+                const counts = {};
+                
+                if (multiSelectedInnerParents.length > 0) {
+                    types.push('innerParent');
+                    counts.innerParent = multiSelectedInnerParents.length;
+                }
+                if (multiSelectedSubObjects.length > 0) {
+                    types.push('subObject');
+                    counts.subObject = multiSelectedSubObjects.length;
+                }
+                
+                const totalCount = getTotalSelectionCount();
+                
+                const selectionInfo = {
+                    types,
+                    counts,
+                    totalCount,
+                    type: types.length === 1 ? types[0] : 'mixed'
+                };
+                
+                log(`Right-click: ${types.join(' + ')} (${totalCount} items)`, 'action');
+                showContextMenuForSelection(e.clientX, e.clientY, selectionInfo);
+                return;
+            }
+            
+            // Clicked on empty canvas
+            log(`Right-click: Canvas (no object hit)`, 'action');
+            showContextMenu(e.clientX, e.clientY, 'canvas', { count: 1, type: 'canvas' });
+        });
+
+        // ============================================
+        // STEP PREVIEW GENERATION
+        // ============================================
+        let stepPreviews = [];
+
+        function generateStepPreviews() {
+            const savedPos = carGroup.position.clone();
+            const savedRot = carGroup.rotation.clone();
+
+            stepPreviews = [];
+
+            for (let i = 0; i < TOTAL_STEPS; i++) {
+                const config = stepConfigs[i];
+                carGroup.position.set(config.position.x, config.position.y, config.position.z);
+                carGroup.rotation.set(config.rotation.x, config.rotation.y, config.rotation.z);
+                renderer.render(scene, camera);
+                stepPreviews.push(renderer.domElement.toDataURL('image/png'));
+            }
+
+            carGroup.position.copy(savedPos);
+            carGroup.rotation.copy(savedRot);
+            renderer.render(scene, camera);
+            
+            // Refresh timeline to show the generated previews
+            updateTimeline();
+        }
+
+        setTimeout(generateStepPreviews, 100);
+
+        // ============================================
+        // EASING & ANIMATION
+        // ============================================
+        const easingFunctions = {
+            linear: t => t,
+            easeInOut: t => t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2,
+        };
+
+        function lerp(a, b, t) { return a + (b - a) * t; }
+        
+        function animateToStep(targetStep, callback) {
+            if (targetStep < 1 || targetStep > TOTAL_STEPS || targetStep === currentStep) {
+                if (callback) callback();
+                return;
+            }
+            
+            const thisTweenId = ++currentTweenId;
+            isAnimating = true;
+            
+            const start = stepConfigs[currentStep - 1];
+            const end = stepConfigs[targetStep - 1];
+            const tr = transitions[Math.min(currentStep, targetStep) - 1];
+            const duration = tr.duration;
+            const easing = easingFunctions[tr.type] || easingFunctions.easeInOut;
+            const startTime = performance.now();
+            
+            function animate(now) {
+                if (thisTweenId !== currentTweenId) return;
+                
+                const progress = Math.min((now - startTime) / duration, 1);
+                const t = easing(progress);
+                
+                carGroup.position.set(
+                    lerp(start.position.x, end.position.x, t),
+                    lerp(start.position.y, end.position.y, t),
+                    lerp(start.position.z, end.position.z, t)
+                );
+                carGroup.rotation.set(
+                    lerp(start.rotation.x, end.rotation.x, t),
+                    lerp(start.rotation.y, end.rotation.y, t),
+                    lerp(start.rotation.z, end.rotation.z, t)
+                );
+                
+                if (progress < 1) {
+                    requestAnimationFrame(animate);
+                } else {
+                    currentStep = targetStep;
+                    isAnimating = false;
+                    updateTimeline();
+                    updatePanel();
+                    if (callback) callback();
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        
+        function snapToStep(step) {
+            const config = stepConfigs[step - 1];
+            carGroup.position.set(config.position.x, config.position.y, config.position.z);
+            carGroup.rotation.set(config.rotation.x, config.rotation.y, config.rotation.z);
+            currentStep = step;
+        }
+
+        // ============================================
+        // EDIT MODE
+        // ============================================
+        function toggleEditMode() {
+            isEditMode = !isEditMode;
+            updateEditModeUI();
+            
+            if (isEditMode) {
+                // Entering Edit Mode clears 3D selection
+                clearSelection();
+            } else {
+                // Exiting Edit Mode clears transitions
+                selectedTransitionIndex = -1;
+                focusTransition = -1;
+                multiSelectedTransitions = [];
+            }
+            
+            updateTimeline();
+            updatePanel();
+        }
+
+        function updateEditModeUI() {
+            const btn = document.getElementById('edit-toggle-btn');
+            const icon = document.getElementById('edit-toggle-icon');
+            const timeline = document.getElementById('timeline');
+
+            if (isEditMode) {
+                btn.classList.add('active');
+                icon.innerHTML = '<polyline points="20 6 9 17 4 12"/>';
+                timeline.classList.add('edit-mode');
+            } else {
+                btn.classList.remove('active');
+                icon.innerHTML = '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>';
+                timeline.classList.remove('edit-mode');
+            }
+        }
+
+        // ============================================
+        // SELECTION HELPERS
+        // ============================================
+        function clearMultiSelection() {
+            multiSelectedSteps = [];
+            multiSelectedTransitions = [];
+            selectedTransitionIndex = -1;
+            focusTransition = -1;
+        }
+
+        // ============================================
+        // NAVIGATION
+        // ============================================
+        function goToNextStep() {
+            if (isAnimating) return;
+            let target = currentStep + 1;
+            if (target > TOTAL_STEPS) target = 1;
+            focusStep = target;
+            clearMultiSelection();
+            animateToStep(target);
+        }
+        
+        function goToPrevStep() {
+            if (isAnimating) return;
+            if (currentStep > 1) {
+                focusStep = currentStep - 1;
+                clearMultiSelection();
+                animateToStep(currentStep - 1);
+            }
+        }
+
+        function goToStepInternal(step) {
+            updateTimeline();
+            updatePanel();
+
+            if (step === currentStep) return;
+
+            currentTweenId++;
+            isAnimating = false;
+            animateToStep(step);
+        }
+
+        // ============================================
+        // STEP CLICK HANDLER (Google Sheets style)
+        // ============================================
+        function handleStepClick(stepNum, e) {
+            const isShift = e.shiftKey;
+            const isCmd = e.metaKey || e.ctrlKey;
+
+            // Steps don't exit Edit Mode — clear transitions only
+            selectedTransitionIndex = -1;
+            focusTransition = -1;
+            multiSelectedTransitions = [];
+
+            if (isShift) {
+                // Shift+Click: Extend selection from focus step to clicked step
+                // Clear 3D selection when multi-selecting steps
+                clearSelection();
+                
+                const start = Math.min(focusStep, stepNum);
+                const end = Math.max(focusStep, stepNum);
+                multiSelectedSteps = [];
+                for (let s = start; s <= end; s++) {
+                    multiSelectedSteps.push(s);
+                }
+                log(`Range select: Steps ${start} to ${end}`, 'action');
+            } else if (isCmd) {
+                // Cmd+Click: Toggle step in selection
+                // Clear 3D selection when multi-selecting steps
+                clearSelection();
+                
+                if (multiSelectedSteps.length === 0) {
+                    if (stepNum !== focusStep) {
+                        multiSelectedSteps = [focusStep, stepNum];
+                    }
+                } else {
+                    const idx = multiSelectedSteps.indexOf(stepNum);
+                    if (idx !== -1) {
+                        multiSelectedSteps.splice(idx, 1);
+                        if (multiSelectedSteps.length === 0) {
+                            // empty
+                        } else if (stepNum === focusStep) {
+                            focusStep = multiSelectedSteps[0];
+                        }
+                    } else {
+                        multiSelectedSteps.push(stepNum);
+                    }
+                }
+                focusStep = stepNum;
+                log(`Toggle select: Step ${stepNum}`, 'action');
+            } else {
+                // Regular click
+                multiSelectedSteps = [];
+                focusStep = stepNum;
+                log(`Selected Step ${stepNum}`, 'action');
+            }
+
+            if (currentStep !== focusStep) {
+                goToStepInternal(focusStep);
+            } else {
+                updateTimeline();
+                updatePanel();
+            }
+        }
+
+        // ============================================
+        // CONTEXT MENU SYSTEM
+        // ============================================
+        const contextMenu = document.getElementById('context-menu');
+        let contextMenuVisible = false;
+
+        // Menu definitions by target type
+        // Each type has: single (1 item) and multi (2+ items) action sets
+        // Mixed selections show the INTERSECTION of multi-select menus
+        
+        const MENU_ACTIONS = {
+            // ==========================================
+            // STEP TILE
+            // Group order: Visibility & Clone → Edit → Enrich → Collaborate → Structure → Remove
+            // ==========================================
+            step: {
+                single: [
+                    // Visibility & Clone
+                    { id: 'duplicate', label: 'Duplicate', icon: 'copy', shortcut: '⌘D', local: true },
+                    { type: 'separator' },
+                    // Enrich
+                    { id: 'createViewpoint', label: 'Create viewpoint', icon: 'eye', local: true },
+                    { type: 'separator' },
+                    // Remove
+                    { id: 'delete', label: 'Delete', icon: 'trash', destructive: true, local: true },
+                ],
+                multi: [
+                    // Enrich
+                    { id: 'createAnimation', label: 'Create animation', icon: 'play', local: true },
+                    { type: 'separator' },
+                    // Remove
+                    { id: 'delete', label: 'Delete', icon: 'trash', destructive: true, local: true },
+                ]
+            },
+
+            // ==========================================
+            // TRANSITION (Handle)
+            // ==========================================
+            transition: {
+                single: [
+                    // Visibility & Clone
+                    { id: 'selectAll', label: 'Select all', icon: 'box-select', local: true },
+                    { id: 'selectAllInAnimation', label: 'Select all in animation', icon: 'layers', local: true },
+                    { type: 'separator' },
+                    // Edit
+                    { id: 'reset', label: 'Reset', icon: 'rotate-ccw', local: true },
+                ],
+                multi: [
+                    // Visibility & Clone
+                    { id: 'selectAll', label: 'Select all', icon: 'box-select', local: true },
+                    { type: 'separator' },
+                    // Edit
+                    { id: 'reset', label: 'Reset', icon: 'rotate-ccw', local: true },
+                ]
+            },
+
+            // ==========================================
+            // WHOLE OBJECT (InnerParent) 🔵
+            // ==========================================
+            innerParent: {
+                single: [
+                    // Visibility & Clone
+                    { id: 'hide', label: 'Hide/Show', icon: 'eye-off', local: true },
+                    { id: 'duplicate', label: 'Duplicate', icon: 'copy', local: true },
+                    { type: 'separator' },
+                    // Edit
+                    { id: 'snapToFloor', label: 'Snap to floor', icon: 'arrow-down-to-line', local: true },
+                    { id: 'editPivot', label: 'Edit pivot origin', icon: 'crosshair', local: true },
+                    { id: 'resetAspect', label: 'Reset aspect', icon: 'rotate-ccw', local: true },
+                    { type: 'separator' },
+                    // Enrich
+                    { id: 'clearLabels', label: 'Clear all labels', icon: 'x-circle', local: true },
+                    { id: 'addAction', label: 'Add action', icon: 'zap', local: true },
+                    { type: 'separator' },
+                    // Collaborate
+                    { id: 'saveToLibrary', label: 'Save to Team library', icon: 'upload', local: false },
+                    { id: 'replaceObject', label: 'Replace object', icon: 'refresh-cw', local: true },
+                    { type: 'separator' },
+                    // Remove
+                    { id: 'deleteAllSteps', label: 'Delete on all steps', icon: 'trash', destructive: true, local: true },
+                ],
+                multi: [
+                    // Visibility & Clone
+                    { id: 'hide', label: 'Hide/Show', icon: 'eye-off', local: true },
+                    { id: 'duplicate', label: 'Duplicate', icon: 'copy', local: true },
+                    { id: 'group', label: 'Group', icon: 'box', local: true },
+                    { type: 'separator' },
+                    // Edit
+                    { id: 'snapToFloor', label: 'Snap to floor', icon: 'arrow-down-to-line', local: true },
+                    { id: 'resetAspect', label: 'Reset aspect', icon: 'rotate-ccw', local: true },
+                    { type: 'separator' },
+                    // Enrich
+                    { id: 'clearLabels', label: 'Clear all labels', icon: 'x-circle', local: true },
+                    { type: 'separator' },
+                    // Remove
+                    { id: 'deleteAllSteps', label: 'Delete on all steps', icon: 'trash', destructive: true, local: true },
+                ]
+            },
+
+            // ==========================================
+            // SUB OBJECT 🟢
+            // ==========================================
+            subObject: {
+                single: [
+                    // Visibility & Clone
+                    { id: 'hide', label: 'Hide/Show', icon: 'eye-off', local: true },
+                    { type: 'separator' },
+                    // Edit
+                    { id: 'snapToFloor', label: 'Snap to floor', icon: 'arrow-down-to-line', local: true },
+                    { id: 'editPivot', label: 'Edit pivot origin', icon: 'crosshair', local: true },
+                    { id: 'resetAspect', label: 'Reset aspect', icon: 'rotate-ccw', local: true },
+                    { type: 'separator' },
+                    // Enrich
+                    { id: 'editLabel', label: 'Edit label', icon: 'tag', local: true },
+                    { id: 'addAction', label: 'Add action', icon: 'zap', local: true },
+                ],
+                multi: [
+                    // Visibility & Clone
+                    { id: 'hide', label: 'Hide/Show', icon: 'eye-off', local: true },
+                    { id: 'group', label: 'Group', icon: 'box', local: true },
+                    { type: 'separator' },
+                    // Edit
+                    { id: 'snapToFloor', label: 'Snap to floor', icon: 'arrow-down-to-line', local: true },
+                    { id: 'resetAspect', label: 'Reset aspects', icon: 'rotate-ccw', local: true },
+                    { type: 'separator' },
+                    // Enrich
+                    { id: 'editLabel', label: 'Edit labels', icon: 'tag', local: true },
+                ]
+            },
+
+            // ==========================================
+            // OBJECT LIST ITEM
+            // ==========================================
+            objectListItem: {
+                single: [
+                    // Visibility & Clone
+                    { id: 'hide', label: 'Hide/Show', icon: 'eye-off', local: true },
+                    { type: 'separator' },
+                    // Edit
+                    { id: 'rename', label: 'Rename', icon: 'edit', local: true },
+                    { type: 'separator' },
+                    // Structure
+                    { id: 'revertParenting', label: 'Revert parenting changes', icon: 'corner-up-left', local: true },
+                    { id: 'releaseChildren', label: 'Release all children', icon: 'minimize-2', local: true },
+                    { type: 'separator' },
+                    // Remove
+                    { id: 'deleteAllSteps', label: 'Delete on all steps', icon: 'trash', destructive: true, local: true },
+                ],
+                multi: [
+                    // Visibility & Clone
+                    { id: 'hide', label: 'Hide/Show', icon: 'eye-off', local: true },
+                    { type: 'separator' },
+                    // Remove
+                    { id: 'deleteAllSteps', label: 'Delete on all steps', icon: 'trash', destructive: true, local: true },
+                ]
+            },
+
+            // ==========================================
+            // TOOLBAR ITEM
+            // ==========================================
+            toolbarItem: {
+                single: [
+                    // Visibility & Clone
+                    { id: 'replicate', label: 'Replicate...', icon: 'flower', local: true },
+                    { type: 'separator' },
+                    // Edit
+                    { id: 'resetChanges', label: 'Reset changes', icon: 'rotate-ccw', local: true },
+                ],
+                multi: [] // Toolbar doesn't support multi-select
+            },
+
+            // ==========================================
+            // WORKSHOP BACKGROUND (Canvas)
+            // ==========================================
+            canvas: {
+                single: [
+                    // Visibility & Clone
+                    { id: 'selectAll', label: 'Select all objects', icon: 'box-select', shortcut: '⌘A', local: true },
+                    { id: 'showAll', label: 'Show all objects', icon: 'eye', local: true },
+                    { id: 'reselect', label: 'Reselect', icon: 'pointer', local: true },
+                    { type: 'separator' },
+                    // Enrich
+                    { id: 'previewJig', label: 'Preview Jig', icon: 'play', local: true },
+                    { id: 'showPerformance', label: 'Show Jig performance', icon: 'activity', local: true },
+                    { type: 'separator' },
+                    // Edit
+                    { id: 'background', label: 'Change background colour', icon: 'palette', local: true },
+                ],
+                multi: [] // Canvas doesn't have multi state
+            },
+
+            // ==========================================
+            // JIG TILE (Create tab / Gallery)
+            // ==========================================
+            jigTile: {
+                single: [
+                    // Visibility & Clone
+                    { id: 'makeCopy', label: 'Make a copy', icon: 'copy', local: true },
+                    { type: 'separator' },
+                    // Edit
+                    { id: 'rename', label: 'Rename', icon: 'edit', local: true },
+                    { type: 'separator' },
+                    // Collaborate
+                    { id: 'share', label: 'Share', icon: 'share', local: false },
+                    { id: 'manageAccess', label: 'Manage access...', icon: 'users', local: false },
+                    { type: 'separator' },
+                    // Remove
+                    { id: 'delete', label: 'Delete', icon: 'trash', destructive: true, local: true },
+                ],
+                multi: [
+                    // Visibility & Clone
+                    { id: 'makeCopy', label: 'Make copies', icon: 'copy', local: true },
+                    { type: 'separator' },
+                    // Remove
+                    { id: 'delete', label: 'Delete', icon: 'trash', destructive: true, local: true },
+                ]
+            },
+        };
+
+        // Compute intersection of multi-select menus for mixed selections
+        function getIntersectionMenu(types) {
+            // Get all multi-select action IDs for each type
+            const actionSets = types.map(type => {
+                const menu = MENU_ACTIONS[type];
+                if (!menu || !menu.multi) return new Set();
+                return new Set(menu.multi.filter(item => item.id).map(item => item.id));
+            });
+
+            // Find intersection of all sets
+            if (actionSets.length === 0) return [];
+            
+            let intersection = actionSets[0];
+            for (let i = 1; i < actionSets.length; i++) {
+                intersection = new Set([...intersection].filter(id => actionSets[i].has(id)));
+            }
+
+            // Build menu from first type's multi menu, keeping only intersection items
+            // This preserves the order and separators
+            const baseMenu = MENU_ACTIONS[types[0]].multi;
+            const result = [];
+            let lastWasSeparator = true;
+
+            baseMenu.forEach(item => {
+                if (item.type === 'separator') {
+                    if (!lastWasSeparator && result.length > 0) {
+                        result.push(item);
+                        lastWasSeparator = true;
+                    }
+                } else if (intersection.has(item.id)) {
+                    result.push(item);
+                    lastWasSeparator = false;
+                }
+            });
+
+            // Remove trailing separator
+            while (result.length > 0 && result[result.length - 1].type === 'separator') {
+                result.pop();
+            }
+
+            return result;
+        }
+
+        // Get menu items based on selection state
+        function getMenuForSelection(selectionInfo) {
+            const { types, counts, totalCount } = selectionInfo;
+            
+            // Single type selected
+            if (types.length === 1) {
+                const type = types[0];
+                const menu = MENU_ACTIONS[type];
+                if (!menu) return [];
+                
+                // Single item: use single menu
+                if (totalCount === 1) {
+                    return menu.single || [];
+                }
+                // Multiple items of same type: use multi menu
+                return menu.multi || [];
+            }
+            
+            // Mixed types: compute intersection
+            return getIntersectionMenu(types);
+        }
+
+        const ICONS = {
+            // Basic actions
+            copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+            edit: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>',
+            trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>',
+            
+            // Time/Animation
+            clock: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+            activity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>',
+            play: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>',
+            
+            // Visibility
+            'eye-off': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>',
+            eye: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>',
+            
+            // Transform
+            'rotate-ccw': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>',
+            'arrow-down-to-line': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 17V3"/><path d="m6 11 6 6 6-6"/><path d="M19 21H5"/></svg>',
+            crosshair: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>',
+            move: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="5 9 2 12 5 15"/><polyline points="9 5 12 2 15 5"/><polyline points="15 19 12 22 9 19"/><polyline points="19 9 22 12 19 15"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="12" y1="2" x2="12" y2="22"/></svg>',
+            
+            // Hierarchy
+            'minimize-2': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>',
+            'corner-up-left': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 14 4 9 9 4"/><path d="M20 20v-7a4 4 0 0 0-4-4H4"/></svg>',
+            box: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>',
+            
+            // Labels & Actions
+            tag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>',
+            'x-circle': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>',
+            zap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>',
+            
+            // Library & Sharing
+            upload: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>',
+            'refresh-cw': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><polyline points="1 20 1 14 7 14"/><path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"/></svg>',
+            share: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>',
+            users: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+            link: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>',
+            
+            // Selection & Canvas
+            'box-select': '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 3a2 2 0 0 0-2 2"/><path d="M19 3a2 2 0 0 1 2 2"/><path d="M21 19a2 2 0 0 1-2 2"/><path d="M5 21a2 2 0 0 1-2-2"/><path d="M9 3h1"/><path d="M9 21h1"/><path d="M14 3h1"/><path d="M14 21h1"/><path d="M3 9v1"/><path d="M21 9v1"/><path d="M3 14v1"/><path d="M21 14v1"/></svg>',
+            pointer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 14a8 8 0 0 1-8 8"/><path d="M18 11v-1a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v0"/><path d="M14 10V9a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v1"/><path d="M10 9.5V4a2 2 0 0 0-2-2v0a2 2 0 0 0-2 2v10"/><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg>',
+            palette: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r="0.5" fill="currentColor"/><circle cx="17.5" cy="10.5" r="0.5" fill="currentColor"/><circle cx="8.5" cy="7.5" r="0.5" fill="currentColor"/><circle cx="6.5" cy="12.5" r="0.5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.555C21.965 6.012 17.461 2 12 2z"/></svg>',
+            
+            // Toolbar
+            flower: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 7.5a4.5 4.5 0 1 1 4.5 4.5M12 7.5A4.5 4.5 0 1 0 7.5 12M12 7.5V9m-4.5 3a4.5 4.5 0 1 0 4.5 4.5M7.5 12H9m7.5 0a4.5 4.5 0 1 1-4.5 4.5m4.5-4.5H15m-3 4.5V15"/><circle cx="12" cy="12" r="3"/></svg>',
+            
+            // Misc
+            clipboard: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>',
+            maximize: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>',
+            image: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>',
+        };
+
+        function buildMenuHTML(items, targetInfo) {
+            const totalCount = targetInfo.totalCount || targetInfo.count || 1;
+            
+            // Clean up consecutive separators
+            const cleanedItems = [];
+            let lastWasSeparator = true;
+            
+            items.forEach(item => {
+                if (item.type === 'separator') {
+                    if (!lastWasSeparator && cleanedItems.length > 0) {
+                        cleanedItems.push(item);
+                        lastWasSeparator = true;
+                    }
+                } else {
+                    cleanedItems.push(item);
+                    lastWasSeparator = false;
+                }
+            });
+            
+            // Remove trailing separator
+            while (cleanedItems.length > 0 && cleanedItems[cleanedItems.length - 1].type === 'separator') {
+                cleanedItems.pop();
+            }
+
+            let html = '';
+            
+            // Add header for multi-selection
+            if (totalCount > 1) {
+                if (targetInfo.types && targetInfo.types.length > 1) {
+                    // Mixed selection header
+                    html += `<div class="context-menu-header">${totalCount} items selected</div>`;
+                } else {
+                    const typeLabel = targetInfo.type || 'item';
+                    html += `<div class="context-menu-header">${totalCount} ${typeLabel}s selected</div>`;
+                }
+            }
+
+            cleanedItems.forEach(item => {
+                if (item.type === 'separator') {
+                    html += '<div class="context-menu-separator"></div>';
+                } else if (item.type === 'section') {
+                    html += `<div class="context-menu-section">${item.label}</div>`;
+                } else {
+                    const classes = ['context-menu-item'];
+                    if (item.destructive) classes.push('destructive');
+                    if (!item.local) classes.push('loading'); // Server items start loading
+                    
+                    const icon = ICONS[item.icon] || '';
+                    const shortcut = item.shortcut ? `<span class="item-shortcut">${item.shortcut}</span>` : '';
+                    
+                    html += `
+                        <div class="${classes.join(' ')}" data-action="${item.id}" data-local="${item.local}">
+                            <span class="item-icon">${icon}</span>
+                            <span class="item-label">${item.label}</span>
+                            ${shortcut}
+                        </div>
+                    `;
+                }
+            });
+
+            return html;
+        }
+
+        // New unified showContextMenu that uses getMenuForSelection
+        function showContextMenuForSelection(x, y, selectionInfo) {
+            const items = getMenuForSelection(selectionInfo);
+            if (!items || items.length === 0) return;
+
+            contextMenu.innerHTML = buildMenuHTML(items, selectionInfo);
+            contextMenu.classList.add('visible');
+            contextMenuVisible = true;
+
+            positionContextMenu(x, y);
+            simulateServerChecks();
+
+            log(`Menu: ${selectionInfo.types.join(' + ')} (${selectionInfo.totalCount} items)`, 'action');
+        }
+
+        // Legacy showContextMenu for non-3D elements (steps, canvas, etc.)
+        function showContextMenu(x, y, menuType, targetInfo) {
+            const menu = MENU_ACTIONS[menuType];
+            if (!menu) return;
+
+            const count = targetInfo.count || 1;
+            const items = count > 1 ? (menu.multi || []) : (menu.single || []);
+            
+            if (items.length === 0) return;
+
+            contextMenu.innerHTML = buildMenuHTML(items, { ...targetInfo, totalCount: count });
+            contextMenu.classList.add('visible');
+            contextMenuVisible = true;
+
+            positionContextMenu(x, y);
+            simulateServerChecks();
+
+            log(`Menu: ${menuType}`, 'action');
+        }
+
+        function positionContextMenu(x, y) {
+            // Position with boundary detection
+            const menuRect = contextMenu.getBoundingClientRect();
+            const viewportWidth = window.innerWidth;
+            const viewportHeight = window.innerHeight;
+            const margin = 24;
+
+            let finalX = x + 8; // 8px offset from cursor
+            let finalY = y;
+
+            // Horizontal constraint
+            if (finalX + menuRect.width > viewportWidth - margin) {
+                finalX = x - menuRect.width - 8;
+                contextMenu.classList.add('anchor-right');
+            } else {
+                contextMenu.classList.remove('anchor-right');
+            }
+
+            // Vertical constraint
+            if (finalY + menuRect.height > viewportHeight - margin) {
+                finalY = viewportHeight - menuRect.height - margin;
+                contextMenu.classList.add('anchor-bottom');
+            } else {
+                contextMenu.classList.remove('anchor-bottom');
+            }
+
+            contextMenu.style.left = finalX + 'px';
+            contextMenu.style.top = finalY + 'px';
+        }
+
+        // Track pending server checks for cleanup
+        let pendingServerChecks = [];
+
+        function hideContextMenu() {
+            contextMenu.classList.remove('visible');
+            contextMenuVisible = false;
+            // Clean up pending server checks
+            pendingServerChecks.forEach(id => clearTimeout(id));
+            pendingServerChecks = [];
+        }
+
+        function simulateServerChecks() {
+            // Clear any pending checks from previous menu
+            pendingServerChecks.forEach(id => clearTimeout(id));
+            pendingServerChecks = [];
+
+            const loadingItems = contextMenu.querySelectorAll('.context-menu-item.loading');
+            loadingItems.forEach(item => {
+                // Simulate 2000-3000ms server delay
+                const delay = 2000 + Math.random() * 1000;
+                
+                // Set up timeout for error state (10 seconds)
+                const timeoutId = setTimeout(() => {
+                    if (item.classList.contains('loading')) {
+                        // Still loading after 10s = failed
+                        item.classList.remove('loading');
+                        item.classList.add('load-failed');
+                        item.dataset.tooltip = 'Loading failed, please try again';
+                        
+                        // Reset text styles
+                        const label = item.querySelector('.item-label');
+                        const shortcut = item.querySelector('.item-shortcut');
+                        if (label) {
+                            label.style.background = 'none';
+                            label.style.webkitTextFillColor = 'inherit';
+                        }
+                        if (shortcut) {
+                            shortcut.style.background = 'none';
+                            shortcut.style.webkitTextFillColor = 'inherit';
+                        }
+                        log(`Server timeout: ${item.dataset.action}`, 'warn');
+                    }
+                }, 10000);
+                pendingServerChecks.push(timeoutId);
+
+                // Normal resolution
+                const resolveId = setTimeout(() => {
+                    if (item.classList.contains('loading')) {
+                        item.classList.remove('loading');
+                        // Reset text fill color
+                        const label = item.querySelector('.item-label');
+                        const shortcut = item.querySelector('.item-shortcut');
+                        if (label) {
+                            label.style.background = 'none';
+                            label.style.webkitTextFillColor = 'inherit';
+                        }
+                        if (shortcut) {
+                            shortcut.style.background = 'none';
+                            shortcut.style.webkitTextFillColor = 'inherit';
+                        }
+                        // Randomly show no-permission state (50% chance) - Option B: disabled with tooltip
+                        if (Math.random() < 0.5) {
+                            item.classList.add('no-permission');
+                            item.dataset.tooltip = 'Requires Editor role';
+                        }
+                    }
+                }, delay);
+                pendingServerChecks.push(resolveId);
+            });
+        }
+
+        // Menu item click handler
+        contextMenu.addEventListener('click', (e) => {
+            const item = e.target.closest('.context-menu-item');
+            if (!item) return;
+            
+            if (item.classList.contains('disabled') || 
+                item.classList.contains('loading') || 
+                item.classList.contains('load-failed') ||
+                item.classList.contains('no-permission')) {
+                return;
+            }
+
+            const action = item.dataset.action;
+            log(`Action: ${action}`, 'action');
+            hideContextMenu();
+        });
+
+        // Close menu on outside click
+        document.addEventListener('click', (e) => {
+            if (contextMenuVisible && !contextMenu.contains(e.target)) {
+                hideContextMenu();
+            }
+        });
+
+        // ============================================
+        // RIGHT-CLICK HANDLERS (Updated with B1 + Option 2)
+        // ============================================
+        function handleStepRightClick(stepNum, e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            // Steps don't exit Edit Mode — clear transitions only
+            selectedTransitionIndex = -1;
+            focusTransition = -1;
+            multiSelectedTransitions = [];
+
+            // B1: If right-clicking on non-selected step, replace step selection
+            const isInSelection = multiSelectedSteps.includes(stepNum) || 
+                (multiSelectedSteps.length === 0 && stepNum === focusStep);
+            let shouldMoveToFocus = false;
+            
+            if (!isInSelection) {
+                multiSelectedSteps = [];
+                focusStep = stepNum;
+                shouldMoveToFocus = true;
+                log(`Selection replaced → Step ${stepNum}`, 'info');
+            }
+
+            updateTimeline();
+            if (shouldMoveToFocus && currentStep !== focusStep) {
+                goToStepInternal(focusStep);
+            } else {
+                updatePanel();
+            }
+
+            // Menu is for the STEP, regardless of 3D selection
+            const count = multiSelectedSteps.length > 0 ? multiSelectedSteps.length : 1;
+            
+            showContextMenu(e.clientX, e.clientY, 'step', { count, type: 'step' });
+        }
+
+        function handleTransitionRightClick(handleIdx, e) {
+            e.preventDefault();
+            e.stopPropagation();
+
+            // DON'T clear 3D selection - both can appear selected visually
+            // Menu is contextual to what was right-clicked (the transition)
+
+            // B1: Replace selection if not in current selection
+            const isInSelection = multiSelectedTransitions.includes(handleIdx) || 
+                (multiSelectedTransitions.length === 0 && handleIdx === selectedTransitionIndex);
+
+            if (!isInSelection) {
+                multiSelectedTransitions = [];
+                multiSelectedSteps = [];
+                selectedTransitionIndex = handleIdx;
+                focusTransition = handleIdx;
+                updateTimeline();
+                log(`Selection replaced → Transition ${handleIdx + 1}`, 'info');
+            }
+
+            // Menu is for the TRANSITION, regardless of 3D selection
+            const count = multiSelectedTransitions.length > 0 ? multiSelectedTransitions.length : 1;
+
+            showContextMenu(e.clientX, e.clientY, 'transition', { count, type: 'transition' });
+        }
+
+        function handleCanvasRightClick(e) {
+            e.preventDefault();
+            showContextMenu(e.clientX, e.clientY, 'canvas', { count: 1, type: 'canvas' });
+        }
+
+        // ============================================
+        // TRANSITION CLICK HANDLER
+        // ============================================
+        function handleTransitionClick(handleIdx, e) {
+            const isShift = e.shiftKey;
+            const isCmd = e.metaKey || e.ctrlKey;
+
+            // Clear step selection
+            multiSelectedSteps = [];
+
+            if (!isEditMode) {
+                isEditMode = true;
+                // Entering edit mode clears 3D selection
+                clearSelection();
+                updateEditModeUI();
+            }
+
+            if (isShift && focusTransition !== -1) {
+                // Shift+Click: Range select transitions
+                const start = Math.min(focusTransition, handleIdx);
+                const end = Math.max(focusTransition, handleIdx);
+                multiSelectedTransitions = [];
+                for (let i = start; i <= end; i++) {
+                    multiSelectedTransitions.push(i);
+                }
+                log(`Range select: Transitions ${start + 1} to ${end + 1}`, 'action');
+            } else if (isCmd) {
+                // Cmd+Click: Toggle transition in selection
+                if (multiSelectedTransitions.length === 0 && focusTransition !== -1) {
+                    if (handleIdx !== focusTransition) {
+                        multiSelectedTransitions = [focusTransition, handleIdx];
+                    }
+                } else if (multiSelectedTransitions.length > 0) {
+                    const idx = multiSelectedTransitions.indexOf(handleIdx);
+                    if (idx !== -1) {
+                        multiSelectedTransitions.splice(idx, 1);
+                        if (handleIdx === focusTransition && multiSelectedTransitions.length > 0) {
+                            focusTransition = multiSelectedTransitions[0];
+                        }
+                    } else {
+                        multiSelectedTransitions.push(handleIdx);
+                    }
+                }
+                focusTransition = handleIdx;
+                selectedTransitionIndex = -1;
+                log(`Toggle select: Transition ${handleIdx + 1}`, 'action');
+            } else {
+                multiSelectedTransitions = [];
+                focusTransition = handleIdx;
+                selectedTransitionIndex = handleIdx;
+                log(`Selected Transition ${handleIdx + 1}→${handleIdx + 2}`, 'action');
+            }
+
+            updateTimeline();
+            updatePanel();
+        }
+
+        // ============================================
+        // TIMELINE RENDERING
+        // ============================================
+        function updateTimeline() {
+            const timeline = document.getElementById('timeline');
+            timeline.innerHTML = '';
+
+            if (isEditMode) {
+                timeline.classList.add('edit-mode');
+            } else {
+                timeline.classList.remove('edit-mode');
+            }
+
+            for (let i = 1; i <= TOTAL_STEPS; i++) {
+                // Step tile
+                const tile = createStepTile(i);
+                timeline.appendChild(tile);
+
+                // Transition handle (between steps, in edit mode)
+                if (i < TOTAL_STEPS) {
+                    const handle = createTransitionHandle(i - 1);
+                    timeline.appendChild(handle);
+                }
+            }
+        }
+
+        function createStepTile(stepNum) {
+            const tile = document.createElement('div');
+
+            const hasTransitionSelection = selectedTransitionIndex !== -1 || focusTransition !== -1 || multiSelectedTransitions.length > 0;
+            const isFocus = (stepNum === focusStep) && !hasTransitionSelection;
+            const isInMultiSelection = multiSelectedSteps.includes(stepNum);
+
+            let classes = 'step-tile';
+            if (isFocus) classes += ' focus';
+            if (isInMultiSelection) classes += ' multi-selected';
+            tile.className = classes;
+            
+            const preview = document.createElement('div');
+            preview.className = 'step-preview';
+            const previewSrc = stepPreviews[stepNum - 1] || '';
+            preview.innerHTML = previewSrc
+                ? `<img src="${previewSrc}" alt="Step ${stepNum}">`
+                : `<div style="width:100%;height:100%;background:#e5e7eb;border-radius:8px;"></div>`;
+            
+            const number = document.createElement('div');
+            number.className = 'step-number';
+            number.textContent = stepNum;
+
+            // Action buttons
+            const actionsContainer = document.createElement('div');
+            actionsContainer.className = 'tile-actions';
+
+            const duplicateBtn = document.createElement('div');
+            duplicateBtn.className = 'tile-action-btn duplicate-btn';
+            duplicateBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="8" y="8" width="12" height="12" rx="2"/>
+                <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>
+            </svg>`;
+            duplicateBtn.onclick = (e) => { e.stopPropagation(); log(`Duplicate Step ${stepNum}`, 'action'); };
+
+            const deleteBtn = document.createElement('div');
+            deleteBtn.className = 'tile-action-btn delete-btn';
+            deleteBtn.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M3 6h18M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>
+                <path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/>
+            </svg>`;
+            deleteBtn.onclick = (e) => { e.stopPropagation(); log(`Delete Step ${stepNum}`, 'action'); };
+
+            actionsContainer.appendChild(duplicateBtn);
+            actionsContainer.appendChild(deleteBtn);
+
+            tile.appendChild(actionsContainer);
+            tile.appendChild(preview);
+            tile.appendChild(number);
+
+            // Left click
+            tile.onclick = (e) => {
+                if (e.target.closest('.tile-action-btn')) return;
+                handleStepClick(stepNum, e);
+            };
+
+            // Right click
+            tile.oncontextmenu = (e) => {
+                handleStepRightClick(stepNum, e);
+            };
+
+            return tile;
+        }
+
+        function createTransitionHandle(handleIdx) {
+            const handle = document.createElement('div');
+
+            const hasStepSelection = multiSelectedSteps.length > 0;
+            const isActive = selectedTransitionIndex === handleIdx;
+            const isMultiSelected = multiSelectedTransitions.includes(handleIdx);
+
+            let classes = 'transition-handle';
+            if (isActive) classes += ' active';
+            if (isMultiSelected) classes += ' multi-selected';
+            handle.className = classes;
+
+            const arrowIcon = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14M13 6l6 6-6 6"/>
+            </svg>`;
+
+            handle.innerHTML = `<div class="handle-shape">${arrowIcon}</div>`;
+
+            handle.onclick = (e) => {
+                e.stopPropagation();
+                handleTransitionClick(handleIdx, e);
+            };
+
+            handle.oncontextmenu = (e) => {
+                handleTransitionRightClick(handleIdx, e);
+            };
+
+            return handle;
+        }
+        
+        // ============================================
+        // PANEL RENDERING
+        // ============================================
+        function updatePanel() {
+            const panel = document.getElementById('property-panel');
+
+            // Check for 3D selection first
+            if (selected3DObject) {
+                const name = selected3DObject.userData.name;
+                const modeEmoji = selectionMode === 'subObject' ? '🟢' : '🔵';
+                const modeLabel = selectionMode === 'subObject' ? 'SubObject' : 'InnerParent';
+                
+                const header = panel.querySelector('.panel-header');
+                header.innerHTML = `
+                    <div>
+                        <div class="panel-title">${modeEmoji} ${name}</div>
+                        <div class="panel-subtitle">${modeLabel} · Press TAB to toggle</div>
+                    </div>
+                `;
+                return;
+            }
+
+            let title, subtitle;
+
+            if (multiSelectedTransitions.length > 0) {
+                title = 'Transitions';
+                subtitle = `${multiSelectedTransitions.length} selected`;
+            } else if (selectedTransitionIndex >= 0) {
+                title = 'Transition';
+                subtitle = `Step ${selectedTransitionIndex + 1} → ${selectedTransitionIndex + 2}`;
+            } else if (multiSelectedSteps.length > 0) {
+                title = 'Steps';
+                subtitle = `${multiSelectedSteps.length} selected`;
+            } else {
+                title = `Step ${focusStep}`;
+                subtitle = 'Selected';
+            }
+
+            const header = panel.querySelector('.panel-header');
+            header.innerHTML = `
+                <div>
+                    <div class="panel-title">${title}</div>
+                    <div class="panel-subtitle">${subtitle}</div>
+                </div>
+            `;
+        }
+
+        // ============================================
+        // EVENT LISTENERS
+        // ============================================
+        document.getElementById('next-btn').addEventListener('click', goToNextStep);
+        document.getElementById('prev-btn').addEventListener('click', goToPrevStep);
+        document.getElementById('edit-toggle-btn').addEventListener('click', toggleEditMode);
+
+        // Selection mode toggle buttons
+        document.getElementById('selection-mode-toggle').addEventListener('click', (e) => {
+            const btn = e.target.closest('.mode-btn');
+            if (!btn) return;
+            
+            const newMode = btn.dataset.mode;
+            if (newMode === preferredSelectionMode) return;
+            
+            preferredSelectionMode = newMode;
+            updateModeToggleUI();
+            log(`Mode switched to: ${newMode}`, 'info');
+            
+            // If something is selected, re-select with new mode
+            if (lastClickedSubObject) {
+                if (newMode === 'innerParent' && lastClickedSubObject.userData.innerParent) {
+                    selectInnerParent(lastClickedSubObject.userData.innerParent);
+                } else if (newMode === 'subObject') {
+                    selectSubObject(lastClickedSubObject);
+                }
+            }
+        });
+
+        // NOTE: Canvas right-click is handled in the 3D object right-click handler above
+
+        // Close context menu on scroll
+        document.addEventListener('scroll', hideContextMenu, true);
+
+        // Keyboard
+        document.addEventListener('keydown', function(e) {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            
+            // TAB toggles 3D selection mode (SubObject ↔ InnerParent)
+            if (e.key === 'Tab' && selected3DObject) {
+                e.preventDefault();
+                toggleSelectionMode();
+                return;
+            }
+            
+            if (e.key === 'ArrowRight') goToNextStep();
+            else if (e.key === 'ArrowLeft') goToPrevStep();
+            else if (e.key >= '1' && e.key <= String(TOTAL_STEPS)) {
+                focusStep = parseInt(e.key);
+                clearMultiSelection();
+                goToStepInternal(focusStep);
+            }
+            else if (e.key === 'a' && (e.metaKey || e.ctrlKey)) {
+                e.preventDefault();
+                // Step multi-select clears 3D
+                clearSelection();
+                multiSelectedSteps = [];
+                for (let i = 1; i <= TOTAL_STEPS; i++) {
+                    multiSelectedSteps.push(i);
+                }
+                log(`Selected all ${TOTAL_STEPS} steps`, 'action');
+                updateTimeline();
+                updatePanel();
+            }
+        });
+
+        // Resize
+        window.addEventListener('resize', function() {
+            camera.aspect = container.clientWidth / container.clientHeight;
+            camera.updateProjectionMatrix();
+            renderer.setSize(container.clientWidth, container.clientHeight);
+        });
+        
+        // ============================================
+        // RENDER LOOP & INIT
+        // ============================================
+        function render() { 
+            requestAnimationFrame(render);
+            controls.update(); // Update orbit controls for damping
+            renderer.render(scene, camera); 
+        }
+        
+        updateTimeline();
+        updatePanel();
+        render();
+        
+        log('Jig Workshop loaded', 'info');
+        log(`${TOTAL_STEPS} steps, ${TOTAL_STEPS - 1} transitions`, 'info');
+    </script>
+</body>
+</html>

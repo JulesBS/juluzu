@@ -16,8 +16,9 @@ const count = document.querySelector<HTMLElement>('[data-count]')!;
 const sections = [...document.querySelectorAll<HTMLElement>('[data-step]')];
 const gotos = [...document.querySelectorAll<HTMLButtonElement>('[data-goto]')];
 const names: string[] = JSON.parse(document.getElementById('step-names')!.textContent!);
-const engineVisual = document.querySelector<HTMLElement>('.visual-engine')!;
-const engine = document.querySelector<HTMLElement>('[data-engine]')!;
+const engineVisual = document.querySelector<HTMLElement>('.visual-engine');
+const engine = document.querySelector<HTMLElement>('[data-engine]');
+const protos = [...document.querySelectorAll<HTMLElement>('[data-proto]')];
 const systemVisual = document.querySelector<HTMLElement>('.visual-system')!;
 
 const N = sections.length;
@@ -59,14 +60,14 @@ function update() {
 	if (current !== step) setStep(current);
 
 	if (reduceMotion.matches) {
-		engineVisual.style.setProperty('--e', '0');
+		engineVisual?.style.setProperty('--e', '0');
 		systemVisual.style.setProperty('--x', '1');
 		return;
 	}
 	// The engine comes apart as the first step scrolls away.
 	const hero = sections[0].getBoundingClientRect();
 	const gone = (vp.top - hero.top) / Math.max(1, hero.height);
-	engineVisual.style.setProperty('--e', smooth(0.02, 0.34, gone).toFixed(4));
+	engineVisual?.style.setProperty('--e', smooth(0.02, 0.34, gone).toFixed(4));
 
 	// The site's own layers lift apart as they come into view.
 	const sys = systemVisual.getBoundingClientRect();
@@ -127,9 +128,23 @@ window.addEventListener('keydown', (e) => {
 
 /* ---------- the pictures: size unit and pointer tilt ---------- */
 
-new ResizeObserver(([entry]) => {
-	engineVisual.style.setProperty('--u', `${(entry.contentRect.width / 100).toFixed(3)}px`);
-}).observe(engine);
+if (engine && engineVisual) {
+	new ResizeObserver(([entry]) => {
+		engineVisual.style.setProperty('--u', `${(entry.contentRect.width / 100).toFixed(3)}px`);
+	}).observe(engine);
+}
+
+// A live prototype is laid out at its own desktop size, then scaled to fit its frame.
+if (protos.length) {
+	const fit = new ResizeObserver((entries) => {
+		for (const entry of entries) {
+			const el = entry.target as HTMLElement;
+			const base = Number(getComputedStyle(el).getPropertyValue('--pw'));
+			el.style.setProperty('--ps', (entry.contentRect.width / base).toFixed(4));
+		}
+	});
+	protos.forEach((el) => fit.observe(el.querySelector('.proto-view')!));
+}
 
 if (!reduceMotion.matches && window.matchMedia('(pointer: fine)').matches) {
 	const tiltX = gsap.quickTo(root, '--px', { duration: 0.9, ease: 'power2.out' });

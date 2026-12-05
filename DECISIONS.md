@@ -58,3 +58,13 @@
 **Chose:** Every heading starts from what Jules does ("I make hard tools feel easy", "I design for every platform at once", "I build the system, not only the screens"). JigSpace is named once, in the first step, as where he did it.
 **Over:** Headings that described the product ("A product that takes hard things apart", "One product, seven platforms").
 **Because:** Jules said the site was "so focused on Jig that it looks like a website to sell Jig". The pictures are still all JigSpace work, because that is the work he has; see BACKLOG.md.
+
+## 2026-12-05 — Two versions side by side until Jules picks one
+**Chose:** Version A stays at `/` (opens on the jet engine). Version B is at `/b` (`src/pages/b.astro`): it opens on Jules's own right-click prototype running live, then four rules from his written specification, then six more of his working prototypes, then the same platform, Apple, design-system and contact steps. A link in the top bar switches between them. Both share the styles and the script.
+**Over:** Replacing A outright; a branch or a second repo (the workflow here is one branch).
+**Because:** Jules found A "looks like a website to sell Jig" and the still-image artefacts "weak", and asked for a second site to compare. When he picks, delete the other page, the link and this entry.
+
+## 2026-12-05 — Jules's prototypes are published as his original files
+**Chose:** The files in `public/proto/` are copies of his HTML prototypes and specifications from `~/JigSpace/AI Research`, unchanged, shown in scaled frames and openable full screen.
+**Over:** Rebuilding them in the site's own tokens.
+**Because:** They are the artefact; a rebuilt one would be my work, not his. Jules cleared all his JigSpace material for public use on 2026-12-05.
