@@ -183,3 +183,8 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Over:** Showing those visitors the finished product straight away, with a button to play the build (the button was labelled "Play" for a few minutes; Jules: "Delete that").
 **Because:** Jules, asked whether visitors with reduced motion should see it play too: "Yes, always play". The build is the pitch; a still picture of the end leaves out the whole argument.
 **Cost, known:** about seventeen seconds of motion that starts by itself and cannot be paused, for people who asked their device for less of it. It falls short of the accessibility guideline on moving content (WCAG 2.2.2, Pause, Stop, Hide). A quiet way to skip it is in BACKLOG.md.
+
+## 2026-12-06 — The hero close-up is flat and stays inside its frame
+**Chose:** The build still starts close on the work and pulls back to the whole product, but as a plain zoom: no tilt, and nothing outside the picture's own frame. The stage hides what falls outside the frame and fades the last 1.25rem inside it; the fade opens as the camera pulls back so the finished product keeps its shadow.
+**Over:** The tilted close-up of 2026-12-05 (26 to 30 degrees back, 7 to 8 degrees of turn) that ran larger than its frame and, on a wide screen, off the right edge of the window.
+**Because:** Jules: "I don't like the 3D tilt you added", then "I don't like it going off screen either". The zoom is kept because it is what makes the notes and cursor names readable on a phone; if he wants the camera gone entirely, set `--cam-zoom` to 0 and remove the mask on `.build-stage`.
