@@ -1508,7 +1508,9 @@ button {
 	}
 	[data-surface='desktop'] .app {
 		grid-area: app;
-		--pad: 1.75rem;
+		/* The layout is drawn for a page about 58rem wide. In a wider window the page stays that
+		   wide and sits in the middle of the canvas, as a document does in an editor. */
+		--pad: max(1.75rem, calc((100cqi - 58rem) / 2));
 		--step-pad-wide: 2.25rem;
 		--visual-hero: 20rem;
 		--visual-wide: 17rem;
