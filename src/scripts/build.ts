@@ -25,7 +25,6 @@ function init(build: HTMLElement) {
 	const ver = build.querySelector<HTMLElement>('[data-build-ver]')!;
 	const phase = build.querySelector<HTMLElement>('[data-build-phase]')!;
 	const replay = build.querySelector<HTMLButtonElement>('[data-build-replay]')!;
-	const promptEl = build.querySelector<HTMLElement>('[data-build-prompt]')!;
 	const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	/* ---------- the cast ---------- */
@@ -168,15 +167,53 @@ function init(build: HTMLElement) {
 	].map(([text, color, group]) => ({ el: add(`<div class="sticky" style="--sw:${color}">${text}</div>`), group }));
 	const heads = ['People', 'Pain', 'Need'].map((h) => add(`<div class="sticky-h">${h}</div>`));
 	const circle = add('<i class="circle"></i>');
-	const flowEl = add('<div class="flow"></div>');
-	const flowNodes = ['Import a model', 'Build the steps', 'Label the parts', 'Present', 'Share a link'].map((label, i) => {
-		flowEl.insertAdjacentHTML('beforeend', `<div class="flow-n" style="--i:${i}"><b>${i + 1}</b><span>${label}</span></div>${i < 4 ? `<i class="flow-a" style="--i:${i}"></i>` : ''}`);
-		return flowEl.querySelectorAll<HTMLElement>('.flow-n')[i];
-	});
-	const flowArrows = [...flowEl.querySelectorAll<HTMLElement>('.flow-a')];
-	flowEl.insertAdjacentHTML('beforeend', '<i class="flow-d"></i>' + ['Phone', 'Headset', 'Desktop'].map((l, i) => `<div class="flow-c" style="--i:${i}">${l}</div>`).join(''));
-	const flowDrop = flowEl.querySelector<HTMLElement>('.flow-d')!;
-	const flowChips = [...flowEl.querySelectorAll<HTMLElement>('.flow-c')];
+	// The user flow: steps, decisions and what happens on each branch.
+	// `at` is when it appears, counted from the start of the intro.
+	const FLOW_NODES: { kind: 'step' | 'ask' | 'end'; label: string; x: number; y: number; at: number; by: string }[] = [
+		{ kind: 'step', label: 'Open the app', x: 60, y: 214, at: 2.2, by: 'flow' },
+		{ kind: 'ask', label: 'Has a 3D model?', x: 350, y: 188, at: 2.38, by: 'jules' },
+		{ kind: 'step', label: 'Import the CAD file', x: 590, y: 124, at: 2.58, by: 'flow' },
+		{ kind: 'step', label: 'Pick one from the library', x: 590, y: 304, at: 2.64, by: 'flow' },
+		{ kind: 'ask', label: 'Too heavy?', x: 880, y: 98, at: 2.8, by: 'jules' },
+		{ kind: 'step', label: 'Optimise it', x: 1130, y: 40, at: 2.96, by: 'flow' },
+		{ kind: 'step', label: 'Build the steps', x: 1130, y: 214, at: 3.04, by: 'flow' },
+		{ kind: 'step', label: 'Label the parts', x: 1130, y: 384, at: 3.2, by: 'flow' },
+		{ kind: 'ask', label: 'Live, or later?', x: 1155, y: 528, at: 3.36, by: 'jules' },
+		{ kind: 'step', label: 'Present it live', x: 820, y: 554, at: 3.52, by: 'flow' },
+		{ kind: 'step', label: 'Share a link', x: 1130, y: 744, at: 3.58, by: 'flow' },
+		{ kind: 'end', label: 'Opens with no install', x: 820, y: 752, at: 3.74, by: 'flow' },
+		{ kind: 'end', label: 'Phone', x: 560, y: 500, at: 3.72, by: 'jules' },
+		{ kind: 'end', label: 'Headset', x: 560, y: 564, at: 3.78, by: 'jules' },
+		{ kind: 'end', label: 'Desktop', x: 560, y: 628, at: 3.84, by: 'jules' },
+	];
+	const FLOW_LINKS: { d: string; at: number; label?: [string, number, number] }[] = [
+		{ d: 'M290,250 H346', at: 2.3 },
+		{ d: 'M440,188 V160 H586', at: 2.5, label: ['yes', 452, 176] },
+		{ d: 'M440,312 V340 H586', at: 2.5, label: ['no', 452, 334] },
+		{ d: 'M820,160 H876', at: 2.74 },
+		{ d: 'M970,98 V76 H1126', at: 2.9, label: ['yes', 982, 90] },
+		{ d: 'M1060,160 H1100 V240 H1126', at: 2.9, label: ['no', 1066, 150] },
+		{ d: 'M1245,112 V210', at: 3.02 },
+		{ d: 'M820,340 H1100 V262 H1126', at: 2.98 },
+		{ d: 'M1245,286 V380', at: 3.14 },
+		{ d: 'M1245,456 V524', at: 3.3 },
+		{ d: 'M1155,590 H1054', at: 3.46, label: ['live', 1088, 580] },
+		{ d: 'M1245,652 V740', at: 3.46, label: ['later', 1257, 704] },
+		{ d: 'M1130,780 H1054', at: 3.68 },
+		{ d: 'M820,590 H770 V526 H734', at: 3.66 },
+		{ d: 'M820,590 H734', at: 3.66 },
+		{ d: 'M820,590 H770 V654 H734', at: 3.66 },
+	];
+	const flowEl = add(
+		`<div class="flow"><svg viewBox="0 0 1600 1000"><defs><marker id="flow-tip" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z"/></marker></defs>${FLOW_LINKS.map(
+			(l) => `<path d="${l.d}" pathLength="1" marker-end="url(#flow-tip)"/>`,
+		).join('')}</svg>${FLOW_LINKS.map((l) => (l.label ? `<em style="left:${l.label[1]}px;top:${l.label[2]}px">${l.label[0]}</em>` : '')).join('')}${FLOW_NODES.map(
+			(n) => `<div class="flow-${n.kind}" style="left:${n.x}px;top:${n.y}px"><span>${n.label}</span></div>`,
+		).join('')}</div>`,
+	);
+	const flowPaths = [...flowEl.querySelectorAll<SVGPathElement>('svg > path')];
+	const flowLabels = [...flowEl.querySelectorAll<HTMLElement>('em')];
+	const flowNodes = [...flowEl.querySelectorAll<HTMLElement>(':scope > div')];
 	const tray = add(
 		`<div class="pop pop-tray"><small>Component library</small><div>${['Button', 'Toggle', 'Slider', 'Field', 'Tabs', 'Tile', 'Icon', 'Tooltip'].map((c) => `<i>${c}</i>`).join('')}</div></div>`,
 	);
@@ -265,7 +302,7 @@ function init(build: HTMLElement) {
 	const st = { b: 0, a: 0, typed: 0, gap: 24 };
 	// Research and the user flow come first, in their own timeline; `tl` is the build itself.
 	// Times in this file are counted from the first sketch, so the intro runs at negative times.
-	const D = 3.6;
+	const D = 4.5;
 	const intro = gsap.timeline({ paused: true });
 	const tl = gsap.timeline({ paused: true });
 	const master = gsap.timeline({ paused: true, onUpdate: apply });
@@ -378,24 +415,21 @@ function init(build: HTMLElement) {
 	at('jules', 1.78 - D, 1130, 300);
 	at('jules', 2.08 - D, 1330, 400, 'power2.inOut');
 
-	// -1.4  The flow those notes point to, from import to share.
-	gsap.set(flowEl, { x: 0, y: 0, scale: 1, transformOrigin: '0 0' });
-	flowNodes.forEach((n, i) => {
-		const t = 2.2 + i * 0.17;
-		intro.fromTo(n, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.24, ease: 'back.out(2)' }, t);
-		type(n.querySelector('span'), t - D + 0.08);
-		at('flow', t - D, 96 + i * 292 + 120, 448 + 40);
-		if (flowArrows[i]) intro.fromTo(flowArrows[i], { scaleX: 0 }, { scaleX: 1, duration: 0.14, ease: 'power2.out' }, t + 0.12);
+	// The flow those notes point to. Not a straight line: three decisions, and what happens on each side.
+	FLOW_NODES.forEach((n, i) => {
+		const el = flowNodes[i];
+		intro.fromTo(el, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.22, ease: 'back.out(2)' }, n.at);
+		type(el.querySelector('span'), n.at - D + 0.06);
+		at(n.by, n.at - D, n.x + 150, n.y + 60);
 	});
-	intro.fromTo(flowDrop, { scaleY: 0 }, { scaleY: 1, duration: 0.14 }, 3.0);
-	flowChips.forEach((c, i) => {
-		intro.fromTo(c, { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.2, ease: 'back.out(2)' }, 3.08 + i * 0.07);
-		type(c, 3.1 + i * 0.07 - D);
+	let labelAt = 0;
+	FLOW_LINKS.forEach((l, i) => {
+		intro.set(flowPaths[i], { opacity: 1 }, l.at).fromTo(flowPaths[i], { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.16, ease: 'power1.inOut' }, l.at);
+		if (l.label) intro.to(flowLabels[labelAt++], { opacity: 1, duration: 0.15 }, l.at + 0.08);
 	});
-	at('jules', 3.0 - D, 1090, 560);
-	at('jules', 3.3 - D, 1250, 610);
-	// It stays pinned in the corner while the screen is sketched, the way a designer keeps the flow in sight.
-	tl.to(flowEl, { x: 1150, y: -96, scale: 0.26, duration: 0.5, ease: 'power3.inOut' }, 0.1).to(flowEl, { opacity: 0, duration: 0.3 }, 3.55);
+	// It makes way for the first sketch.
+	tl.to(flowEl, { opacity: 0, scale: 0.94, duration: 0.3, ease: 'power2.in' }, 0.05);
+	gsap.set(flowEl, { transformOrigin: '50% 50%' });
 
 	// 0.0  A blank canvas, and Jules.
 	at('jules', 0.25, 520, 420);
@@ -734,7 +768,7 @@ function init(build: HTMLElement) {
 		[9.2, 'States'],
 		[11.55, '3D'],
 		[SHIP, 'First run'],
-		[99, 'Shipped'],
+		[99, 'Shipped. Try it.'],
 	];
 	const versions: [number, number][] = [
 		[0.7, 0],
@@ -749,23 +783,6 @@ function init(build: HTMLElement) {
 		[SHIP, 0.9],
 		[99, 1],
 	];
-	// What Jules asks for. The crowd of agents is his to direct.
-	const prompts: [number, string][] = [
-		[-D + 0.1, 'Who presents in 3D, and where do they get stuck?'],
-		[-1.5, 'Map the flow, from import to share.'],
-		[0.2, 'Sketch a 3D presentation editor.'],
-		[2.25, 'Steps are a timeline. Put them at the bottom.'],
-		[4.55, 'Apply the tokens. Try three accents.'],
-		[6.15, 'Check dark mode.'],
-		[6.72, 'Real components now.'],
-		[7.8, 'Press everything.'],
-		[8.36, 'The 3D view needs more room.'],
-		[9.2, 'Build the engine.'],
-		[11.5, 'Start it.'],
-		[SHIP - 0.3, 'Ship it.'],
-		[SHIP + 0.55, 'It works. Try the steps, or drag the engine.'],
-	];
-
 	const typedEl = view.querySelector<HTMLElement>('[data-typed]')!;
 	const stepEl = view.querySelector<HTMLElement>('[data-step-n]')!;
 	const badge = nodes.title.querySelector<HTMLElement>('em')!;
@@ -784,14 +801,10 @@ function init(build: HTMLElement) {
 		setLive(master.progress() >= 1);
 		if (!live.on) typedEl.textContent = typed.slice(0, Math.round(st.typed));
 		badge.textContent = t >= SHIP ? 'v1.0' : 'Draft';
-		let said = '';
-		for (const [at0, text] of prompts) if (t >= at0) said = text.slice(0, Math.max(1, Math.round((t - at0) / LETTER)));
 		for (const w of words) {
 			const n = Math.min(w.text.length, Math.max(0, Math.round((t - w.t0) / LETTER)));
 			if (n !== w.n) w.el.textContent = w.text.slice(0, (w.n = n));
 		}
-		if (live.on) said = prompts[prompts.length - 1][1];
-		if (promptEl.textContent !== said) promptEl.textContent = said;
 		const g = String(Math.round(st.gap));
 		if (meas1.textContent !== g) meas1.textContent = meas2.textContent = g;
 		const n = joins.filter((j) => j <= t).length;

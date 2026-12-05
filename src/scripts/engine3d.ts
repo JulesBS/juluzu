@@ -77,7 +77,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		dark: () => new THREE.MeshStandardMaterial({ color: 0x2b2e35, roughness: 0.45, metalness: 0.9, side: THREE.DoubleSide }),
 		bronze: () => new THREE.MeshStandardMaterial({ color: 0xc19350, roughness: 0.34, metalness: 1 }),
 		copper: () => new THREE.MeshStandardMaterial({ color: 0xcf7f3c, roughness: 0.3, metalness: 1 }),
-		hot: () => new THREE.MeshStandardMaterial({ color: 0x4a3f3c, roughness: 0.5, metalness: 0.8, emissive: 0xff4a12, emissiveIntensity: 0, side: THREE.DoubleSide }),
+		hot: () => new THREE.MeshStandardMaterial({ color: 0x4a3f3c, roughness: 0.5, metalness: 0.8, emissive: 0xff7a2a, emissiveIntensity: 0, side: THREE.DoubleSide }),
 	};
 	const lineColor = new THREE.Color(accent);
 
@@ -113,11 +113,22 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		const geo = new THREE.LatheGeometry(
 			points.map(([r, x]) => new THREE.Vector2(r, x)),
 			segments,
-			open ? Math.PI * 0.62 : 0,
+			open ? CUT_FROM : 0,
 			open ? Math.PI * 2 - open : Math.PI * 2,
 		);
 		geo.rotateZ(-Math.PI / 2);
 		return geo;
+	}
+	// Where a shell is cut open, the cut itself is painted, the way a technical cutaway shows it.
+	const CUT_FROM = Math.PI * 0.62;
+	function cutFaces(p: Part, loop: [number, number][], open: number) {
+		const shape = new THREE.Shape(loop.map(([r, x]) => new THREE.Vector2(x, r)));
+		const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(accent), roughness: 0.6, metalness: 0.05, side: THREE.DoubleSide });
+		[CUT_FROM, CUT_FROM + Math.PI * 2 - open].forEach((phi) => {
+			const geo = new THREE.ShapeGeometry(shape);
+			geo.rotateX(phi + Math.PI / 2);
+			add(p, geo, mat, p.group, false);
+		});
 	}
 	function disc(radius: number, thickness: number, x: number) {
 		const geo = new THREE.CylinderGeometry(radius, radius, thickness, 48);
@@ -128,7 +139,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	// A ring of blades on one disc.
 	function bladeRing(p: Part, parent: THREE.Object3D, mat: THREE.Material, x: number, rIn: number, rOut: number, count: number, chord: number, pitch: number, twist: number) {
 		const len = rOut - rIn;
-		const geo = new THREE.BoxGeometry(chord, len, chord * 0.09, 1, 6, 1);
+		const geo = new THREE.BoxGeometry(chord, len, chord * 0.07, 4, 8, 1);
 		const pos = geo.attributes.position;
 		for (let i = 0; i < pos.count; i++) {
 			const y = pos.getY(i);
@@ -136,7 +147,9 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 			const a = pitch + (span - 0.5) * twist;
 			// wider in the middle, narrower at the tip, and swept back a little
 			const px = pos.getX(i) * (0.8 + 0.5 * Math.sin(span * Math.PI * 0.85)) + chord * 0.22 * span * span;
-			const pz = pos.getZ(i) * (1.4 - span * 0.8);
+			// curved across its width, like a wing, and thinner toward the tip
+			const across = pos.getX(i) / (chord / 2);
+			const pz = pos.getZ(i) * (1.4 - span * 0.8) + chord * 0.13 * (1 - across * across);
 			pos.setXYZ(i, px * Math.cos(a) - pz * Math.sin(a), y + rIn + len / 2, px * Math.sin(a) + pz * Math.cos(a));
 		}
 		geo.computeVertexNormals();
@@ -250,6 +263,22 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		),
 		M.dark(),
 	);
+	{
+		const skin: [number, number][] = [
+			[1.06, -1.42],
+			[1.08, -0.62],
+			[0.92, -0.45],
+			[0.66, 0.5],
+			[0.86, 0.7],
+			[0.9, 1.35],
+			[0.86, 1.48],
+			[1.1, 2.42],
+		];
+		cutFaces(casing, [...skin, ...skin.map(([r, x]) => [r - 0.07, x] as [number, number]).reverse()], Math.PI * 0.86);
+		const still = new THREE.MeshStandardMaterial({ color: 0x5d636d, roughness: 0.45, metalness: 1 });
+		for (let i = 0; i < 4; i++) bladeRing(casing, casing.group, still, -0.32 + i * 0.2, 0.42, 0.8 - i * 0.05, 34, 0.07, -0.75, -0.3);
+		for (let i = 0; i < 2; i++) bladeRing(casing, casing.group, still, -1.1 + i * 0.24, 0.44, 0.96 - i * 0.05, 30, 0.1, -0.7, -0.35);
+	}
 
 	// 7. Pipes and gearbox on the casing
 	const pipes = part([0, 1.6, -2.6], [0.3, 2.3, -1.3]);
@@ -300,6 +329,18 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		),
 		M.dark(),
 	);
+	cutFaces(
+		exhaust,
+		[
+			[1.1, 2.42],
+			[1.0, 2.95],
+			[0.84, 3.45],
+			[0.8, 3.45],
+			[0.95, 2.95],
+			[1.04, 2.42],
+		],
+		Math.PI * 0.86,
+	);
 	add(
 		exhaust,
 		lathe([
@@ -347,13 +388,14 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	// 11. Guide vanes behind the fan
 	const vanes = part([0, -3.2, 0], [-1.05, 0, 0]);
 	const vm = M.steel();
-	const vaneGeo = new THREE.BoxGeometry(0.42, 0.62, 0.03);
-	vaneGeo.rotateY(0.25);
-	vaneGeo.translate(-1.2, 1.36, 0);
-	const vaneMesh = new THREE.InstancedMesh(vaneGeo, vm, 30);
+	// slim, and stopping short of the cowl's liner so none pokes through the cut
+	const vaneGeo = new THREE.BoxGeometry(0.3, 0.48, 0.05);
+	vaneGeo.rotateY(-0.5);
+	vaneGeo.translate(-1.2, 1.29, 0);
+	const vaneMesh = new THREE.InstancedMesh(vaneGeo, vm, 36);
 	const vmx = new THREE.Matrix4();
-	for (let i = 0; i < 30; i++) {
-		vmx.makeRotationX((i / 30) * Math.PI * 2);
+	for (let i = 0; i < 36; i++) {
+		vmx.makeRotationX((i / 36) * Math.PI * 2);
 		vaneMesh.setMatrixAt(i, vmx);
 	}
 	vanes.group.add(vaneMesh);
@@ -403,8 +445,8 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		cowl,
 		lathe(
 			[
-				[1.955, -2.12],
-				[1.988, -1.9],
+				[1.951, -2.12],
+				[1.979, -1.9],
 			],
 			Math.PI * 0.9,
 			96,
@@ -427,6 +469,24 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 			96,
 		),
 		M.liner(),
+	);
+
+	cutFaces(
+		cowl,
+		[
+			[1.56, -2.72],
+			[1.72, -2.78],
+			[1.9, -2.5],
+			[2.0, -1.7],
+			[1.98, -0.6],
+			[1.86, 0.5],
+			[1.7, 1.25],
+			[1.6, 1.32],
+			[1.58, 0.4],
+			[1.56, -1.2],
+			[1.54, -2.2],
+		],
+		Math.PI * 0.9,
 	);
 
 	parts.forEach((p) => p.mats.forEach((m) => (m.transparent = true)));
@@ -463,7 +523,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	const heatMat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(heatTex), transparent: true, opacity: 0, depthWrite: false });
 	const heat = new THREE.Sprite(heatMat);
 	heat.position.set(3.25, 0, 0);
-	heat.scale.set(2.6, 2.0, 1);
+	heat.scale.set(1.9, 1.5, 1);
 	exhaust.group.add(heat);
 
 	// The bounding box a 3D tool shows while something is being placed.
@@ -515,7 +575,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	const airMat = new THREE.PointsMaterial({
 		color: 0xffffff,
 		vertexColors: true,
-		size: 0.15,
+		size: 0.12,
 		map: new THREE.CanvasTexture(dot),
 		transparent: true,
 		opacity: 0,
@@ -622,9 +682,9 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		// spin
 		const w = alive * alive * 9;
 		blurMat.opacity = alive * alive * 0.5;
-		heatMat.opacity = alive * (0.5 + Math.sin(clock * 17) * 0.06) * (1 - explode * 0.7);
+		heatMat.opacity = alive * 0.26 * (1 - explode * 0.7);
 		spinners.forEach((s) => (s.obj.rotation.x -= dt * w * s.speed));
-		hot.emissiveIntensity = alive * (0.5 + Math.sin(clock * 23) * 0.12 + Math.sin(clock * 7.3) * 0.1);
+		hot.emissiveIntensity = alive * 0.32;
 
 		// air
 		airMat.opacity = alive * 0.95 * airOn * (1 - explode * 0.85);
@@ -766,7 +826,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 				// leave the canvas showing the current state, not the last frame of the loop
 				airMat.opacity = alive * 0.95 * airOn * (1 - explode * 0.85);
 				blurMat.opacity = alive * alive * 0.5;
-				heatMat.opacity = alive * 0.5 * (1 - explode * 0.7);
+				heatMat.opacity = alive * 0.26 * (1 - explode * 0.7);
 				renderer.render(scene, camera);
 			}
 		},

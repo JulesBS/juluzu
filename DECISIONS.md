@@ -62,11 +62,11 @@
 ## 2026-12-05 — The hero is a product that builds itself from 0 to 1, and then works
 **Chose:** The first screen shows a product being made in about eighteen seconds, start to finish:
 1. Research: sticky notes land on a wall, get sorted into People, Pain and Need, and Jules circles the one that decides the product.
-2. User flow: five steps from import to share, with a branch for phone, headset and desktop. It stays pinned in the corner while the screen is sketched.
+2. User flow: a real flow chart, not a line: three decisions (has a model? too heavy? live or later?) and what happens on each branch. It makes way for the first sketch.
 3. Sketch, layout, tokens, components, states: twenty-one labelled cursors (Jules and a crowd of agents) draw boxes, move them with guides and a column grid, try three accents, check dark mode, pull components out of a library, press every control, and change the layout once more.
-4. 3D: a jet engine assembles on a turntable, as blueprint lines that turn solid, then starts: the fan blurs, the exhaust glows, air goes in blue and comes out orange.
+4. 3D: a jet engine assembles on a turntable, as blueprint lines that turn solid, then starts: the fan blurs, air goes in blue and comes out orange. The shells are cut open with the cut faces painted in the accent colour, as in a technical cutaway. The glow is steady: a pulsing one annoyed Jules.
 5. Shipped: a burst in the agents' colours, and from then on the product works. The six steps change the view and pull the engine apart, the Explode slider and Air flow and Labels toggles are live, the swatches repaint the cowl, and the engine can be dragged.
-Under the picture, one line shows what Jules is asking for at each moment ("Steps are a timeline. Put them at the bottom."), so the crowd reads as his to direct. Every word in it is typed letter by letter (Jules's instruction). A counter runs v0.0 to v1.0, a slider scrubs it, Replay runs it again.
+Every word in it is typed letter by letter (Jules's instruction). A line of Jules's prompts under the picture was tried and removed at his request the same day. A counter runs v0.0 to v1.0, a slider scrubs it, Replay runs it again.
 **How:** GSAP timelines on a fixed 1600 x 1000 artboard scaled to fit (`src/scripts/build.ts`, `src/styles/build.css`). The engine is Three.js, built from code with no model file, loaded on demand (`src/scripts/engine3d.ts`). It plays on load, never on scroll. Reduced motion shows the finished, working product with the engine still.
 **Over:** A quieter version with three cursors and a flat render ("way more WOW", "chaotic cursors", "real 3D", "states and layouts change", "guides boxes"); then a version without research, flow or a working ending ("Push it further", "add the UX research steps maybe with a UX Flow").
 **Because:** It is the pitch shown instead of told: zero to one, the judgement calls, and one designer directing many agents.
