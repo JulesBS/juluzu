@@ -5,14 +5,14 @@
 @GOTCHAS.md
 
 ## What this is
-Jules's personal portfolio site, planned to live at juluzu.com. A creative, effects-heavy static site: Astro, with GSAP + ScrollTrigger (animation) and Lenis (smooth scroll); Three.js is installed but unused. The site is one presentation told in seven steps, in the step-by-step format Jules designed at JigSpace, and it can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop) that share one markup and differ only in tokens. There are no case study pages yet. Hosting is not chosen.
+Jules's personal portfolio site, planned to live at juluzu.com. A creative, effects-heavy static site: Astro, with GSAP for small animations; Three.js is installed but unused. The site is one normally scrolling page: a presentation told in eight steps, in the step-by-step format Jules designed at JigSpace, and it can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop) that share one markup and differ only in tokens. There are no case study pages yet. Hosting is not chosen.
 
 ## Invariants
 - The repo is public (github.com/JulesBS/juluzu). Never commit secrets, env files, client work under NDA, or private contact details.
 - The stack is Astro + npm (see DECISIONS.md). Don't add or swap a framework, package manager or build tool without Jules picking it; record the choice in DECISIONS.md in the same commit.
 - Keep the "Build & test" section below true: change it in the same commit that changes a command. It must never describe commands that don't run.
 - Every effect needs a `prefers-reduced-motion` fallback and must stay usable on a phone.
-- No scroll hijacking: scrolling must feel native. Lenis smoothing stays light (`lerp` 0.35 or higher), and nothing snaps, pins for long, or takes over the wheel.
+- No scroll hijacking: the page scrolls natively. No smoothing library, no snapping, no pinning, nothing that takes over the wheel. Only a button or key press may move the page.
 - `.claude/hooks/sk-*.sh` are copied from the starter kit unchanged. Don't edit them here.
 
 ## Workflow
@@ -36,9 +36,10 @@ There are no tests and no deploy command. `main` deploys nowhere.
 - `GOTCHAS.md` — known traps. Imported above, so it's always present.
 - `DECISIONS.md` — why things are the way they are. Read before changing an existing approach.
 - `BACKLOG.md` — deferred work. Read when picking up something new.
-- `src/pages/index.astro` — the whole site: step content, markup, and the contact links (empty values hide a link).
+- `src/pages/index.astro` — the whole site: step content, markup, the client list and the contact links (empty values hide a link).
+- `src/logos/` — client logos as single-colour SVGs, inlined into the page. A client without a file is set as text.
 - `src/styles/tokens.css` — one set of token names, four sets of values (one per surface). `src/styles/site.css` — components and one layout per surface, written only against tokens.
-- `src/scripts/player.ts` — ties the step position to the scroll position, switches surface, fills the token panel from the live page.
+- `src/scripts/player.ts` — watches which step is on screen, drives the scroll-linked pictures, switches surface, fills the token panel from the live page.
 - `public/work/` — images of Jules's JigSpace work, exported from his local asset library. `public/` is served as-is.
 - `.claude/skills/` — procedures, loaded when needed.
 

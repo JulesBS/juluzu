@@ -2,8 +2,12 @@
 import '@fontsource-variable/hanken-grotesk';
 import '../styles/tokens.css';
 import '../styles/site.css';
+import appleLogo from '../logos/apple.svg?raw';
+import audiLogo from '../logos/audi.svg?raw';
+import medtronicLogo from '../logos/medtronic.svg?raw';
 
 // The site is one presentation, told in steps, in the format Jules designed at JigSpace.
+// It is a normal page: every step is a section, and the page scrolls natively.
 // It can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop). The markup never
 // changes between them: only the tokens in src/styles/tokens.css do.
 
@@ -13,74 +17,93 @@ const contact = {
 	github: 'https://github.com/JulesBS',
 };
 
+// The page is one presentation in steps. Each step is a normal section of the page.
 const steps = [
+	{ id: 'hello', name: 'Hello' },
+	{ id: 'range', name: 'What I do' },
+	{ id: 'product', name: 'The product' },
+	{ id: 'platforms', name: 'Every platform' },
+	{ id: 'apple', name: 'Apple’s stage' },
+	{ id: 'system', name: 'One system' },
+	{ id: 'how', name: 'How I work' },
+	{ id: 'next', name: 'Next step' },
+];
+
+const facts = [
+	{ n: '9', label: 'years leading design at JigSpace' },
+	{ n: '7', label: 'platforms designed and shipped' },
+	{ n: '2', label: 'Apple keynotes showed the work' },
+	{ n: '1 to 3', label: 'designers: I hired and led the team' },
+];
+
+// Brands Jules worked closely with at JigSpace. Names only: no project details.
+// A brand without a logo file in src/logos is set as text.
+const clients = [
+	{ name: 'Apple', logo: appleLogo, h: 1.25 },
+	{ name: 'Audi', logo: audiLogo, h: 0.95 },
+	{ name: 'Medtronic', logo: medtronicLogo, h: 0.8 },
+	{ name: 'Sauber', logo: '', h: 1 },
+	{ name: 'St. Jude', logo: '', h: 1 },
+];
+
+const range = [
 	{
-		id: 'hello',
-		name: 'Hello',
-		title: 'I make complicated products easy to operate.',
-		body: [
-			'I’m Jules Bertron, a design lead in Osaka. For nine years I designed every screen of JigSpace, the app that explains how things work in 3D, one step at a time.',
-			'This site works the same way. Scroll, or press next.',
-		],
+		id: 'product',
+		title: 'Product design, end to end',
+		text: 'Research, flows, UI, specs and QA for every release, working directly with the founders and engineers.',
+		img: { src: '/work/explore.webp', w: 1300, h: 992 },
 	},
 	{
-		id: 'format',
-		name: 'Take it apart',
-		title: 'Take it apart, one step at a time.',
-		body: [
-			'A jet engine is hard to describe and easy to show. A JigSpace presentation is one object, one short caption and a next button.',
-			'I designed how that feels to build and to watch: what you can touch, what moves, and what happens when you get it wrong.',
-		],
+		id: 'spatial',
+		title: '3D and spatial interaction',
+		text: 'Editors, gestures and AR controls that people who are not 3D artists can use.',
+		img: { src: '/work/editor-car.webp', w: 1300, h: 992 },
 	},
 	{
-		id: 'surfaces',
-		name: 'Every surface',
-		title: 'One product, six platforms.',
-		body: [
-			'iPhone, iPad, Apple Vision Pro, Mac and PC, Android and the web. I designed all of them: the same product and the same rules, at home on each device.',
-			'This site does it too. Pick a surface:',
-		],
-		switcher: true,
+		id: 'systems',
+		title: 'Design systems',
+		text: 'From Adobe XD to Figma to tokens shared by Swift, Unity and the web.',
 	},
 	{
-		id: 'stage',
-		name: 'Apple’s stage',
-		title: 'On stage when Apple revealed Vision Pro.',
-		body: [
-			'In June 2023, Apple showed JigSpace in the keynote that introduced Vision Pro. I designed the visionOS app: windows in your room, an F1 car in front of you, and controls you work by looking and pinching.',
-		],
-		action: { surface: 'vision', label: 'See this site as a Vision Pro app' },
+		id: 'ai',
+		title: 'Designing with AI',
+		text: 'A three-layer Figma system that AI agents prototype and build from.',
 	},
 	{
-		id: 'system',
-		name: 'One system',
-		title: 'One design system under all of it.',
-		body: [
-			'Colour, spacing, type and materials are named once, as tokens. Components are built only from tokens, and screens only from components. Change a token and every platform follows.',
-			'Open Tokens at the top to see this site’s own values, live. Then switch surface and watch them change.',
-		],
-		switcher: true,
+		id: 'code',
+		title: 'Prototyping in code',
+		text: 'SwiftUI, Unity UI Toolkit, HTML and CSS. I built this site with AI agents.',
 	},
 	{
-		id: 'work',
-		name: 'How I work',
-		title: 'How I work.',
-		list: [
-			'I write behaviour down as rules, then ask people to break them before anything is built.',
-			'When the right tool does not exist, I build it.',
-			'I brief AI agents like junior designers: a tight scope, clear examples, and I check the work.',
-			'English and French. Happiest in a small team making something new.',
-		],
+		id: 'motion',
+		title: 'Motion',
+		text: 'Lottie animations, transitions and onboarding.',
 	},
 	{
-		id: 'next',
-		name: 'Next step',
-		title: 'Next step: talk.',
-		body: [
-			'I’m open to founding, lead and senior product design roles, remote from Osaka. Case studies are being written. Until they land, ask me about any of this.',
-		],
-		contact: true,
+		id: 'brand',
+		title: 'Brand and marketing',
+		text: 'App Store pages, the website, pitch decks, launch visuals and team merch.',
+		img: { src: '/work/store-iphone.webp', w: 1400, h: 647 },
 	},
+	{
+		id: 'writing',
+		title: 'UX writing',
+		text: 'In-app copy, the Help Center and release notes.',
+	},
+	{
+		id: 'team',
+		title: 'Leading a team',
+		text: 'Hired and mentored two designers. Set up critiques and developer handoff.',
+	},
+];
+
+const tools = ['Figma', 'Xcode and SwiftUI', 'Unity UI Toolkit', 'Affinity Designer', 'Illustrator', 'Claude Code', 'Codex'];
+
+const how = [
+	'I write behaviour down as rules, then ask people to break them before anything is built.',
+	'When the right tool does not exist, I build it.',
+	'I brief AI agents like junior designers: a tight scope, clear examples, and I check the work.',
+	'English and French. Happiest in a small team making something new.',
 ];
 
 const surfaces = [
@@ -120,36 +143,20 @@ const tokens = [
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 		<meta name="robots" content="noindex" />
-		<meta name="theme-color" content="#d93b12" />
+		<meta name="theme-color" content="#ffffff" />
 		<meta
 			name="description"
-			content="Jules Bertron, design lead in Osaka. Nine years designing JigSpace on iPhone, Apple Vision Pro, desktop and the web."
+			content="Jules Bertron, design lead in Osaka. Nine years leading design at JigSpace on iPhone, iPad, Apple Vision Pro, Mac, PC, Android and the web."
 		/>
 		<title>Jules Bertron, design lead</title>
 		<link rel="preload" as="image" href="/work/engine-engine.webp" type="image/webp" />
 		<noscript>
 			<style>
-				.app {
-					position: static !important;
-					display: block !important;
-					height: auto !important;
-					width: auto !important;
-				}
-				.stage,
 				.stepper,
 				.steps,
 				.inspector,
-				.track {
+				[data-tokens-toggle] {
 					display: none !important;
-				}
-				.caption {
-					display: block !important;
-					padding: 6rem 1.5rem 3rem !important;
-				}
-				.caption article {
-					opacity: 1 !important;
-					visibility: visible !important;
-					margin-bottom: 3rem;
 				}
 			</style>
 		</noscript>
@@ -173,7 +180,7 @@ const tokens = [
 			</div>
 		</header>
 
-		<main class="app" data-app data-step="0">
+		<div class="shell" data-shell>
 			<nav class="steps" aria-label="Steps">
 				<p class="steps-head">Steps</p>
 				<ol>
@@ -190,125 +197,299 @@ const tokens = [
 				</ol>
 			</nav>
 
-			<div class="stage" data-stage aria-hidden="true">
-				<div class="floor"></div>
-				<div class="world">
-					<!-- Steps 1 and 2: the jet engine, whole and then taken apart. -->
-					<div class="scene scene-engine" data-scene data-from="0" data-to="1">
-						<div class="engine" data-engine>
-							<img class="eng-base" src="/work/engine-engine.webp" alt="" width="1596" height="1365" fetchpriority="high" />
-							<img class="eng-flow" src="/work/engine-flow.webp" alt="" width="1596" height="1365" />
+			<main class="app" data-app tabindex="-1">
+				<!-- Step 1: hello. The engine comes apart as you start to scroll. -->
+				<section class="step step-hello" id="hello" data-step>
+					<div class="text">
+						<h1>The design lead behind the 3D app Apple put on stage.</h1>
+						<p>
+							I’m Jules Bertron, in Osaka. For nine years I owned design at JigSpace: every screen, from first sketch to shipped
+							UI, on iPhone, iPad, Vision Pro, Mac, PC, Android and the web.
+						</p>
+						<p>
+							Along the way I built its design system, grew the design team from one to three, and set up AI agents to build
+							from my components.
+						</p>
+						<p class="actions">
+							{contact.email && <a class="btn btn-primary" href={`mailto:${contact.email}`}>Email me</a>}
+							<button type="button" class="btn btn-quiet" data-goto="1">See what I do</button>
+						</p>
+					</div>
+					<div class="visual visual-engine" aria-hidden="true">
+						<div class="floor"></div>
+						<div class="world">
+							<div class="engine" data-engine>
+								<img class="eng-base" src="/work/engine-engine.webp" alt="" width="1596" height="1365" fetchpriority="high" />
+								<img class="eng-flow" src="/work/engine-flow.webp" alt="" width="1596" height="1365" />
+								{
+									parts.map((p) => (
+										<img
+											class="eng-part"
+											src={`/work/engine-${p.id}.webp`}
+											alt=""
+											style={`left:${p.l}%;top:${p.t}%;width:${p.w}%;height:${p.h}%;--dx:${p.dx};--dy:${p.dy};--dz:${p.dz}`}
+										/>
+									))
+								}
+								<span class="tag" style="left:52%;top:9%">Cowling</span>
+								<span class="tag" style="left:24%;top:40%">Fan blades</span>
+							</div>
+						</div>
+					</div>
+					<dl class="facts">
+						{
+							facts.map((f) => (
+								<div>
+									<dt>{f.n}</dt>
+									<dd>{f.label}</dd>
+								</div>
+							))
+						}
+					</dl>
+				</section>
+
+				<section class="clients" aria-label="Brands I worked closely with">
+					<p>Worked closely with</p>
+					<ul>
+						{
+							clients.map((c) => (
+								<li style={`--h:${c.h}`}>
+									{c.logo ? <Fragment set:html={c.logo} /> : <span aria-hidden="true">{c.name}</span>}
+									<span class="sr">{c.name}</span>
+								</li>
+							))
+						}
+					</ul>
+				</section>
+
+				<!-- Step 2: the range of the job. -->
+				<section class="step step-range" id="range" data-step>
+					<div class="text">
+						<h2>More than screens.</h2>
+						<p>
+							In a small company the designer does whatever the product needs to look and feel finished. For me that covered all
+							of this.
+						</p>
+					</div>
+					<ul class="range">
+						{
+							range.map((r) => (
+								<li class={`tile tile-${r.id}`}>
+									{r.img && (
+										<figure>
+											<img src={r.img.src} alt="" width={r.img.w} height={r.img.h} loading="lazy" />
+										</figure>
+									)}
+									{r.id === 'systems' && (
+										<div class="tile-art art-systems" aria-hidden="true">
+											<i /><i /><i /><i /><b>Aa</b>
+										</div>
+									)}
+									{r.id === 'ai' && (
+										<div class="tile-art art-ai" aria-hidden="true">
+											<i>Tokens</i><i>Components</i><i>Screens</i>
+										</div>
+									)}
+									{r.id === 'code' && (
+										<pre class="tile-art art-code" aria-hidden="true">{`Button("Next step") {\n  step += 1\n}\n.buttonStyle(.jig)`}</pre>
+									)}
+									{r.id === 'motion' && (
+										<div class="tile-art art-motion" aria-hidden="true">
+											<i /><i /><i />
+										</div>
+									)}
+									{r.id === 'writing' && (
+										<div class="tile-art art-writing" aria-hidden="true">
+											<s>An error occurred.</s>
+											<span>This file is too big. Try one under 100 MB.</span>
+										</div>
+									)}
+									{r.id === 'team' && (
+										<div class="tile-art art-team" aria-hidden="true">
+											<i /><i /><i />
+										</div>
+									)}
+									<h3>{r.title}</h3>
+									<p>{r.text}</p>
+								</li>
+							))
+						}
+					</ul>
+					<p class="tools">
+						<span>Tools I use every day:</span>
+						{tools.join(', ')}.
+					</p>
+				</section>
+
+				<!-- Step 3: the product. -->
+				<section class="step" id="product" data-step>
+					<div class="text">
+						<h2>A product that takes hard things apart.</h2>
+						<p>
+							JigSpace turns CAD files into 3D presentations you step through: a jet engine, a hospital ventilator, an F1 car. I
+							designed both halves, the editor people build in and the player people learn from.
+						</p>
+						<p>
+							That means 3D tools simple enough for a sales rep, and a rule for every case: what you can select, what moves, and
+							what happens when you get it wrong.
+						</p>
+					</div>
+					<div class="visual" aria-hidden="true">
+						<div class="world">
+							<div class="cutout">
+								<img src="/work/pb560.webp" alt="" width="1400" height="1124" loading="lazy" />
+								<span class="tag" style="left:8%;top:20%">Hospital ventilator</span>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<!-- Step 4: every platform. -->
+				<section class="step" id="platforms" data-step>
+					<div class="text">
+						<h2>One product, seven platforms.</h2>
+						<p>
+							Native iPhone and iPad apps in Swift. visionOS for Apple Vision Pro. A Unity app on Mac, PC and Android. A web
+							viewer and a web dashboard. I designed all of them: the same product and the same rules, at home on each device.
+						</p>
+						<p>This site does it too. Pick a surface:</p>
+						<div class="switch" role="group" aria-label="Surface" data-switch>
 							{
-								parts.map((p) => (
-									<img
-										class="eng-part"
-										src={`/work/engine-${p.id}.webp`}
-										alt=""
-										style={`left:${p.l}%;top:${p.t}%;width:${p.w}%;height:${p.h}%;--dx:${p.dx};--dy:${p.dy};--dz:${p.dz}`}
-									/>
+								surfaces.map((x) => (
+									<button type="button" data-surface-to={x.id} aria-pressed={x.id === 'web' ? 'true' : 'false'}>
+										{x.label}
+									</button>
 								))
 							}
-							<span class="tag" style="left:52%;top:9%">Cowling</span>
-							<span class="tag" style="left:24%;top:40%">Fan blades</span>
 						</div>
 					</div>
+					<div class="visual" aria-hidden="true">
+						<div class="world">
+							<div class="screens">
+								<figure class="shot shot-desktop">
+									<img src="/work/desktop-pump.webp" alt="" width="1600" height="1079" loading="lazy" />
+								</figure>
+								<figure class="shot shot-vision">
+									<img src="/work/vision-f1.webp" alt="" width="1800" height="1014" loading="lazy" />
+								</figure>
+								<figure class="shot shot-ipad">
+									<img src="/work/ipad-reef.webp" alt="" width="1300" height="991" loading="lazy" />
+								</figure>
+							</div>
+						</div>
+					</div>
+				</section>
 
-					<!-- Steps 3 and 4: the product on its surfaces, then the Vision Pro app alone. -->
-					<div class="scene scene-screens" data-scene data-from="2" data-to="3" hidden>
-						<div class="screens">
-							<figure class="shot shot-desktop">
-								<img src="/work/desktop-pump.webp" alt="" width="1600" height="1079" loading="lazy" />
-							</figure>
-							<figure class="shot shot-vision">
+				<!-- Step 5: Apple's stage. -->
+				<section class="step" id="apple" data-step>
+					<div class="text">
+						<h2>On Apple’s stage, twice.</h2>
+						<p>
+							Apple showed JigSpace at the iPhone 12 launch in 2020, and again in June 2023 in the keynote that introduced Vision
+							Pro. I designed the visionOS app: windows in your room, an F1 car in front of you, and controls you work by looking
+							and pinching.
+						</p>
+						<button type="button" class="btn btn-quiet" data-surface-to="vision" data-surface-action>
+							See this site as a Vision Pro app
+						</button>
+					</div>
+					<div class="visual" aria-hidden="true">
+						<div class="world">
+							<figure class="window">
 								<img src="/work/vision-f1.webp" alt="" width="1800" height="1014" loading="lazy" />
 							</figure>
-							<figure class="shot shot-ipad">
-								<img src="/work/ipad-reef.webp" alt="" width="1300" height="991" loading="lazy" />
+						</div>
+					</div>
+				</section>
+
+				<!-- Step 6: the design system. This site's own interface, split into its three layers. -->
+				<section class="step" id="system" data-step>
+					<div class="text">
+						<h2>One design system under all of it.</h2>
+						<p>
+							I scaled it with the company: Adobe XD, then Figma libraries, then tokens shared by native Apple UI, Unity and the
+							web. Components are built only from tokens, and screens only from components. Then I made it readable by AI agents,
+							so they prototype and build with the real parts.
+						</p>
+						<p>Open Tokens at the top to see this site’s own values, live. Then switch surface and watch them change.</p>
+						<div class="switch" role="group" aria-label="Surface" data-switch>
+							{
+								surfaces.map((x) => (
+									<button type="button" data-surface-to={x.id} aria-pressed={x.id === 'web' ? 'true' : 'false'}>
+										{x.label}
+									</button>
+								))
+							}
+						</div>
+					</div>
+					<div class="visual visual-system" aria-hidden="true">
+						<div class="floor"></div>
+						<div class="world">
+							<div class="plates">
+								<div class="plate plate-tokens">
+									<span class="plate-name">Tokens</span>
+									<div class="swatches">
+										<i style="background:var(--env-color)"></i>
+										<i style="background:var(--tint)"></i>
+										<i style="background:var(--panel-ink)"></i>
+										<i style="background:var(--panel-bg)"></i>
+									</div>
+									<div class="specimen">Aa</div>
+									<div class="bars"><i></i><i></i><i></i><i></i></div>
+								</div>
+								<div class="plate plate-components">
+									<span class="plate-name">Components</span>
+									<div class="demo-row">
+										<span class="btn btn-quiet demo">Back</span>
+										<span class="btn btn-primary demo">Next</span>
+									</div>
+									<div class="switch demo-switch"><span data-on>Web</span><span>iPhone</span><span>Vision</span></div>
+								</div>
+								<div class="plate plate-screen">
+									<span class="plate-name">Screen</span>
+									<div class="mini">
+										<div class="mini-stage"></div>
+										<div class="mini-text"><b></b><i></i><i></i><i></i></div>
+										<div class="mini-next"></div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</section>
+
+				<!-- Step 7: how I work. -->
+				<section class="step step-how" id="how" data-step>
+					<div class="text">
+						<h2>How I work.</h2>
+					</div>
+					<ul class="how">
+						{how.map((l) => <li>{l}</li>)}
+					</ul>
+				</section>
+
+				<!-- Step 8: Jules. -->
+				<section class="step" id="next" data-step>
+					<div class="text">
+						<h2>Next step: talk.</h2>
+						<p>
+							I’m open to founding, lead and senior product design roles, remote from Osaka. Case studies are being written.
+							Until they land, ask me about any of this.
+						</p>
+						<p class="actions">
+							{contact.email && <a class="btn btn-primary" href={`mailto:${contact.email}`}>Email me</a>}
+							{contact.github && <a class="btn btn-quiet" href={contact.github}>GitHub</a>}
+						</p>
+					</div>
+					<div class="visual" aria-hidden="true">
+						<div class="world">
+							<figure class="portrait">
+								<img src="/work/jules.webp" alt="" width="900" height="1197" loading="lazy" />
 							</figure>
 						</div>
 					</div>
-
-					<!-- Step 5: this site's own interface, split into tokens, components and screen. -->
-					<div class="scene scene-system" data-scene data-from="4" data-to="4" hidden>
-						<div class="plates">
-							<div class="plate plate-tokens">
-								<span class="plate-name">Tokens</span>
-								<div class="swatches">
-									<i style="background:var(--env-color)"></i>
-									<i style="background:var(--tint)"></i>
-									<i style="background:var(--panel-ink)"></i>
-									<i style="background:var(--panel-bg)"></i>
-								</div>
-								<div class="specimen">Aa</div>
-								<div class="bars"><i></i><i></i><i></i><i></i></div>
-							</div>
-							<div class="plate plate-components">
-								<span class="plate-name">Components</span>
-								<div class="demo-row">
-									<span class="btn btn-quiet demo">Back</span>
-									<span class="btn btn-primary demo">Next</span>
-								</div>
-								<div class="switch demo-switch"><span data-on>Web</span><span>iPhone</span><span>Vision</span></div>
-							</div>
-							<div class="plate plate-screen">
-								<span class="plate-name">Screen</span>
-								<div class="mini">
-									<div class="mini-stage"></div>
-									<div class="mini-text"><b></b><i></i><i></i><i></i></div>
-									<div class="mini-next"></div>
-								</div>
-							</div>
-						</div>
-					</div>
-
-					<!-- Step 6: a hospital ventilator, taken apart in JigSpace. -->
-					<div class="scene scene-work" data-scene data-from="5" data-to="5" hidden>
-						<div class="cutout">
-							<img src="/work/pb560.webp" alt="" width="1400" height="1124" loading="lazy" />
-							<span class="tag" style="left:8%;top:20%">Hospital ventilator</span>
-						</div>
-					</div>
-
-					<!-- Step 7: Jules. -->
-					<div class="scene scene-next" data-scene data-from="6" data-to="6" hidden>
-						<figure class="portrait">
-							<img src="/work/jules.webp" alt="" width="900" height="1197" loading="lazy" />
-						</figure>
-					</div>
-				</div>
-			</div>
-
-			<div class="caption" aria-live="polite">
-				{
-					steps.map((s, i) => (
-						<article data-caption={i} data-active={i === 0 ? '' : undefined}>
-							{i === 0 ? <h1>{s.title}</h1> : <h2>{s.title}</h2>}
-							{s.body?.map((p) => <p>{p}</p>)}
-							{s.list && <ul>{s.list.map((l) => <li>{l}</li>)}</ul>}
-							{s.switcher && (
-								<div class="switch" role="group" aria-label="Surface" data-switch>
-									{surfaces.map((x) => (
-										<button type="button" data-surface-to={x.id} aria-pressed={x.id === 'web' ? 'true' : 'false'}>
-											{x.label}
-										</button>
-									))}
-								</div>
-							)}
-							{s.action && (
-								<button type="button" class="btn btn-quiet" data-surface-to={s.action.surface} data-surface-action>
-									{s.action.label}
-								</button>
-							)}
-							{s.contact && (
-								<p class="links">
-									{contact.email && <a href={`mailto:${contact.email}`}>Email me</a>}
-									{contact.github && <a href={contact.github}>GitHub</a>}
-								</p>
-							)}
-						</article>
-					))
-				}
-			</div>
+				</section>
+			</main>
 
 			<div class="stepper">
 				<button type="button" class="btn btn-quiet btn-icon" data-prev aria-label="Previous step" disabled>
@@ -321,28 +502,26 @@ const tokens = [
 					<span data-next-label>Next: {steps[1].name}</span>
 				</button>
 			</div>
+		</div>
 
-			<aside class="inspector" id="inspector" data-inspector aria-label="Design tokens" hidden>
-				<p class="inspector-head">Tokens <span data-surface-name>Web</span></p>
-				<dl>
-					{
-						tokens.map((t) => (
-							<div data-token={t.key} data-kind={t.kind}>
-								<dt>{t.label}</dt>
-								<dd>
-									{t.kind === 'color' && <i />}
-									<span />
-								</dd>
-							</div>
-						))
-					}
-				</dl>
-				<p class="inspector-note">Read from the page as you see it. Nothing here is typed in.</p>
-			</aside>
-		</main>
-
-		<!-- The page is as tall as the presentation is long. Scrolling it plays the steps. -->
-		<div class="track" data-track style={`--steps:${steps.length}`}></div>
+		<!-- Outside the shell: a fixed child of a transformed element is not fixed to the window. -->
+		<aside class="inspector" id="inspector" data-inspector aria-label="Design tokens" hidden>
+			<p class="inspector-head">Tokens <span data-surface-name>Web</span></p>
+			<dl>
+				{
+					tokens.map((t) => (
+						<div data-token={t.key} data-kind={t.kind}>
+							<dt>{t.label}</dt>
+							<dd>
+								{t.kind === 'color' && <i />}
+								<span />
+							</dd>
+						</div>
+					))
+				}
+			</dl>
+			<p class="inspector-note">Read from the page as you see it. Nothing here is typed in.</p>
+		</aside>
 
 		<script type="application/json" id="step-names" set:html={JSON.stringify(steps.map((s) => s.name))} />
 		<script>

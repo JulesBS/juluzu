@@ -1,39 +1,29 @@
 import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 
-// The presentation player. One number drives everything: `s`, the step position
-// (0 = first step, 1.5 = halfway between the second and third). It follows the page's
-// scroll position, so scrolling stays native and nothing snaps.
-
-gsap.registerPlugin(ScrollTrigger);
+// The presentation player. The page is a normal page: each step is a section and the
+// browser scrolls it natively. Nothing here moves the page unless a button is pressed.
+// This script only watches where each step is on screen, to mark the current step and
+// to drive the few scroll-linked pictures (the engine coming apart, the layers lifting).
 
 const root = document.documentElement;
 const app = document.querySelector<HTMLElement>('[data-app]')!;
-const stage = document.querySelector<HTMLElement>('[data-stage]')!;
-const track = document.querySelector<HTMLElement>('[data-track]')!;
-const engine = document.querySelector<HTMLElement>('[data-engine]')!;
 const inspector = document.querySelector<HTMLElement>('[data-inspector]')!;
 const tokensToggle = document.querySelector<HTMLButtonElement>('[data-tokens-toggle]')!;
 const prev = document.querySelector<HTMLButtonElement>('[data-prev]')!;
 const next = document.querySelector<HTMLButtonElement>('[data-next]')!;
 const nextLabel = document.querySelector<HTMLElement>('[data-next-label]')!;
 const count = document.querySelector<HTMLElement>('[data-count]')!;
-const captions = [...document.querySelectorAll<HTMLElement>('[data-caption]')];
+const sections = [...document.querySelectorAll<HTMLElement>('[data-step]')];
 const gotos = [...document.querySelectorAll<HTMLButtonElement>('[data-goto]')];
 const names: string[] = JSON.parse(document.getElementById('step-names')!.textContent!);
-const scenes = [...document.querySelectorAll<HTMLElement>('[data-scene]')].map((el) => ({
-	el,
-	from: Number(el.dataset.from),
-	to: Number(el.dataset.to),
-	shown: !el.hidden,
-}));
+const engineVisual = document.querySelector<HTMLElement>('.visual-engine')!;
+const engine = document.querySelector<HTMLElement>('[data-engine]')!;
+const systemVisual = document.querySelector<HTMLElement>('.visual-system')!;
 
-const N = captions.length;
-const SYSTEM_STEP = 4;
+const N = sections.length;
+const SYSTEM_STEP = sections.findIndex((el) => el.id === 'system');
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 const wide = window.matchMedia('(min-width: 861px)');
-const state = { s: 0 };
 let step = 0;
 
 const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -42,38 +32,62 @@ const smooth = (a: number, b: number, v: number) => {
 	return t * t * (3 - 2 * t);
 };
 
-/* ---------- drawing ---------- */
+/* ---------- where things are on screen ---------- */
 
-function render() {
-	const s = reduceMotion.matches ? Math.round(state.s) : state.s;
-
-	for (const sc of scenes) {
-		const d = s < sc.from ? s - sc.from : s > sc.to ? s - sc.to : 0;
-		const show = Math.abs(d) < 0.62;
-		if (show !== sc.shown) {
-			sc.el.hidden = !show;
-			sc.shown = show;
-		}
-		if (!show) continue;
-		sc.el.style.setProperty('--d', d.toFixed(4));
-		sc.el.style.setProperty('--p', smooth(0.6, 0.12, Math.abs(d)).toFixed(4));
+// On the Web surface and on phones the window scrolls. On the wide iPhone, Vision Pro and
+// Desktop surfaces the app is a frame, and the content scrolls inside it.
+function viewport() {
+	if (getComputedStyle(app).overflowY === 'auto') {
+		const r = app.getBoundingClientRect();
+		return { top: r.top, height: r.height };
 	}
-
-	// The engine comes apart between steps 1 and 2. The screens gather into one between 3 and 4.
-	// The site's own layers lift apart while step 5 is in view.
-	stage.style.setProperty('--e', smooth(0.3, 0.95, s).toFixed(4));
-	stage.style.setProperty('--v', smooth(2.25, 2.95, s).toFixed(4));
-	stage.style.setProperty('--x', smooth(0.7, 0.1, Math.abs(s - SYSTEM_STEP)).toFixed(4));
-
-	const i = clamp(Math.round(state.s), 0, N - 1);
-	if (i !== step) setStep(i);
+	return { top: 0, height: window.innerHeight };
 }
+
+function update() {
+	queued = false;
+	const vp = viewport();
+	const line = vp.top + vp.height * 0.4;
+
+	let current = 0;
+	sections.forEach((el, i) => {
+		if (el.getBoundingClientRect().top <= line) current = i;
+	});
+	// At the very end the last step may be too short to reach the line.
+	const last = sections[N - 1].getBoundingClientRect();
+	if (last.bottom <= vp.top + vp.height + 2) current = N - 1;
+	if (current !== step) setStep(current);
+
+	if (reduceMotion.matches) {
+		engineVisual.style.setProperty('--e', '0');
+		systemVisual.style.setProperty('--x', '1');
+		return;
+	}
+	// The engine comes apart as the first step scrolls away.
+	const hero = sections[0].getBoundingClientRect();
+	const gone = (vp.top - hero.top) / Math.max(1, hero.height);
+	engineVisual.style.setProperty('--e', smooth(0.02, 0.34, gone).toFixed(4));
+
+	// The site's own layers lift apart as they come into view.
+	const sys = systemVisual.getBoundingClientRect();
+	const seen = (vp.top + vp.height - sys.top) / (vp.height + sys.height);
+	systemVisual.style.setProperty('--x', smooth(0.18, 0.5, seen).toFixed(4));
+}
+
+let queued = false;
+function requestUpdate() {
+	if (queued) return;
+	queued = true;
+	requestAnimationFrame(update);
+}
+window.addEventListener('scroll', requestUpdate, { passive: true });
+app.addEventListener('scroll', requestUpdate, { passive: true });
+window.addEventListener('resize', requestUpdate);
 
 function setStep(i: number) {
 	step = i;
-	app.dataset.step = String(i);
-	captions.forEach((c, k) => c.toggleAttribute('data-active', k === i));
 	gotos.forEach((b) => {
+		if (!b.closest('.steps')) return;
 		if (Number(b.dataset.goto) === i) b.setAttribute('aria-current', 'step');
 		else b.removeAttribute('aria-current');
 	});
@@ -83,28 +97,15 @@ function setStep(i: number) {
 
 	// The token panel opens by itself on the step that talks about tokens, and closes after,
 	// unless the visitor opened or closed it by hand.
-	// On a phone it would cover the caption, so there it only opens by hand.
+	// On a phone it would cover the text, so there it only opens by hand.
 	if (!inspectorPinned && wide.matches) showInspector(i === SYSTEM_STEP);
 }
 
-/* ---------- scrolling ---------- */
-
-let lenis: Lenis | undefined;
-if (!reduceMotion.matches) {
-	// Light smoothing only. lerp 1 is native scroll; the default 0.1 feels like hijacking.
-	lenis = new Lenis({ lerp: 0.35 });
-	lenis.on('scroll', ScrollTrigger.update);
-	gsap.ticker.add((time) => lenis!.raf(time * 1000));
-	gsap.ticker.lagSmoothing(0);
-}
-
+/* ---------- buttons and keys: the only things that move the page ---------- */
 
 function goTo(i: number) {
 	const target = clamp(i, 0, N - 1);
-	const max = document.documentElement.scrollHeight - window.innerHeight;
-	const top = (max * target) / (N - 1);
-	if (lenis) lenis.scrollTo(top, { duration: 0.9 });
-	else window.scrollTo({ top, behavior: 'auto' });
+	sections[target].scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'instant' : 'smooth' });
 }
 
 prev.addEventListener('click', () => goTo(step - 1));
@@ -124,10 +125,10 @@ window.addEventListener('keydown', (e) => {
 	}
 });
 
-/* ---------- the stage: size unit and pointer tilt ---------- */
+/* ---------- the pictures: size unit and pointer tilt ---------- */
 
 new ResizeObserver(([entry]) => {
-	stage.style.setProperty('--u', `${(entry.contentRect.width / 100).toFixed(3)}px`);
+	engineVisual.style.setProperty('--u', `${(entry.contentRect.width / 100).toFixed(3)}px`);
 }).observe(engine);
 
 if (!reduceMotion.matches && window.matchMedia('(pointer: fine)').matches) {
@@ -141,7 +142,7 @@ if (!reduceMotion.matches && window.matchMedia('(pointer: fine)').matches) {
 
 // Vision Pro highlight: the glow sits where the pointer is on the control.
 document.addEventListener('pointermove', (e) => {
-	const b = (e.target as HTMLElement).closest?.<HTMLElement>('button.btn');
+	const b = (e.target as HTMLElement).closest?.<HTMLElement>('.btn');
 	if (!b) return;
 	const r = b.getBoundingClientRect();
 	b.style.setProperty('--hx', `${e.clientX - r.left}px`);
@@ -155,13 +156,16 @@ const themeColor = document.querySelector<HTMLMetaElement>('meta[name="theme-col
 
 function setSurface(name: string) {
 	if (root.dataset.surface === name) return;
+	const keep = step;
 	const apply = () => {
 		root.dataset.surface = name;
 		document.querySelectorAll<HTMLElement>('[data-surface-to]:not([data-surface-action])').forEach((b) => {
 			b.setAttribute('aria-pressed', String(b.dataset.surfaceTo === name));
 		});
 		readTokens(true);
-		ScrollTrigger.refresh();
+		// The scrolling element can change with the surface, so put the same step back in view.
+		sections[keep].scrollIntoView({ block: 'start', behavior: 'instant' });
+		requestUpdate();
 	};
 	const doc = document as Document & { startViewTransition?: (cb: () => void) => unknown };
 	if (doc.startViewTransition && !reduceMotion.matches) doc.startViewTransition(apply);
@@ -215,8 +219,8 @@ const px = (v: string) => {
 
 function readTokens(flash: boolean) {
 	const cs = getComputedStyle(root);
-	const title = getComputedStyle(captions[step].querySelector('h1, h2')!);
-	const body = getComputedStyle(captions[0].querySelector('p')!);
+	const title = getComputedStyle(sections[step].querySelector('h1, h2')!);
+	const body = getComputedStyle(sections[0].querySelector('.text p')!);
 	const control = getComputedStyle(next);
 	const family = title.fontFamily.split(',')[0].replace(/["']/g, '').replace(' Variable', '');
 	const values: Record<string, string> = {
@@ -259,19 +263,6 @@ function readTokens(flash: boolean) {
 
 /* ---------- start ---------- */
 
-// Last, once everything above exists: tie the step position to the scroll position.
-gsap.to(state, {
-	s: N - 1,
-	ease: 'none',
-	onUpdate: render,
-	scrollTrigger: {
-		trigger: track,
-		start: 'top top',
-		end: 'bottom bottom',
-		scrub: reduceMotion.matches ? true : 0.5,
-	},
-});
-
-render();
+update();
 readTokens(false);
 window.addEventListener('resize', () => readTokens(false));
