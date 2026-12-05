@@ -607,18 +607,33 @@
 	pointer-events: none;
 }
 .codep h4 {
-	margin: 0 0 14px;
+	margin: 0 0 12px;
 	color: var(--a-ink2);
-	font: 600 17px / 1.2 ui-monospace, 'SF Mono', Menlo, monospace;
+	font: 600 19px / 1.2 ui-monospace, 'SF Mono', Menlo, monospace;
 }
 .codep pre {
 	margin: 0;
-	font: 500 18px / 1.75 ui-monospace, 'SF Mono', Menlo, monospace;
+	font: 500 24px / 1.7 ui-monospace, 'SF Mono', Menlo, monospace;
+}
+/* each character flashes green as it is typed, then settles to its colour */
+.codep .nc {
+	animation: typed 0.55s ease-out both;
+}
+@keyframes typed {
+	from {
+		color: #3ddc84;
+		background: rgb(61 220 132 / 0.38);
+		text-shadow: 0 0 10px rgb(61 220 132 / 0.9);
+	}
+	to {
+		background: transparent;
+		text-shadow: none;
+	}
 }
 .codep p {
 	display: flex;
 	align-items: center;
-	height: 1.75em;
+	height: 1.7em;
 	margin: 0;
 	white-space: pre;
 }
@@ -631,10 +646,10 @@
 }
 .codep p i {
 	flex: none;
-	width: 15px;
-	height: 15px;
-	margin-right: 8px;
-	border-radius: 4px;
+	width: 19px;
+	height: 19px;
+	margin-right: 9px;
+	border-radius: 5px;
 	box-shadow: 0 0 0 1.5px color-mix(in srgb, var(--a-ink) 40%, transparent);
 }
 

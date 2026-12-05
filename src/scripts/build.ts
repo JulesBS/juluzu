@@ -209,7 +209,7 @@ function init(build: HTMLElement) {
 	node('cta', 'pcta', 'Add a step', '', panel);
 	// In dark mode the panel shows what the switch really does: the same names, new values.
 	const CODE: [string, string, string?][] = [
-		[":root[data-theme='dark'] {", ''],
+		["[data-theme='dark'] {", ''],
 		['  --canvas: ', '#111216;', '#111216'],
 		['  --surface: ', '#1c1e24;', '#1c1e24'],
 		['  --ink: ', '#f3f4f6;', '#f3f4f6'],
@@ -221,9 +221,9 @@ function init(build: HTMLElement) {
 		['.button {', ''],
 		['  background: ', 'var(--ink);'],
 		['  color: ', 'var(--surface);'],
-		['  border-radius: ', 'var(--radius);'],
 		['}', ''],
 	];
+
 	panel.insertAdjacentHTML(
 		'beforeend',
 		`<div class="codep"><h4>theme.css</h4><pre>${CODE.map(([k, v, chip]) => `<p><span class="ck">${k}</span>${chip ? `<i style="background:${chip}"></i>` : ''}<span class="cv">${v}</span></p>`).join('')}</pre></div>`,
@@ -401,11 +401,13 @@ function init(build: HTMLElement) {
 
 	// Words are typed, never dropped in whole. Each entry is typed from its start time, a letter at a time.
 	const LETTER = 0.032;
-	const words: { el: Element; text: string; t0: number; n: number; held: boolean; per: number }[] = [];
-	// `held` entries are typed during the dark-mode hold, on its clock
-	const type = (el: Element | null, t0: number, held = false, per = LETTER) => {
+	const words: { el: Element; text: string; t0: number; n: number; held: boolean; per: number; flash: boolean }[] = [];
+	// `held` entries are typed during the dark-mode hold, on its clock.
+	// `flash` entries get one element per character, so each can flash as it arrives (see .nc in build.css).
+	const type = (el: Element | null, t0: number, held = false, per = LETTER, flash = false) => {
 		if (!el) return;
-		words.push({ el, text: el.textContent ?? '', t0, n: -1, held, per });
+		words.push({ el, text: el.textContent ?? '', t0, n: -1, held, per, flash });
+		if (flash) el.textContent = '';
 	};
 
 	const sel = (id: string, c: string, t0: number, t1: number) => {
@@ -977,14 +979,15 @@ function init(build: HTMLElement) {
 	// The CSS behind the switch is typed in the panel on the right; Jules follows it down the page
 	const codeLines = [...codep.querySelectorAll<HTMLElement>('p')];
 	codeLines.forEach((line, i) => {
-		const t0 = 0.16 + i * 0.1;
+		const t0 = 0.14 + i * 0.105;
 		const key = line.querySelector('.ck')!;
-		type(key, t0, true, 0.007);
-		type(line.querySelector('.cv'), t0 + (key.textContent ?? '').length * 0.007, true, 0.007);
+		const keyLength = (key.textContent ?? '').length;
+		type(key, t0, true, 0.009, true);
+		type(line.querySelector('.cv'), t0 + keyLength * 0.009, true, 0.009, true);
 		const chip = line.querySelector('i');
 		if (chip) dark.fromTo(chip, { scale: 0 }, { scale: 1, duration: 0.18, ease: 'back.out(3)' }, t0 + 0.1);
 	});
-	dark.to(curs.jules, { '--hx': `${1470 - ROLE_SPOT.jules[0]}px`, '--hy': `${codeLines.length * 31}px`, duration: codeLines.length * 0.1, ease: 'none' }, 0.2);
+	dark.to(curs.jules, { '--hx': `${1500 - ROLE_SPOT.jules[0]}px`, '--hy': `${codeLines.length * 41}px`, duration: codeLines.length * 0.105, ease: 'none' }, 0.2);
 	go('jules', ROLE_SPOT.jules[0], ROLE_SPOT.jules[1], END_HOLD - 0.4, 0.4);
 
 	// Everyone else steps out, and is back on their spot when the build resumes
@@ -1058,7 +1061,19 @@ function init(build: HTMLElement) {
 		badge.textContent = t >= SHIP ? 'v1.0' : 'Draft';
 		for (const w of words) {
 			const n = Math.min(w.text.length, Math.max(0, Math.round(((w.held ? dk : t) - w.t0) / w.per)));
-			if (n !== w.n) w.el.textContent = w.text.slice(0, (w.n = n));
+			if (n === w.n) continue;
+			w.n = n;
+			if (!w.flash) {
+				w.el.textContent = w.text.slice(0, n);
+				continue;
+			}
+			while (w.el.childElementCount > n) w.el.lastElementChild!.remove();
+			for (let i = w.el.childElementCount; i < n; i++) {
+				const ch = document.createElement('span');
+				ch.className = 'nc';
+				ch.textContent = w.text[i];
+				w.el.append(ch);
+			}
 		}
 		// the token panel shows the values the interface is using right now
 		tokHex.forEach((b, i) => {
