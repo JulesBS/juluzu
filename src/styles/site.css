@@ -828,6 +828,10 @@ button.btn:active:not(:disabled) {
 [data-surface='web'] .steps button[aria-current]::after {
 	opacity: 1;
 	height: 6px;
+	background: var(--tint);
+}
+[data-surface='web'] .caption :is(h1, h2) + p {
+	margin-top: 1.25em;
 }
 
 /* ---------- iPhone ---------- */

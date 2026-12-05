@@ -5,9 +5,8 @@
  */
 
 :root {
-	--brand: #d93b12; /* international orange, the flight-test colour */
+	--brand: #d93b12; /* international orange, the flight-test colour: the accent */
 	--brand-deep: #b12a08;
-	--font-brand: 'Anybody Variable', system-ui, sans-serif;
 	--font-read: 'Hanken Grotesk Variable', system-ui, sans-serif;
 	--font-system: system-ui, -apple-system, 'SF Pro Text', 'Hanken Grotesk Variable', sans-serif;
 	--gutter: clamp(1.25rem, 4vw, 4rem);
@@ -15,15 +14,18 @@
 	--py: 0;
 }
 
-/* ---------- Web: the brand at full volume ---------- */
+/* ---------- Web: clean and white, orange only as the accent ---------- */
 [data-surface='web'] {
-	--material: 'Flat colour';
-	--env-color: #d93b12;
-	--env: radial-gradient(90% 80% at 74% 46%, #e4481d 0%, #d93b12 46%, #c5330d 100%);
-	--ink: #fff;
-	--ink-2: rgb(255 255 255 / 0.92);
+	--material: 'Flat white';
+	--env-color: #fff;
+	--env:
+		radial-gradient(52% 46% at 82% 30%, rgb(255 214 190 / 0.5), transparent 72%),
+		radial-gradient(44% 42% at 62% 78%, rgb(214 222 255 / 0.5), transparent 72%),
+		radial-gradient(36% 34% at 96% 84%, rgb(236 214 255 / 0.4), transparent 72%), #fff;
+	--ink: #131014;
+	--ink-2: rgb(19 16 20 / 0.62);
 	--tint: #d93b12;
-	--grid: rgb(255 255 255 / 0.2);
+	--grid: rgb(19 16 20 / 0.07);
 
 	--app-bg: transparent;
 	--app-radius: 0px;
@@ -32,51 +34,51 @@
 	--app-blur: none;
 
 	--panel-bg: #fff;
-	--panel-ink: #1d0c06;
-	--panel-ink-2: rgb(29 12 6 / 0.66);
-	--panel-line: rgb(29 12 6 / 0.12);
-	--panel-radius: 14px;
-	--panel-shadow: 0 1.5rem 3rem rgb(80 15 0 / 0.28);
+	--panel-ink: #131014;
+	--panel-ink-2: rgb(19 16 20 / 0.62);
+	--panel-line: rgb(19 16 20 / 0.1);
+	--panel-radius: 20px;
+	--panel-shadow: 0 0 0 1px rgb(19 16 20 / 0.07), 0 1.5rem 3rem rgb(19 16 20 / 0.12);
 	--panel-blur: none;
 
-	--title-font: var(--font-brand);
-	--title-size: clamp(2.25rem, min(4.7vw, 8.4vh), 5.2rem);
-	--title-weight: 800;
-	--title-wdth: 118;
-	--title-leading: 0.96;
-	--title-track: -0.012em;
+	--title-font: var(--font-read);
+	--title-size: clamp(2.25rem, min(4.5vw, 8.2vh), 4.75rem);
+	--title-weight: 650;
+	--title-wdth: 100;
+	--title-leading: 1;
+	--title-track: -0.04em;
 	--body-font: var(--font-read);
 	--body-size: clamp(1.06rem, 0.9rem + 0.45vw, 1.32rem);
-	--body-weight: 500;
-	--body-leading: 1.45;
+	--body-weight: 450;
+	--body-leading: 1.5;
 	--ui-font: var(--font-read);
 	--ui-size: 1rem;
-	--ui-weight: 650;
+	--ui-weight: 600;
 
 	--control-h: 3.25rem;
 	--control-radius: 999px;
 	--control-pad: 1.5rem;
-	--btn-bg: #fff;
-	--btn-ink: var(--brand-deep);
+	--btn-bg: #131014;
+	--btn-ink: #fff;
 	--btn-border: transparent;
-	--btn2-bg: transparent;
-	--btn2-ink: #fff;
-	--btn2-border: rgb(255 255 255 / 0.7);
-	--pbtn-bg: var(--brand);
-	--pbtn-ink: #fff;
-	--pbtn2-bg: transparent;
-	--pbtn2-ink: var(--panel-ink);
-	--pbtn2-border: rgb(29 12 6 / 0.3);
+	--btn2-bg: #fff;
+	--btn2-ink: #131014;
+	--btn2-border: rgb(19 16 20 / 0.18);
+	--pbtn-bg: var(--btn-bg);
+	--pbtn-ink: var(--btn-ink);
+	--pbtn2-bg: var(--btn2-bg);
+	--pbtn2-ink: var(--btn2-ink);
+	--pbtn2-border: var(--btn2-border);
 
-	--seg-bg: transparent;
-	--seg-border: rgb(255 255 255 / 0.7);
+	--seg-bg: rgb(19 16 20 / 0.05);
+	--seg-border: transparent;
 	--seg-radius: 999px;
 	--seg-h: 2.25rem;
-	--seg-ink: #fff;
+	--seg-ink: rgb(19 16 20 / 0.66);
 	--seg-on-bg: #fff;
-	--seg-on-ink: var(--brand-deep);
-	--seg-on-shadow: none;
-	--focus: #fff;
+	--seg-on-ink: #131014;
+	--seg-on-shadow: 0 1px 3px rgb(19 16 20 / 0.16), 0 0 0 1px rgb(19 16 20 / 0.04);
+	--focus: var(--tint);
 }
 
 /* ---------- iPhone: light, roomy, system type ---------- */

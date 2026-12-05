@@ -43,3 +43,8 @@
 **Chose:** The copy only states what Jules's CV or public material supports: nine years, every platform, shown in Apple's Vision Pro keynote (June 2023).
 **Over:** "Three Apple keynotes" and "nominated for an Apple Design Award", which were in the first prototype.
 **Because:** The repo is public and those two were never confirmed. Add them back once Jules confirms the wording.
+
+## 2026-12-05 — The Web surface is clean and white, orange is only the accent
+**Chose:** White background with a faint pastel wash, near-black tight grotesque titles (Hanken Grotesk), grey body text, black pill buttons. International orange stays as the accent (active step, links in the token panel, focus ring).
+**Over:** The full-bleed orange field with white Anybody display type that the Web surface launched with.
+**Because:** Jules asked for "a bit more clean and whites, closer to Aurelien" (aurelienflachaire.com). The Anybody font is removed since nothing uses it any more.
