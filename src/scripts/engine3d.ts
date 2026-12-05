@@ -764,6 +764,9 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 			} else {
 				if (raf) cancelAnimationFrame(raf);
 				// leave the canvas showing the current state, not the last frame of the loop
+				airMat.opacity = alive * 0.95 * airOn * (1 - explode * 0.85);
+				blurMat.opacity = alive * alive * 0.5;
+				heatMat.opacity = alive * 0.5 * (1 - explode * 0.7);
 				renderer.render(scene, camera);
 			}
 		},
