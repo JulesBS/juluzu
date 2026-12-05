@@ -21,5 +21,6 @@
 - The skills tiles for systems, AI, code, motion, writing and team use small drawn pictures. Real artefacts (a Lottie file, a Figma screenshot, a Help Center article) would be stronger.
 - The Vision Pro room is drawn with gradients. A real blurred room photo would look closer to the device.
 - The prototypes in `public/proto/` load Three.js and the Inter font from public CDNs. Bundle them locally before the site goes live. Their three live previews are also heavy; swap for screenshots that load on click if the page feels slow.
-- Unused images left in `public/work/`: the engine layers and `pb560.webp` (the ventilator). Delete them if they are not coming back.
+- Unused images left in `public/work/`: `pb560.webp`, `desktop-pump.webp`, `ipad-reef.webp`. Delete them if they are not coming back.
 - The three project steps have one picture each. The children's hospital and Snapchat work have none; Jules may have images.
+- Hero build: the screen it draws is a simplified editor, not a pixel copy of the real one. It could end by splitting into iPhone, Vision Pro and desktop versions. It is also untested on the iPhone, Vision Pro and Desktop surfaces.

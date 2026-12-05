@@ -985,6 +985,381 @@ button {
 	background: var(--pbtn-bg);
 }
 
+/* ---------- the hero: a product screen that builds itself from 0 to 1 ----------
+   One number drives it: --t on .build, from 0 to 1. Four phases are cut out of it
+   (sketch, tokens, components, engine), and each piece joins at its own delay --d. */
+.visual-hero {
+	display: grid;
+	place-items: center;
+}
+.build {
+	--t: 1;
+	--w: clamp(0, calc((var(--t) - 0.03) / 0.2), 1);
+	--k: clamp(0, calc((var(--t) - 0.27) / 0.17), 1);
+	--c: clamp(0, calc((var(--t) - 0.47) / 0.2), 1);
+	--g: clamp(0, calc((var(--t) - 0.7) / 0.27), 1);
+	--wire: color-mix(in srgb, var(--ink) 42%, transparent);
+	width: min(100cqw, calc((100cqh - 3.4rem) * 1.6));
+}
+.build-screen {
+	position: relative;
+	display: grid;
+	grid-template-columns: 7.5% minmax(0, 1fr) 25%;
+	grid-template-rows: 15% minmax(0, 1fr);
+	grid-template-areas: 'top top top' 'side stage panel';
+	gap: 2.2%;
+	aspect-ratio: 16 / 10;
+	padding: 2.4%;
+	container-type: size;
+	border: 1.5px dashed color-mix(in srgb, var(--ink) calc((1 - var(--k)) * 30%), transparent);
+	border-radius: calc(var(--k) * var(--panel-radius) * 1.2);
+	background: color-mix(in srgb, var(--build-bg, #f4f5f8) calc(var(--k) * 100%), transparent);
+	box-shadow:
+		0 0 0 1px color-mix(in srgb, var(--panel-line) calc(var(--k) * 100%), transparent),
+		0 2.5rem 5rem color-mix(in srgb, rgb(19 16 20 / 0.16) calc(var(--k) * 100%), transparent);
+	transform: perspective(1500px) rotateY(calc(var(--px) * 0.5deg)) rotateX(calc(var(--py) * 0.5deg));
+	font: 500 1.75cqw / 1.2 var(--ui-font);
+	color: var(--panel-ink);
+}
+.b-top {
+	grid-area: top;
+	display: flex;
+	align-items: stretch;
+	gap: 3cqw;
+	min-width: 0;
+}
+.b-side {
+	grid-area: side;
+	display: flex;
+	flex-direction: column;
+	gap: 1.4cqw;
+}
+.b-tiles {
+	display: flex;
+	gap: 1.2cqw;
+	margin-left: auto;
+}
+
+/* a piece: drawn as a sketch box, then filled by tokens, then given its content */
+.b {
+	--pw: clamp(0, calc(var(--w) * 3 - var(--d) * 2), 1);
+	--pk: clamp(0, calc(var(--k) * 3 - var(--d) * 2), 1);
+	--pc: clamp(0, calc(var(--c) * 3 - var(--d) * 2), 1);
+	position: relative;
+	min-width: 0;
+	opacity: var(--pw);
+	scale: calc(0.9 + 0.1 * var(--pw));
+	border: 1.5px dashed color-mix(in srgb, var(--wire) calc((1 - var(--pk)) * 100%), transparent);
+	border-radius: calc(var(--pk) * var(--b-r, 1.6cqw));
+	background: color-mix(in srgb, var(--b-fill, var(--panel-bg)) calc(var(--pk) * 100%), transparent);
+	box-shadow: 0 0 0 1px color-mix(in srgb, var(--panel-line) calc(var(--pk) * 100%), transparent);
+}
+.b > *,
+.b-text > span {
+	opacity: var(--pc);
+}
+.b .b {
+	opacity: var(--pw);
+}
+.b-title {
+	display: flex;
+	align-items: center;
+	width: 22cqw;
+	padding: 0 1.6cqw;
+	font-weight: 700;
+	font-size: 2.1cqw;
+	white-space: nowrap;
+}
+.b-tile {
+	display: grid;
+	place-items: center;
+	width: 9cqw;
+	padding: 0.7cqw;
+}
+.b-tile i {
+	width: 100%;
+	height: 62%;
+	border-radius: 0.8cqw;
+	background: linear-gradient(135deg, #dfe4f2, #b9c4e2);
+}
+.b-tile b {
+	font-size: 1.3cqw;
+	font-weight: 600;
+	color: var(--panel-ink-2);
+}
+.b-tile[data-on] {
+	box-shadow: 0 0 0 calc(var(--pk) * 2.5px) var(--tint);
+}
+.b-add {
+	width: 5cqw;
+}
+.b-add b {
+	font-size: 2.6cqw;
+	font-weight: 400;
+}
+.b-tool {
+	display: grid;
+	place-items: center;
+	aspect-ratio: 1;
+	--b-r: 1.3cqw;
+}
+.b-tool svg {
+	width: 52%;
+	height: 52%;
+}
+.b-tool[data-on] {
+	--b-fill: var(--tint);
+	color: #fff;
+}
+.b-stage {
+	grid-area: stage;
+	overflow: hidden;
+	container-type: size;
+	--b-fill: var(--stage-bg, #fff);
+	--b-r: 2cqw;
+}
+.b-stage > .b-floor,
+.b-stage > .b-engine {
+	opacity: 1;
+}
+.b-floor {
+	position: absolute;
+	inset: 38% -30% -10%;
+	transform-origin: 50% 100%;
+	transform: perspective(60cqw) rotateX(68deg);
+	background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+	background-size: 7cqw 7cqw;
+	-webkit-mask-image: radial-gradient(60% 80% at 50% 70%, #000 20%, transparent 75%);
+	mask-image: radial-gradient(60% 80% at 50% 70%, #000 20%, transparent 75%);
+	opacity: var(--pk) !important;
+}
+/* The engine arrives in pieces and assembles itself; then the air starts to flow. */
+.b-engine {
+	position: absolute;
+	inset: 0 0 12%;
+	display: grid;
+	place-items: center;
+	perspective: 1200px;
+	--p: clamp(0, calc(var(--g) * 5), 1);
+	--e: clamp(0, calc(1 - (var(--g) - 0.12) / 0.6), 1);
+}
+.b-engine .engine {
+	--obj-w: 94cqw;
+	--obj-h: 92cqh;
+	--obj-x: 0px;
+	--obj-y: 0px;
+}
+.b-caption {
+	position: absolute;
+	left: 3cqw;
+	right: 3cqw;
+	bottom: 3cqh;
+	display: flex;
+	align-items: center;
+	gap: 1.5cqw;
+	padding: 1.4cqw 1.6cqw;
+	--pw: var(--c);
+	--pk: var(--c);
+	--pc: clamp(0, calc(var(--g) * 4 - 2.4), 1);
+	--b-r: 99px;
+	font-size: 2.6cqw;
+}
+.b-caption p {
+	flex: 1;
+	margin: 0;
+	text-align: center;
+	color: var(--panel-ink-2);
+	white-space: nowrap;
+	overflow: hidden;
+	text-overflow: ellipsis;
+}
+.b-caption b {
+	margin-right: 0.6em;
+	color: var(--panel-ink);
+}
+.b-round {
+	display: grid;
+	place-items: center;
+	width: 4.6cqw;
+	height: 4.6cqw;
+	border-radius: 50%;
+	background: var(--panel-ink);
+	color: var(--panel-bg);
+	font-size: 3cqw;
+	line-height: 1;
+}
+.b-panel {
+	grid-area: panel;
+	display: flex;
+	flex-direction: column;
+	gap: 1.3cqw;
+	padding: 1.8cqw;
+	--b-r: 2cqw;
+}
+.b-panel > * {
+	opacity: 1;
+}
+.b-head {
+	padding-bottom: 0.6cqw;
+	font-weight: 700;
+	font-size: 2cqw;
+}
+.b-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1cqw;
+	padding: 1.1cqw 1.2cqw;
+	--b-fill: color-mix(in srgb, var(--panel-ink) 5%, var(--panel-bg));
+	--b-r: 1.1cqw;
+	font-size: 1.6cqw;
+	color: var(--panel-ink-2);
+}
+.b-row i {
+	flex: none;
+	height: 1.9cqw;
+	border-radius: 99px;
+}
+.b-field {
+	width: 5.5cqw;
+	border-radius: 0.6cqw !important;
+	box-shadow: inset 0 0 0 1px var(--panel-line);
+	background: var(--panel-bg);
+}
+.b-slider {
+	width: 7cqw;
+	height: 0.7cqw !important;
+	background: linear-gradient(90deg, var(--tint) 62%, color-mix(in srgb, var(--panel-ink) 16%, transparent) 62%);
+}
+.b-toggle {
+	position: relative;
+	width: 3.6cqw;
+	background: var(--tint);
+}
+.b-toggle::after {
+	content: '';
+	position: absolute;
+	top: 0.25cqw;
+	right: 0.25cqw;
+	width: 1.4cqw;
+	height: 1.4cqw;
+	border-radius: 50%;
+	background: #fff;
+}
+.b-cta {
+	display: grid;
+	place-items: center;
+	margin-top: auto;
+	padding: 1.3cqw;
+	--b-fill: var(--panel-ink);
+	--b-r: 99px;
+	color: var(--panel-bg);
+	font-weight: 650;
+	font-size: 1.7cqw;
+}
+/* text arrives as a grey bar, then becomes words */
+.b-text {
+	position: relative;
+}
+.b-text::before {
+	content: '';
+	position: absolute;
+	left: 1.6cqw;
+	top: 50%;
+	width: 55%;
+	height: 1cqw;
+	margin-top: -0.5cqw;
+	border-radius: 99px;
+	background: var(--wire);
+	opacity: calc(var(--w) - var(--c));
+}
+.b-head.b-text::before {
+	left: 0;
+}
+
+/* the hands doing the work */
+.cur {
+	position: absolute;
+	z-index: 3;
+	left: 0;
+	top: 0;
+	display: flex;
+	align-items: center;
+	padding: 0.35em 0.7em;
+	border-radius: 0.3em 99px 99px 99px;
+	background: var(--cur, var(--panel-ink));
+	color: #fff;
+	font: 650 1.5cqw / 1 var(--ui-font);
+	white-space: nowrap;
+	pointer-events: none;
+}
+.cur i {
+	position: absolute;
+	left: -0.9cqw;
+	top: -1.1cqw;
+	width: 1.6cqw;
+	height: 1.6cqw;
+	background: var(--cur, var(--panel-ink));
+	clip-path: polygon(0 0, 100% 42%, 46% 54%, 34% 100%);
+}
+.cur-jules {
+	translate: calc(8cqw + var(--w) * 50cqw - var(--g) * 14cqw) calc(12cqh + var(--w) * 46cqh + var(--k) * 12cqh - var(--g) * 22cqh);
+	opacity: clamp(0, calc((1 - var(--g)) * 6), 1);
+}
+.cur-tokens {
+	--cur: #2f6bff;
+	translate: calc(84cqw - var(--k) * 66cqw) calc(22cqh + var(--k) * 50cqh);
+	opacity: clamp(0, calc(var(--k) * (1 - var(--k)) * 14), 1);
+}
+.cur-parts {
+	--cur: #0d9f6e;
+	translate: calc(14cqw + var(--c) * 66cqw) calc(74cqh - var(--c) * 44cqh);
+	opacity: clamp(0, calc(var(--c) * (1 - var(--c)) * 14), 1);
+}
+
+/* the 0 to 1 control */
+.build-bar {
+	display: flex;
+	align-items: center;
+	gap: 1rem;
+	height: 3.4rem;
+	padding-top: 0.6rem;
+	color: var(--ink);
+}
+.build-ver {
+	flex: none;
+	width: 9.5rem;
+	margin: 0;
+	font: 500 0.875rem / 1 var(--ui-font);
+	color: var(--ink-2);
+	white-space: nowrap;
+}
+.build-ver b {
+	display: inline-block;
+	width: 2.4rem;
+	color: var(--ink);
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+.build-bar input {
+	flex: 1;
+	min-width: 0;
+	height: 2rem;
+	margin: 0;
+	accent-color: var(--tint);
+	cursor: grab;
+}
+.build-replay {
+	flex: none;
+	min-height: 2rem;
+	padding: 0 0.9rem;
+	border-radius: var(--seg-radius);
+	background: var(--seg-bg);
+	box-shadow: inset 0 0 0 1.5px var(--seg-border);
+	color: var(--seg-ink);
+	font: var(--ui-weight) 0.8125rem / 1 var(--ui-font);
+}
+
 /* a window with a phone in front of it */
 .duo {
 	position: relative;
@@ -1162,6 +1537,9 @@ button {
 .step-proto > .proto {
 	order: -1;
 }
+.step > .visual-hero {
+	margin-inline: 0;
+}
 .step-hello {
 	padding-top: 1rem;
 	--visual-h: var(--visual-hero-narrow, 19rem);
@@ -1226,8 +1604,8 @@ button {
 		padding-top: var(--hero-top, 2rem);
 		--visual-h: var(--visual-hero, 30rem);
 	}
-	.step-hello .visual {
-		margin-right: calc(var(--pad, 2rem) * -1);
+	.step-hello {
+		grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
 	}
 	.step-hello .facts {
 		grid-column: 1 / -1;
@@ -1668,6 +2046,11 @@ button {
 		height: 3.25rem;
 		padding: 0 1rem;
 	}
+}
+[data-surface='desktop'] .build,
+[data-surface='vision'] .build {
+	--build-bg: rgb(255 255 255 / 0.06);
+	--stage-bg: rgb(255 255 255 / 0.05);
 }
 [data-surface='desktop'] .tile figure {
 	--tile-well: rgb(255 255 255 / 0.04);
