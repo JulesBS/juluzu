@@ -91,3 +91,9 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **How:** One shader hook on every engine material (`drawn()` in `engine3d.ts`): each fragment knows its position along the engine's axis and mixes the CAD look with the real material on either side of the sweep. The edge lines are wiped by the same sweep and switched off afterwards.
 **Over:** Parts arriving as orange wireframes that turned solid one by one.
 **Because:** Jules asked for "a shader on the engine so it starts as a CAD drawing then morphs into proper textures", with a white CAD view of an escalator and its rendered version as the reference. It is also the true order of the work: model first, materials after.
+
+## 2026-12-05 — In the Tokens step, the left bar opens into a token panel and holds in dark mode
+**Chose:** The tool rail widens into a panel that lists the tokens the interface is being built from: six colours with their values, three text styles, the six icons, gap and radius. The values are live: the accent row changes as three accents are tried, the title row as its weight changes, the gap row counts 24 down to 16. Then a Light/Dark switch in the panel is pressed, the whole interface goes dark, and the build holds still for about two and a half seconds while each colour's value flips in turn. It switches back to light, the panel closes into the rail, and the build carries on.
+**How:** The build timeline is no longer a child of the master timeline. `apply()` sets its time from the master's through `buildTime()`, which holds at one moment and then plays a short stretch slowly. During the hold a separate timeline (`dark`) flips the values and keeps the cursors moving from fixed parking spots.
+**Over:** A quick dark-mode flash with a small palette popover (Jules: "the Tokens step needs more realism").
+**Because:** It shows the actual mechanism of a design system: named values, then the same interface re-themed by changing them.

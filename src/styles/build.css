@@ -364,6 +364,152 @@
 	height: 24px;
 }
 
+/* ---------- the token panel: the tool rail, opened up ---------- */
+.n-rail {
+	--tk: 0;
+}
+.n-rail > .n-tool,
+.n-rail > .rail-on {
+	opacity: calc(var(--o, 1) * (1 - var(--tk)));
+}
+.n-rail > .rail-on {
+	opacity: calc(var(--k) * (1 - var(--tk)));
+}
+.tokp {
+	position: absolute;
+	inset: 0;
+	overflow: hidden;
+	padding: 16px 20px;
+	box-sizing: border-box;
+	border-radius: inherit;
+	opacity: var(--tk);
+	color: var(--a-ink);
+	pointer-events: none;
+}
+.tokp > * {
+	--ti: 0;
+	width: 300px;
+	box-sizing: border-box;
+	opacity: var(--ti);
+	translate: calc((1 - var(--ti)) * -10px) 0;
+}
+.tokp h4 {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	margin: 0 0 6px;
+	font: 700 23px / 1.2 var(--font-read);
+}
+.tok-mode {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	color: var(--a-ink2);
+	font: 600 15px / 1 var(--font-read);
+	font-style: normal;
+}
+.tok-mode u {
+	width: 38px;
+	text-decoration: none;
+}
+.tok-mode i {
+	position: relative;
+	width: 44px;
+	height: 26px;
+	border-radius: 99px;
+	background: color-mix(in srgb, var(--accent) calc(var(--dark) * 100%), color-mix(in srgb, var(--a-ink) 18%, transparent));
+}
+.tok-mode i::after {
+	content: '';
+	position: absolute;
+	left: 3px;
+	top: 3px;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: #fff;
+	box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+	translate: calc(var(--dark) * 18px) 0;
+}
+.tokp h5 {
+	margin: 16px 0 4px;
+	color: var(--a-ink2);
+	font: 700 14px / 1.2 var(--font-read);
+}
+.tk {
+	--fl: 0;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	height: 40px;
+	padding: 0 8px;
+	margin-left: -8px;
+	width: 316px !important;
+	border-radius: 9px;
+	background: color-mix(in srgb, var(--accent) calc(var(--fl) * 26%), transparent);
+	font: 600 17px / 1 var(--font-read);
+}
+.tk > i {
+	flex: none;
+	width: 26px;
+	height: 26px;
+	border-radius: 8px;
+	box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--a-ink) 16%, transparent);
+}
+.tk > i.sq {
+	border-radius: 3px;
+	background: repeating-linear-gradient(90deg, var(--accent) 0 3px, transparent 3px 8px);
+	box-shadow: none;
+}
+.tk > i.rd {
+	border-radius: 12px 3px 3px 3px;
+	border: 3px solid var(--accent);
+	border-right-color: transparent;
+	border-bottom-color: transparent;
+	box-shadow: none;
+	box-sizing: border-box;
+}
+.tk > b {
+	margin-left: auto;
+	color: var(--a-ink2);
+	font: 600 15px / 1 ui-monospace, 'SF Mono', Menlo, monospace;
+	font-variant-numeric: tabular-nums;
+}
+.tk .aa {
+	flex: none;
+	width: 26px;
+	font-style: normal;
+	text-align: center;
+}
+.aa-title {
+	font: var(--tw, 400) 22px / 1 var(--font-read);
+	letter-spacing: var(--tl, 0em);
+}
+.aa-body {
+	font: 500 18px / 1 var(--font-read);
+}
+.aa-label {
+	font: 600 15px / 1 var(--font-read);
+}
+.tk-icons {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	height: 48px;
+}
+.tk-icons svg {
+	width: 26px;
+	height: 26px;
+	padding: 7px;
+	border-radius: 10px;
+	background: var(--a-well);
+}
+.tk-icons b {
+	margin-left: auto;
+	color: var(--a-ink2);
+	font: 600 15px / 1 ui-monospace, 'SF Mono', Menlo, monospace;
+}
+
 /* ---------- stage ---------- */
 .n-stage {
 	--r: 24px;
@@ -538,8 +684,9 @@
 	--r: 12px;
 	--fill: var(--a-well);
 	--line: transparent;
-	flex: none;
-	width: 138px;
+	/* they squeeze together while the token panel takes width from the 3D view */
+	flex: 0 1 138px;
+	min-width: 0;
 }
 .n-tile .n-body {
 	position: absolute;
@@ -566,7 +713,7 @@
 	font: 700 12px / 1 var(--font-read);
 }
 .n-add {
-	width: 56px;
+	flex-basis: 56px;
 }
 .n-add .n-body {
 	display: grid;

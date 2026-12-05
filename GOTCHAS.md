@@ -18,3 +18,4 @@
 - When the app's Browser pane is hidden, the page in it runs at about 3 frames a second. Animations look broken and timing tests lie. Show the pane before judging motion or measuring frame rate.
 - In the 3D engine, a helper that is bigger than the camera's view (the bounding box was) gets its edges cut off by the canvas and looks like a rendering bug. Size helpers to what is on screen at that moment.
 - A CSS plane tilted back with `rotateX` and a short `perspective()` shrinks to a thin strip: the far edge is both foreshortened and scaled down. For a floor that reaches a horizon, use a long perspective (2000px) and make the element as tall as its container.
+- In `build.ts`, times in the build script are positions in `tl`, not seconds since the animation started: the master timeline holds and slows `tl` around the dark-mode moment. To add time somewhere, change `buildTime()`; do not shift the literal times.
