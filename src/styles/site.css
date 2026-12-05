@@ -1230,7 +1230,7 @@ button {
 		--visual-h: var(--visual-hero, 30rem);
 	}
 	.step-hello {
-		grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+		grid-template-columns: minmax(0, 42fr) minmax(0, 58fr);
 	}
 	.step-hello .facts {
 		grid-column: 1 / -1;
@@ -1342,14 +1342,14 @@ button {
 		--step-min: min(84svh, 50rem);
 		--hero-min: calc(100svh - var(--bar-h, 4.5rem));
 		--hero-top: 1rem;
-		--visual-hero: min(calc(100svh - 22.5rem), 44rem);
+		--visual-hero: min(calc(100svh - 20.5rem), 46rem);
 		--visual-wide: min(64svh, 36rem);
 	}
 	[data-surface='web'] .plates {
 		--plate-x: -9cqw;
 	}
 	[data-surface='web'] .step-hello {
-		padding-bottom: 7.5rem;
+		padding-bottom: 7rem;
 	}
 	[data-surface='web'] .steps {
 		position: fixed;

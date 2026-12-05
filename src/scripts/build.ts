@@ -25,11 +25,14 @@ function init(build: HTMLElement) {
 	const ver = build.querySelector<HTMLElement>('[data-build-ver]')!;
 	const phase = build.querySelector<HTMLElement>('[data-build-phase]')!;
 	const replay = build.querySelector<HTMLButtonElement>('[data-build-replay]')!;
+	const promptEl = build.querySelector<HTMLElement>('[data-build-prompt]')!;
 	const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 	/* ---------- the cast ---------- */
 	const cast: { id: string; name: string; color: string; ambient?: [number, number, number] }[] = [
 		{ id: 'jules', name: 'Jules', color: '#14151a' },
+		{ id: 'research', name: 'Research', color: '#9c6ade' },
+		{ id: 'flow', name: 'Flows', color: '#12a594' },
 		{ id: 'layout', name: 'Layout', color: '#2f6bff' },
 		{ id: 'structure', name: 'Structure', color: '#7a5cff', ambient: [2.9, 6.2, 5] },
 		{ id: 'grid', name: 'Grid', color: '#0aa5c2', ambient: [3.6, 6.4, 4] },
@@ -99,10 +102,10 @@ function init(build: HTMLElement) {
 		'stage',
 		`<div class="stage-sky"></div><div class="stage-floor"></div>
 		<div class="eng-box"><img src="/work/engine-engine.webp" alt="" /><canvas></canvas>
-		${[['Fan', 24], ['Compressor', 92], ['Turbine', 30]].map(([t, lead]) => `<span class="eng-tag" data-tag="${String(t).toLowerCase()}" style="--lead:${lead}px"><i></i>${t}</span>`).join('')}</div>`,
+		${[['Fan', 24], ['Compressor', 92], ['Turbine', 30]].map(([t, lead]) => `<span class="eng-tag" data-tag="${String(t).toLowerCase()}" style="--lead:${lead}px"><i></i><u>${t}</u></span>`).join('')}</div>`,
 		'3D view',
 	);
-	node('caption', 'caption', '<span class="round">‹</span><p><b>Step 1 of 9</b><u data-typed></u></p><span class="round">›</span>');
+	node('caption', 'caption', '<span class="round" data-go="-1">‹</span><p><b data-step-n>Step 1 of 6</b><u data-typed></u></p><span class="round" data-go="1">›</span>');
 
 	const steps = node('steps', 'steps', null, 'steps');
 	steps.insertAdjacentHTML('afterbegin', '<i class="tile-on"></i>');
@@ -114,7 +117,7 @@ function init(build: HTMLElement) {
 	node('tileAdd', 'tile n-add', '+', '', steps);
 
 	const panel = node('panel', 'panel', null, 'properties');
-	node('phead', 'phead', 'Properties <small>Fan</small>', '', panel);
+	node('phead', 'phead', '<span>Properties</span><small>Fan</small>', '', panel);
 	const field = (a: string, b: string, c: string) => `<span class="ctl-field"><i>${a}</i><i>${b}</i><i>${c}</i></span>`;
 	[
 		['Position', field('0.0', '1.2', '0.0')],
@@ -139,7 +142,7 @@ function init(build: HTMLElement) {
 			['Combustor', '#ff6a2a', '14 nozzles'],
 			['Turbine', '#c19350', '3 stages'],
 		]
-			.map(([n, c, m]) => `<p><i style="--sw:${c}"></i>${n}<b>${m}</b></p>`)
+			.map(([n, c, m]) => `<p><i style="--sw:${c}"></i><span>${n}</span><b>${m}</b></p>`)
 			.join(''),
 		'',
 		panel,
@@ -151,8 +154,36 @@ function init(build: HTMLElement) {
 		over.insertAdjacentHTML('beforeend', html);
 		return over.lastElementChild as HTMLElement;
 	};
-	const note1 = add(`<div class="note" style="--cc:${colorOf.jules}"><i>J</i>Steps are a timeline. Put them at the bottom.</div>`);
-	const note2 = add(`<div class="note" style="--cc:${colorOf.jules}"><i>J</i>The 3D view needs more room.</div>`);
+	// Research: what people said, on sticky notes. Then the flow those notes point to.
+	const stickies = [
+		['Sales reps are not 3D artists', '#ffe066', 'People'],
+		['They demo on a phone, on site', '#ffe066', 'People'],
+		['Engineers only trust the real CAD', '#ffe066', 'People'],
+		['A demo has two minutes', '#ffa8a8', 'Pain'],
+		['Keyframes scare everyone', '#ffa8a8', 'Pain'],
+		['CAD files are enormous', '#ffa8a8', 'Pain'],
+		['Steps, like slides', '#8ce99a', 'Need'],
+		['Share with a link', '#8ce99a', 'Need'],
+		['Same on every device', '#8ce99a', 'Need'],
+	].map(([text, color, group]) => ({ el: add(`<div class="sticky" style="--sw:${color}">${text}</div>`), group }));
+	const heads = ['People', 'Pain', 'Need'].map((h) => add(`<div class="sticky-h">${h}</div>`));
+	const circle = add('<i class="circle"></i>');
+	const flowEl = add('<div class="flow"></div>');
+	const flowNodes = ['Import a model', 'Build the steps', 'Label the parts', 'Present', 'Share a link'].map((label, i) => {
+		flowEl.insertAdjacentHTML('beforeend', `<div class="flow-n" style="--i:${i}"><b>${i + 1}</b><span>${label}</span></div>${i < 4 ? `<i class="flow-a" style="--i:${i}"></i>` : ''}`);
+		return flowEl.querySelectorAll<HTMLElement>('.flow-n')[i];
+	});
+	const flowArrows = [...flowEl.querySelectorAll<HTMLElement>('.flow-a')];
+	flowEl.insertAdjacentHTML('beforeend', '<i class="flow-d"></i>' + ['Phone', 'Headset', 'Desktop'].map((l, i) => `<div class="flow-c" style="--i:${i}">${l}</div>`).join(''));
+	const flowDrop = flowEl.querySelector<HTMLElement>('.flow-d')!;
+	const flowChips = [...flowEl.querySelectorAll<HTMLElement>('.flow-c')];
+	const tray = add(
+		`<div class="pop pop-tray"><small>Component library</small><div>${['Button', 'Toggle', 'Slider', 'Field', 'Tabs', 'Tile', 'Icon', 'Tooltip'].map((c) => `<i>${c}</i>`).join('')}</div></div>`,
+	);
+	const variants = add(
+		'<div class="pop pop-var"><small>Button states</small><div><i>Default</i><i data-v="hover">Hover</i><i data-v="pressed">Pressed</i><i data-v="off">Disabled</i></div></div>',
+	);
+	const marquee = add('<i class="marquee"></i>');
 	const meas1 = add('<div class="meas">24</div>');
 	const meas2 = add('<div class="meas">24</div>');
 	const pal = add(
@@ -160,7 +191,7 @@ function init(build: HTMLElement) {
 	);
 	const typePop = add('<div class="pop pop-type"><small>Title</small><b>Hanken Grotesk 700</b></div>');
 	const tip = add('<div class="tip">Explode<kbd>E</kbd></div>');
-	const toast = add(`<div class="toast"><i>${icon('M5 12.5l4.5 4.5L19 7.5')}</i>v1.0 shipped</div>`);
+	const toast = add(`<div class="toast"><i>${icon('M5 12.5l4.5 4.5L19 7.5')}</i><span>v1.0 shipped</span></div>`);
 	const shine = add('<div class="shine"></div>');
 	const curs: Record<string, HTMLElement> = {};
 	cast.forEach((c) => {
@@ -232,12 +263,25 @@ function init(build: HTMLElement) {
 
 	/* ---------- the timeline and its vocabulary ---------- */
 	const st = { b: 0, a: 0, typed: 0, gap: 24 };
-	const tl = gsap.timeline({ paused: true, onUpdate: apply });
+	// Research and the user flow come first, in their own timeline; `tl` is the build itself.
+	// Times in this file are counted from the first sketch, so the intro runs at negative times.
+	const D = 3.6;
+	const intro = gsap.timeline({ paused: true });
+	const tl = gsap.timeline({ paused: true });
+	const master = gsap.timeline({ paused: true, onUpdate: apply });
 	const way: Record<string, Way[]> = Object.fromEntries(cast.map((c) => [c.id, []]));
 	const at = (c: string, t: number, x: number, y: number, ease?: string) => way[c].push({ t, x, y, ease });
 
 	Object.values(nodes).forEach((n) => gsap.set(n, { '--o': 0, '--k': 0, '--c': 0, '--s': 0, '--g': 0 }));
 	gsap.set(art, { '--ak': 0, '--ao': 0, '--rk': 1, '--dark': 0, '--cols': 0, '--accent': 'rgb(120,126,140)' });
+
+	// Words are typed, never dropped in whole. Each entry is typed from its start time, a letter at a time.
+	const LETTER = 0.032;
+	const words: { el: Element; text: string; t0: number; n: number }[] = [];
+	const type = (el: Element | null, t0: number) => {
+		if (!el) return;
+		words.push({ el, text: el.textContent ?? '', t0, n: -1 });
+	};
 
 	const sel = (id: string, c: string, t0: number, t1: number) => {
 		tl.set(nodes[id], { '--sc': colorOf[c], '--s': 1 }, t0).set(nodes[id], { '--s': 0 }, t1);
@@ -294,11 +338,68 @@ function init(build: HTMLElement) {
 		tl.to(el, { opacity: 1, scale: 1, duration: 0.2, ease: 'back.out(2)' }, t0).to(el, { opacity: 0, scale: 0.9, duration: 0.18 }, t1);
 	};
 
+	// A random number source that gives the same numbers every time, so the chaos is repeatable.
+	const prng = (seed: number) => () => {
+		seed |= 0;
+		seed = (seed + 0x6d2b79f5) | 0;
+		let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+		x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+		return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+	};
+
 	/* ---------- the script ---------- */
 
+	// -3.6  Research. What people said goes on the wall, then gets sorted.
+	const scatter = prng(3);
+	const cols: Record<string, number> = { People: 250, Pain: 690, Need: 1130 };
+	const rows: Record<string, number> = { People: 0, Pain: 0, Need: 0 };
+	stickies.forEach((n, i) => {
+		const x0 = 120 + scatter() * 1180;
+		const y0 = 150 + scatter() * 560;
+		const r0 = (scatter() - 0.5) * 16;
+		const t = 0.15 + i * 0.1;
+		gsap.set(n.el, { x: x0, y: y0, rotation: r0, scale: 0.4 });
+		intro.to(n.el, { opacity: 1, scale: 1, duration: 0.26, ease: 'back.out(2.2)' }, t);
+		type(n.el, t - D + 0.1);
+		at(i % 2 ? 'jules' : 'research', t - D, x0 + 110, y0 + 60);
+		const y1 = 300 + rows[n.group]++ * 150;
+		intro.to(n.el, { x: cols[n.group], y: y1, rotation: (scatter() - 0.5) * 3, duration: 0.5, ease: 'power3.inOut' }, 1.25 + i * 0.03);
+		if (i % 3 === 0) at('research', 1.3 + i * 0.05 - D, cols[n.group] + 100, y1 + 50);
+		intro.to(n.el, { opacity: 0, scale: 0.7, duration: 0.2 }, 2.1 + i * 0.02);
+	});
+	heads.forEach((h, i) => {
+		gsap.set(h, { x: [250, 690, 1130][i], y: 236 });
+		intro.to(h, { opacity: 1, duration: 0.2 }, 1.3 + i * 0.08).to(h, { opacity: 0, duration: 0.2 }, 2.1);
+		type(h, 1.3 + i * 0.08 - D);
+	});
+	// Jules circles the one that decides the product.
+	gsap.set(circle, { x: 1118, y: 288 });
+	intro.to(circle, { opacity: 1, duration: 0.01 }, 1.78).fromTo(circle, { '--draw': 0 }, { '--draw': 1, duration: 0.32, ease: 'power2.inOut' }, 1.78).to(circle, { opacity: 0, duration: 0.15 }, 2.1);
+	at('jules', 1.78 - D, 1130, 300);
+	at('jules', 2.08 - D, 1330, 400, 'power2.inOut');
+
+	// -1.4  The flow those notes point to, from import to share.
+	gsap.set(flowEl, { x: 0, y: 0, scale: 1, transformOrigin: '0 0' });
+	flowNodes.forEach((n, i) => {
+		const t = 2.2 + i * 0.17;
+		intro.fromTo(n, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.24, ease: 'back.out(2)' }, t);
+		type(n.querySelector('span'), t - D + 0.08);
+		at('flow', t - D, 96 + i * 292 + 120, 448 + 40);
+		if (flowArrows[i]) intro.fromTo(flowArrows[i], { scaleX: 0 }, { scaleX: 1, duration: 0.14, ease: 'power2.out' }, t + 0.12);
+	});
+	intro.fromTo(flowDrop, { scaleY: 0 }, { scaleY: 1, duration: 0.14 }, 3.0);
+	flowChips.forEach((c, i) => {
+		intro.fromTo(c, { opacity: 0, y: -14 }, { opacity: 1, y: 0, duration: 0.2, ease: 'back.out(2)' }, 3.08 + i * 0.07);
+		type(c, 3.1 + i * 0.07 - D);
+	});
+	at('jules', 3.0 - D, 1090, 560);
+	at('jules', 3.3 - D, 1250, 610);
+	// It stays pinned in the corner while the screen is sketched, the way a designer keeps the flow in sight.
+	tl.to(flowEl, { x: 1150, y: -96, scale: 0.26, duration: 0.5, ease: 'power3.inOut' }, 0.1).to(flowEl, { opacity: 0, duration: 0.3 }, 3.55);
+
 	// 0.0  A blank canvas, and Jules.
-	at('jules', 0.05, 520, 420);
-	click('jules', 0.5, 300, 250);
+	at('jules', 0.25, 520, 420);
+	click('jules', 0.55, 300, 250);
 	tl.to(art, { '--ao': 1, duration: 0.4 }, 0.2);
 
 	// 0.7  Sketch. Four boxes, drawn fast and a bit crooked.
@@ -309,8 +410,7 @@ function init(build: HTMLElement) {
 	tl.to(art, { '--cols': 1, duration: 0.3 }, 2.2);
 
 	// 2.4  Jules disagrees with his own sketch, and it all gets moved.
-	show(note1, 2.25, 3.3, 420, 150);
-	at('jules', 2.3, 410, 146);
+	at('jules', 2.3, 700, 180);
 	move('jules', 'steps', L2.steps, 2.85, 0.7);
 	move('layout', 'panel', L2.panel, 2.7, 0.75);
 	move('structure', 'stage', L2.stage, 3.05, 0.65);
@@ -359,6 +459,7 @@ function init(build: HTMLElement) {
 	visit('tokens', 'logo', 6.0, 0.25);
 	// type
 	content('title', 5.35);
+	type(nodes.title.querySelector('span'), 5.35);
 	show(typePop, 5.45, 6.2, 100, 96);
 	visit('type', 'title', 5.5, 0.6);
 	tl.to(nodes.title, { '--tw': 700, '--tl': '-0.025em', duration: 0.3 }, 5.7);
@@ -380,8 +481,36 @@ function init(build: HTMLElement) {
 	at('theme', 6.75, 700, 500);
 	click('theme', 6.98, 1500, 54);
 
-	// 6.7  Components. Icons, thumbnails, controls, words.
+	// 6.7  Components. Pieces fly out of the library and land where they belong.
+	show(tray, 6.72, 8.1, 150, 250);
+	const fly = (id: string, t: number, slot: number) => {
+		const g = add('<i class="ghost"></i>');
+		const r = rectOf(id);
+		const sx = 150 + 16 + (slot % 2) * 112 + 50;
+		const sy = 250 + 46 + Math.floor(slot / 2) * 50 + 20;
+		gsap.set(g, { x: sx, y: sy, width: 100, height: 40 });
+		tl.set(g, { opacity: 1 }, t - 0.24)
+			.to(g, { x: r[0], y: r[1], width: r[2], height: r[3], duration: 0.24, ease: 'power3.in' }, t - 0.24)
+			.to(g, { opacity: 0, duration: 0.12 }, t);
+	};
+	(
+		[
+			['tabs', 6.85, 4],
+			['share', 6.95, 0],
+			['tool1', 7.04, 6],
+			['tool4', 7.31, 6],
+			['tile0', 7.15, 5],
+			['tile3', 7.42, 5],
+			['row0', 7.39, 3],
+			['row2', 7.57, 2],
+			['row3', 7.66, 1],
+			['cta', 8.02, 0],
+			['caption', 7.95, 7],
+		] as [string, number, number][]
+	).forEach(([id, t, slot]) => fly(id, t, slot));
 	['logo', 'tabs', 'share'].forEach((id, i) => content(id, 6.75 + i * 0.1));
+	nodes.tabs.querySelectorAll('span').forEach((sp, i) => type(sp, 6.85 + i * 0.12));
+	type(nodes.share.querySelector('.n-body'), 6.95);
 	visit('components', 'tabs', 6.8, 0.3);
 	visit('components', 'share', 7.0, 0.25);
 	for (let i = 0; i < 6; i++) {
@@ -398,6 +527,9 @@ function init(build: HTMLElement) {
 	['phead', 'row0', 'row1', 'row2', 'row3', 'row4', 'swatch', 'list', 'cta'].forEach((id, i) => {
 		content(id, 7.3 + i * 0.09);
 		visit('forms', id, 7.28 + i * 0.09, 0.12, [0.7, 0.5]);
+		if (id === 'list') nodes.list.querySelectorAll('p span').forEach((sp, k) => type(sp, 7.32 + i * 0.09 + k * 0.1));
+		else if (id === 'cta') type(nodes.cta.querySelector('.n-body'), 7.32 + i * 0.09);
+		else if (id !== 'swatch') type(nodes[id].querySelector('.n-body > span'), 7.32 + i * 0.09);
 	});
 	content('caption', 7.95);
 	visit('copy', 'caption', 7.9, 0.4);
@@ -436,28 +568,34 @@ function init(build: HTMLElement) {
 		const r = rectOf('cta');
 		click('forms', 8.6, r[0] + r[2] / 2, r[1] + 26);
 		tl.to(nodes.cta, { scale: 0.93, duration: 0.09 }, 8.6).to(nodes.cta, { scale: 1, duration: 0.25, ease: 'back.out(3)' }, 8.7);
+		show(variants, 8.5, 9.15, r[0] - 150, r[1] - 150);
+	}
+	{
+		// QA drags a selection across every step at once.
+		const r = L3.steps;
+		gsap.set(marquee, { x: r[0] + 4, y: r[1] + 2, width: 0, height: 0 });
+		tl.set(marquee, { opacity: 1 }, 9.45)
+			.to(marquee, { width: 920, height: 106, duration: 0.3, ease: 'power2.out' }, 9.45)
+			.to(marquee, { opacity: 0, duration: 0.15 }, 9.95);
+		at('qa', 9.45, r[0] + 4, r[1] + 2);
+		at('qa', 9.75, r[0] + 924, r[1] + 108, 'power2.out');
+		for (let i = 0; i < 6; i++) sel(`tile${i}`, 'qa', 9.5 + i * 0.04, 9.95);
 	}
 
+	tl.to(nodes.row2, { '--val': 0, duration: 0.3, ease: 'power2.inOut' }, 9.0);
+
 	// 8.4  One more layout change: the panel gives width back to the 3D view.
-	show(note2, 8.35, 9.3, 760, 380);
-	at('jules', 8.42, 752, 376);
+	at('jules', 8.42, 1120, 420);
 	move('layout', 'panel', L3.panel, 8.75, 0.55, [0, 0.45]);
 	(['stage', 'steps', 'caption'] as const).forEach((id) => follow(id, L3[id], 8.75, 0.55));
 	sel('stage', 'jules', 8.75, 9.4);
 	const typed = 'Air is pulled in by the fan.';
-	tl.to(st, { typed: typed.length, duration: 0.6, ease: 'none' }, 8.85);
+	tl.to(st, { typed: typed.length, duration: typed.length * LETTER, ease: 'none' }, 8.85);
 	visit('copy', 'caption', 8.85, 0.65, [0.72, 0.5]);
 
 	// 9.2  The engine. Real 3D: parts arrive as blueprint lines, then turn solid.
 	tl.to(st, { b: 1, duration: 2.55, ease: 'none' }, 9.25);
 	// a seeded wander inside the 3D view for the 3D crowd
-	const prng = (seed: number) => () => {
-		seed |= 0;
-		seed = (seed + 0x6d2b79f5) | 0;
-		let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-		x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
-		return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
-	};
 	const rnd = prng(7);
 	(['model', 'rig', 'light', 'motion'] as const).forEach((c, k) => {
 		for (let t = 9.2 + k * 0.12; t < 11.75; t += 0.38 + rnd() * 0.25) {
@@ -471,7 +609,10 @@ function init(build: HTMLElement) {
 		tl.to(nodes[`tile${i}`], { '--img': 1, duration: 0.3 }, 10.7 + i * 0.12);
 		visit('motion', `tile${i}`, 10.68 + i * 0.12, 0.14);
 	}
-	view.querySelectorAll<HTMLElement>('.eng-tag').forEach((tag, i) => tl.to(tag, { '--tg': 1, duration: 0.3, ease: 'back.out(2)' }, 11.45 + i * 0.1));
+	view.querySelectorAll<HTMLElement>('.eng-tag').forEach((tag, i) => {
+		tl.to(tag, { '--tg': 1, duration: 0.3, ease: 'back.out(2)' }, 11.45 + i * 0.1);
+		type(tag.querySelector('u'), 11.5 + i * 0.1);
+	});
 
 	// 11.6  It runs. Everyone lets go.
 	tl.to(st, { a: 1, duration: 1.3, ease: 'power2.in' }, 11.55);
@@ -479,12 +620,26 @@ function init(build: HTMLElement) {
 	click('jules', SHIP - 0.05, 1500, 54);
 	tl.to(nodes.share, { scale: 0.92, duration: 0.08 }, SHIP - 0.05).to(nodes.share, { scale: 1, duration: 0.25, ease: 'back.out(3)' }, SHIP + 0.05);
 	gsap.set(toast, { y: 26 });
+	type(toast.querySelector('span'), SHIP + 0.2);
 	tl.to(toast, { opacity: 1, y: 0, duration: 0.3, ease: 'back.out(2)' }, SHIP + 0.1).to(toast, { opacity: 0, y: -12, duration: 0.25 }, 12.95);
 	gsap.set(shine, { '--sx': '-120%' });
 	tl.to(shine, { opacity: 1, duration: 0.1 }, SHIP + 0.1)
 		.to(shine, { '--sx': '420%', duration: 0.85, ease: 'power2.inOut' }, SHIP + 0.1)
 		.to(shine, { opacity: 0, duration: 0.15 }, SHIP + 0.9);
-	const END = 13.2;
+	const burst = prng(11);
+	for (let i = 0; i < 34; i++) {
+		const c = cast[1 + (i % (cast.length - 1))].color;
+		const dot = add(`<i class="confetti" style="--sw:${c}"></i>`);
+		const a = Math.PI * (0.1 + burst() * 0.8);
+		const far = 160 + burst() * 420;
+		gsap.set(dot, { x: 1500, y: 54, rotation: burst() * 360 });
+		tl.set(dot, { opacity: 1 }, SHIP)
+			.to(dot, { x: 1500 - Math.cos(a) * far * 1.5, duration: 1.0, ease: 'power2.out' }, SHIP)
+			.to(dot, { y: 54 + Math.sin(a) * far, rotation: '+=220', duration: 1.0, ease: 'power1.in' }, SHIP)
+			.to(dot, { opacity: 0, duration: 0.25 }, SHIP + 0.8);
+	}
+	tl.call(() => engine?.pulse(), [], SHIP);
+	const END = 14;
 	tl.set({}, {}, END);
 
 	/* ---------- cursors: turn the visits into paths, and fill the gaps with wandering ---------- */
@@ -510,13 +665,14 @@ function init(build: HTMLElement) {
 		return side === 0 ? [-80, along * H] : side === 1 ? [W + 60, along * H] : side === 2 ? [along * W, -70] : [along * W, H + 50];
 	};
 	const joins: number[] = [];
+	const moves = gsap.timeline({ paused: true });
 	cast.forEach((c) => {
 		const el = curs[c.id];
 		const pts = way[c.id].sort((a, b) => a.t - b.t);
 		if (!pts.length) return;
 		const path: Way[] = [];
-		const [ex, ey] = c.id === 'jules' ? [-60, 300] : edge();
-		const tIn = Math.max(0, pts[0].t - 0.5);
+		const [ex, ey] = c.id === 'jules' ? [-60, 420] : edge();
+		const tIn = Math.max(-D, pts[0].t - 0.5);
 		path.push({ t: tIn, x: ex, y: ey });
 		pts.forEach((p) => {
 			const prev = path[path.length - 1];
@@ -536,7 +692,7 @@ function init(build: HTMLElement) {
 		});
 		// leave when the work ships (or shortly after the last visit, for those who finish early)
 		const lastT = path[path.length - 1].t;
-		const tOut = c.id === 'jules' ? SHIP + 0.5 : Math.min(SHIP + 0.1 + wander() * 0.45, Math.max(lastT + 0.9, SHIP - 3));
+		const tOut = c.id === 'jules' ? SHIP + 0.5 : c.id === 'research' || c.id === 'flow' ? lastT + 0.5 : Math.min(SHIP + 0.1 + wander() * 0.45, Math.max(lastT + 0.9, SHIP - 3));
 		for (let t = lastT + 0.45; t < tOut - 0.2; t += 0.45) {
 			const prev = path[path.length - 1];
 			path.push({
@@ -549,13 +705,13 @@ function init(build: HTMLElement) {
 		path.push({ t: Math.max(tOut, lastT + 0.3), x: ox, y: oy, ease: 'power2.in' });
 
 		gsap.set(el, { x: path[0].x, y: path[0].y });
-		tl.to(el, { opacity: 1, duration: 0.12 }, tIn);
+		moves.to(el, { opacity: 1, duration: 0.12 }, tIn + D);
 		for (let i = 1; i < path.length; i++) {
 			const d = path[i].t - path[i - 1].t;
-			if (d < 0.02) tl.set(el, { x: path[i].x, y: path[i].y }, path[i].t);
-			else tl.to(el, { x: path[i].x, y: path[i].y, duration: d, ease: path[i].ease ?? 'power2.inOut' }, path[i - 1].t);
+			if (d < 0.02) moves.set(el, { x: path[i].x, y: path[i].y }, path[i].t + D);
+			else moves.to(el, { x: path[i].x, y: path[i].y, duration: d, ease: path[i].ease ?? 'power2.inOut' }, path[i - 1].t + D);
 		}
-		tl.to(el, { opacity: 0, duration: 0.15 }, path[path.length - 1].t - 0.1);
+		moves.to(el, { opacity: 0, duration: 0.15 }, path[path.length - 1].t - 0.1 + D);
 		joins.push(tIn);
 	});
 	joins.sort((a, b) => a - b);
@@ -564,8 +720,12 @@ function init(build: HTMLElement) {
 	});
 	tl.to(avatars.querySelector('b'), { '--avn': 1, duration: 0.2 }, 5.2);
 
+	master.add(intro.paused(false), 0).add(tl.paused(false), D).add(moves.paused(false), 0);
+
 	/* ---------- what changes every frame ---------- */
 	const phases: [number, string][] = [
+		[-1.5, 'Research'],
+		[0.1, 'User flow'],
 		[0.7, 'Blank canvas'],
 		[2.25, 'Sketch'],
 		[4.6, 'Layout'],
@@ -589,7 +749,25 @@ function init(build: HTMLElement) {
 		[SHIP, 0.9],
 		[99, 1],
 	];
+	// What Jules asks for. The crowd of agents is his to direct.
+	const prompts: [number, string][] = [
+		[-D + 0.1, 'Who presents in 3D, and where do they get stuck?'],
+		[-1.5, 'Map the flow, from import to share.'],
+		[0.2, 'Sketch a 3D presentation editor.'],
+		[2.25, 'Steps are a timeline. Put them at the bottom.'],
+		[4.55, 'Apply the tokens. Try three accents.'],
+		[6.15, 'Check dark mode.'],
+		[6.72, 'Real components now.'],
+		[7.8, 'Press everything.'],
+		[8.36, 'The 3D view needs more room.'],
+		[9.2, 'Build the engine.'],
+		[11.5, 'Start it.'],
+		[SHIP - 0.3, 'Ship it.'],
+		[SHIP + 0.55, 'It works. Try the steps, or drag the engine.'],
+	];
+
 	const typedEl = view.querySelector<HTMLElement>('[data-typed]')!;
+	const stepEl = view.querySelector<HTMLElement>('[data-step-n]')!;
 	const badge = nodes.title.querySelector<HTMLElement>('em')!;
 	const canvas = view.querySelector<HTMLCanvasElement>('canvas')!;
 	const countEl = avatars.querySelector<HTMLElement>('b')!;
@@ -599,12 +777,21 @@ function init(build: HTMLElement) {
 	let visible = false;
 
 	function apply() {
-		const t = tl.time();
+		const t = master.time() - D;
 		ver.textContent = `v${versions.find(([end]) => t < end)![1].toFixed(1)}`;
 		phase.textContent = phases.find(([end]) => t < end)![1];
-		if (!dragging) range.value = String(tl.progress());
-		typedEl.textContent = typed.slice(0, Math.round(st.typed));
+		if (!dragging) range.value = String(master.progress());
+		setLive(master.progress() >= 1);
+		if (!live.on) typedEl.textContent = typed.slice(0, Math.round(st.typed));
 		badge.textContent = t >= SHIP ? 'v1.0' : 'Draft';
+		let said = '';
+		for (const [at0, text] of prompts) if (t >= at0) said = text.slice(0, Math.max(1, Math.round((t - at0) / LETTER)));
+		for (const w of words) {
+			const n = Math.min(w.text.length, Math.max(0, Math.round((t - w.t0) / LETTER)));
+			if (n !== w.n) w.el.textContent = w.text.slice(0, (w.n = n));
+		}
+		if (live.on) said = prompts[prompts.length - 1][1];
+		if (promptEl.textContent !== said) promptEl.textContent = said;
 		const g = String(Math.round(st.gap));
 		if (meas1.textContent !== g) meas1.textContent = meas2.textContent = g;
 		const n = joins.filter((j) => j <= t).length;
@@ -616,10 +803,99 @@ function init(build: HTMLElement) {
 		if (engine) {
 			engine.setBuild(st.b);
 			engine.setAlive(calm ? 0 : st.a);
-			engine.setRunning(visible && !calm && st.b > 0);
+			engine.setRunning(visible && st.b > 0);
 		} else art.style.setProperty('--poster', String(st.b));
 		canvas.style.pointerEvents = t >= SHIP ? 'auto' : 'none';
 	}
+
+	/* ---------- once it has shipped, it works ---------- */
+	// The six steps of the presentation the product was built to give.
+	const STEPS = [
+		{ cap: 'Air is pulled in by the fan.', explode: 0, yaw: 0, pitch: 0 },
+		{ cap: 'Most of it goes around the core. That is the thrust.', explode: 0, yaw: 0.5, pitch: -0.04 },
+		{ cap: 'The rest is squeezed by eight compressor stages.', explode: 0.42, yaw: -0.2, pitch: 0.08 },
+		{ cap: 'Fuel burns in the combustor.', explode: 0.6, yaw: -0.55, pitch: 0.06 },
+		{ cap: 'The hot gas spins the turbine, which drives the fan.', explode: 0.6, yaw: -1.0, pitch: 0.04 },
+		{ cap: 'Every part, taken apart.', explode: 1, yaw: -0.1, pitch: 0.16 },
+	];
+	const live = { on: false, step: 0, explode: 0, air: true, labels: true };
+	const swatches = [...nodes.swatch.querySelectorAll<HTMLElement>('i')];
+
+	function showLive() {
+		steps.style.setProperty('--tile', String(live.step));
+		nodes.row2.style.setProperty('--val', live.explode.toFixed(3));
+		nodes.row3.style.setProperty('--tog', live.air ? '1' : '0');
+		nodes.row4.style.setProperty('--tog', live.labels ? '1' : '0');
+		art.style.setProperty('--lb', live.labels && live.explode < 0.2 ? '1' : '0');
+		stepEl.textContent = `Step ${live.step + 1} of ${STEPS.length}`;
+		typedEl.textContent = STEPS[live.step].cap;
+		engine?.setExplode(live.explode);
+		engine?.setAir(live.air);
+	}
+	function goStep(i: number) {
+		live.step = (i + STEPS.length) % STEPS.length;
+		live.explode = STEPS[live.step].explode;
+		engine?.setView(STEPS[live.step].yaw, STEPS[live.step].pitch);
+		showLive();
+	}
+	function setLive(on: boolean) {
+		if (on === live.on) return;
+		live.on = on;
+		build.toggleAttribute('data-live', on);
+		if (on) return;
+		// Back in the timeline: put everything the visitor changed back the way the timeline expects it.
+		Object.assign(live, { step: 0, explode: 0, air: true, labels: true });
+		art.style.removeProperty('--lb');
+		stepEl.textContent = `Step 1 of ${STEPS.length}`;
+		swatches.forEach((sw, i) => sw.toggleAttribute('data-on', i === 1));
+		engine?.setExplode(0);
+		engine?.setView(0, 0);
+		engine?.setAir(true);
+		engine?.setPaint('#f3f4f6');
+	}
+	swatches.forEach((sw, i) => sw.toggleAttribute('data-on', i === 1));
+
+	art.addEventListener('click', (e) => {
+		if (!live.on) return;
+		const el = e.target as HTMLElement;
+		const tile = el.closest<HTMLElement>('.n-tile');
+		if (tile) {
+			const i = [...steps.querySelectorAll('.n-tile')].indexOf(tile);
+			return goStep(i < STEPS.length ? i : live.step + 1);
+		}
+		const go = el.closest<HTMLElement>('[data-go]');
+		if (go) return goStep(live.step + Number(go.dataset.go));
+		if (el.closest('.n-pcta')) return goStep(live.step + 1);
+		const sw = el.closest<HTMLElement>('.n-pswatch i');
+		if (sw) {
+			swatches.forEach((x) => x.toggleAttribute('data-on', x === sw));
+			return engine?.setPaint(getComputedStyle(sw).getPropertyValue('--sw').trim());
+		}
+		if (el.closest('.n-prow') === nodes.row3) live.air = !live.air;
+		else if (el.closest('.n-prow') === nodes.row4) live.labels = !live.labels;
+		else return;
+		showLive();
+	});
+	// The Explode slider really pulls the engine apart.
+	const slider = nodes.row2.querySelector<HTMLElement>('.ctl-slider')!;
+	const slide = (e: PointerEvent) => {
+		const r = slider.getBoundingClientRect();
+		live.explode = Math.min(1, Math.max(0, (e.clientX - r.left) / r.width));
+		showLive();
+	};
+	nodes.row2.addEventListener('pointerdown', (e) => {
+		if (!live.on) return;
+		nodes.row2.setPointerCapture(e.pointerId);
+		slide(e);
+		const stop = () => {
+			nodes.row2.removeEventListener('pointermove', slide);
+			nodes.row2.removeEventListener('pointerup', stop);
+			nodes.row2.removeEventListener('pointercancel', stop);
+		};
+		nodes.row2.addEventListener('pointermove', slide);
+		nodes.row2.addEventListener('pointerup', stop);
+		nodes.row2.addEventListener('pointercancel', stop);
+	});
 
 	/* ---------- size, 3D, controls ---------- */
 	const tags = [...view.querySelectorAll<HTMLElement>('.eng-tag')];
@@ -633,6 +909,7 @@ function init(build: HTMLElement) {
 	import('./engine3d')
 		.then(({ createEngine }) => {
 			engine = createEngine(canvas);
+			engine.setCalm(calm);
 			engine.resize(STAGE_W, STAGE_H, scale);
 			engine.onFrame((labels) => {
 				labels.forEach((l) => {
@@ -642,11 +919,6 @@ function init(build: HTMLElement) {
 			});
 			art.style.setProperty('--poster', '0');
 			apply();
-			// one frame, so the labels are placed even when nothing is moving
-			if (calm) {
-				engine.setRunning(true);
-				requestAnimationFrame(() => engine!.setRunning(false));
-			}
 		})
 		.catch(() => {
 			// No WebGL: the still render of the engine stands in.
@@ -656,22 +928,23 @@ function init(build: HTMLElement) {
 	range.addEventListener('pointerdown', () => (dragging = true));
 	window.addEventListener('pointerup', () => (dragging = false));
 	range.addEventListener('input', () => {
-		tl.pause().progress(Number(range.value));
+		master.pause().progress(Number(range.value));
 	});
-	replay.addEventListener('click', () => tl.restart());
+	replay.addEventListener('click', () => master.restart());
 
 	build.setAttribute('data-ready', '');
 	if (calm) {
-		tl.progress(1);
+		visible = true;
+		master.progress(1);
 	} else {
-		tl.progress(0);
+		master.progress(0);
 		let started = false;
 		new IntersectionObserver(
 			([entry]) => {
 				visible = entry.isIntersecting;
 				if (visible && !started) {
 					started = true;
-					tl.play(0);
+					master.play(0);
 				}
 				apply();
 			},

@@ -24,6 +24,8 @@
 - The three project steps have one picture each. The children's hospital and Snapchat work have none; Jules may have images.
 - Hero build: frame rate measured at 60 fps in the desktop browser pane only. Check on a real phone and in Safari; if it is slow there, lower the air particle count and the canvas pixel ratio in `engine3d.ts`.
 - Hero build: Three.js adds about 170 KB (compressed) to the page, loaded on demand. Acceptable for now; revisit if the page needs to be lighter.
-- Hero build ideas not done: the engine's own Explode slider and Air flow toggle in the panel could really drive the 3D once it has shipped; it could end by splitting into iPhone, Vision Pro and desktop versions.
+- Hero build ideas not done: tabs and tools in the finished product do nothing yet; it could end by splitting into iPhone, Vision Pro and desktop versions.
 - The 3D engine is procedural and simplified (fan, two compressors, combustor, turbine, casing, cowl). A real model from Jules would look better.
 - `site.css` still holds styles for the old flat engine picture (`.engine`, `.eng-*`), now unused. Remove them.
+- Hero build: the sticky notes, the user flow and the six step captions are invented by Claude to look plausible for a 3D presentation tool. Jules to replace them with real research findings and his real flow if he wants them to be true.
+- Hero build is about eighteen seconds long. If people leave before the engine, shorten the research and layout phases first.

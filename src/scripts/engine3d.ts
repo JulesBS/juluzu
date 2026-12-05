@@ -12,6 +12,16 @@ export type EngineLabel = { id: string; x: number; y: number; visible: boolean }
 export type Engine = {
 	setBuild(v: number): void;
 	setAlive(v: number): void;
+	/** 0 to 1: pull the finished engine apart along its shaft. */
+	setExplode(v: number): void;
+	/** Where to look from: turn (radians, 0 is the usual three-quarter view) and tilt. */
+	setView(yaw: number, pitch: number): void;
+	setAir(on: boolean): void;
+	setPaint(color: string): void;
+	/** Reduced motion: no sway, no bob. It only moves when the visitor moves it. */
+	setCalm(on: boolean): void;
+	/** A flash of light, for the moment it ships. */
+	pulse(): void;
 	resize(cssWidth: number, cssHeight: number, scale: number): void;
 	setRunning(on: boolean): void;
 	onFrame(cb: (labels: EngineLabel[]) => void): void;
@@ -21,6 +31,7 @@ export type Engine = {
 type Part = {
 	group: THREE.Group;
 	off: THREE.Vector3;
+	ex: THREE.Vector3; // where it sits in the exploded view
 	spin: number; // extra turn (radians) it unwinds while arriving
 	mats: THREE.Material[];
 	lines: THREE.LineBasicMaterial[];
@@ -78,8 +89,8 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	const parts: Part[] = [];
 	const spinners: { obj: THREE.Object3D; speed: number }[] = [];
 
-	function part(off: [number, number, number], spin = 0): Part {
-		const p: Part = { group: new THREE.Group(), off: new THREE.Vector3(...off), spin, mats: [], lines: [] };
+	function part(off: [number, number, number], ex: [number, number, number], spin = 0): Part {
+		const p: Part = { group: new THREE.Group(), off: new THREE.Vector3(...off), ex: new THREE.Vector3(...ex).multiplyScalar(0.8), spin, mats: [], lines: [] };
 		engine.add(p.group);
 		parts.push(p);
 		return p;
@@ -144,14 +155,14 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	/* ---------- the parts, in the order they arrive ---------- */
 
 	// 1. Shaft
-	const shaft = part([0, 0, 0]);
+	const shaft = part([0, 0, 0], [0, 0, 0]);
 	const shaftGeo = new THREE.CylinderGeometry(0.085, 0.085, 5.2, 24);
 	shaftGeo.rotateZ(-Math.PI / 2);
 	shaftGeo.translate(0.35, 0, 0);
 	add(shaft, shaftGeo, M.steel());
 
 	// 2. Turbine (hot end)
-	const turbine = part([3.4, 0, 0], Math.PI);
+	const turbine = part([3.4, 0, 0], [1.55, 0, 0], Math.PI);
 	const turbineSpin = new THREE.Group();
 	turbine.group.add(turbineSpin);
 	const tm = M.bronze();
@@ -167,7 +178,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	spinners.push({ obj: turbineSpin, speed: 1 });
 
 	// 3. Combustor
-	const combustor = part([0, 2.6, 0]);
+	const combustor = part([0, 2.6, 0], [0.8, 0, 0]);
 	const hot = M.hot();
 	add(
 		combustor,
@@ -194,7 +205,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	}
 
 	// 4. High-pressure compressor
-	const hpc = part([0, -2.6, 0], -Math.PI);
+	const hpc = part([0, -2.6, 0], [0.1, 0, 0], -Math.PI);
 	const hpcSpin = new THREE.Group();
 	hpc.group.add(hpcSpin);
 	const hm = M.titanium();
@@ -208,7 +219,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	spinners.push({ obj: hpcSpin, speed: 1 });
 
 	// 5. Low-pressure compressor
-	const lpc = part([0, 2.8, 0], Math.PI);
+	const lpc = part([0, 2.8, 0], [-0.6, 0, 0], Math.PI);
 	const lpcSpin = new THREE.Group();
 	lpc.group.add(lpcSpin);
 	const lm2 = M.titanium();
@@ -221,7 +232,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	spinners.push({ obj: lpcSpin, speed: 0.45 });
 
 	// 6. Core casing, cut open toward the viewer
-	const casing = part([0, 0, -3.4]);
+	const casing = part([0, 0, -3.4], [0.3, 1.7, -1.0]);
 	add(
 		casing,
 		lathe(
@@ -241,7 +252,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	);
 
 	// 7. Pipes and gearbox on the casing
-	const pipes = part([0, 1.6, -2.6]);
+	const pipes = part([0, 1.6, -2.6], [0.3, 2.3, -1.3]);
 	const pm = M.copper();
 	const pipePaths: [number, number, number][][] = [
 		[
@@ -273,7 +284,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	add(pipes, box, M.steel());
 
 	// 8. Exhaust nozzle and tail cone
-	const exhaust = part([3.8, 0, 0]);
+	const exhaust = part([3.8, 0, 0], [2.6, 0, 0]);
 	add(
 		exhaust,
 		lathe(
@@ -302,7 +313,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	);
 
 	// 9. Fan
-	const fan = part([-3.6, 0, 0], -Math.PI * 1.5);
+	const fan = part([-3.6, 0, 0], [-1.7, 0, 0], -Math.PI * 1.5);
 	const fanSpin = new THREE.Group();
 	fan.group.add(fanSpin);
 	add(fan, disc(0.46, 0.34, -1.82), M.dark(), fanSpin);
@@ -310,7 +321,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	spinners.push({ obj: fanSpin, speed: 0.45 });
 
 	// 10. Spinner cone
-	const spinner = part([-5, 0, 0], Math.PI * 2);
+	const spinner = part([-5, 0, 0], [-2.6, 0, 0], Math.PI * 2);
 	const coneSpin = new THREE.Group();
 	spinner.group.add(coneSpin);
 	add(
@@ -334,7 +345,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	spinners.push({ obj: coneSpin, speed: 0.45 });
 
 	// 11. Guide vanes behind the fan
-	const vanes = part([0, -3.2, 0]);
+	const vanes = part([0, -3.2, 0], [-1.05, 0, 0]);
 	const vm = M.steel();
 	const vaneGeo = new THREE.BoxGeometry(0.42, 0.62, 0.03);
 	vaneGeo.rotateY(0.25);
@@ -349,7 +360,8 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	vanes.mats.push(vm);
 
 	// 12. Nacelle: the white cowl, with its dark liner, cut open toward the viewer
-	const cowl = part([0, 3.8, 0]);
+	const paint = M.paint();
+	const cowl = part([0, 3.8, 0], [-0.2, 1.5, -1.6]);
 	add(
 		cowl,
 		lathe(
@@ -366,7 +378,40 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 			Math.PI * 0.9,
 			96,
 		),
-		M.paint(),
+		paint,
+	);
+	const lip = new THREE.MeshStandardMaterial({ color: 0xdfe3ea, roughness: 0.16, metalness: 1, side: THREE.DoubleSide });
+	add(
+		cowl,
+		lathe(
+			[
+				[1.555, -2.7],
+				[1.57, -2.8],
+				[1.64, -2.86],
+				[1.72, -2.82],
+				[1.75, -2.74],
+			],
+			Math.PI * 0.9,
+			96,
+		),
+		lip,
+		cowl.group,
+		false,
+	);
+	const stripe = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(accent), roughness: 0.35, clearcoat: 0.6, side: THREE.DoubleSide });
+	add(
+		cowl,
+		lathe(
+			[
+				[1.955, -2.12],
+				[1.988, -1.9],
+			],
+			Math.PI * 0.9,
+			96,
+		),
+		stripe,
+		cowl.group,
+		false,
 	);
 	add(
 		cowl,
@@ -386,6 +431,62 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 
 	parts.forEach((p) => p.mats.forEach((m) => (m.transparent = true)));
 
+	/* ---------- speed: a blur over the fan, heat behind the nozzle ---------- */
+	const streak = document.createElement('canvas');
+	streak.width = streak.height = 256;
+	const kctx = streak.getContext('2d')!;
+	kctx.translate(128, 128);
+	for (let i = 0; i < 240; i++) {
+		const a = Math.random() * Math.PI * 2;
+		const r = 34 + Math.random() * 92;
+		kctx.strokeStyle = `rgba(${Math.random() > 0.5 ? '255,255,255' : '120,128,140'},${0.05 + Math.random() * 0.16})`;
+		kctx.lineWidth = 1 + Math.random() * 2.5;
+		kctx.beginPath();
+		kctx.arc(0, 0, r, a, a + 0.5 + Math.random() * 1.4);
+		kctx.stroke();
+	}
+	const blurMat = new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(streak), transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+	const blur = new THREE.Mesh(new THREE.CircleGeometry(1.5, 64), blurMat);
+	blur.rotation.y = -Math.PI / 2;
+	blur.position.x = -1.95;
+	fanSpin.add(blur);
+
+	const heatTex = document.createElement('canvas');
+	heatTex.width = heatTex.height = 128;
+	const hctx = heatTex.getContext('2d')!;
+	const hg = hctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+	hg.addColorStop(0, 'rgba(255,170,90,0.95)');
+	hg.addColorStop(0.35, 'rgba(255,110,40,0.45)');
+	hg.addColorStop(1, 'rgba(255,90,20,0)');
+	hctx.fillStyle = hg;
+	hctx.fillRect(0, 0, 128, 128);
+	const heatMat = new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(heatTex), transparent: true, opacity: 0, depthWrite: false });
+	const heat = new THREE.Sprite(heatMat);
+	heat.position.set(3.25, 0, 0);
+	heat.scale.set(2.6, 2.0, 1);
+	exhaust.group.add(heat);
+
+	// The bounding box a 3D tool shows while something is being placed.
+	const boxMat = new THREE.LineBasicMaterial({ color: 0x2f6bff, transparent: true, opacity: 0 });
+	const bbox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(7.0, 4.2, 4.2)), boxMat);
+	bbox.position.set(0.5, 0, 0);
+	engine.add(bbox);
+	const axes = new THREE.Group();
+	(
+		[
+			[0xe03131, [1, 0, 0]],
+			[0x2fb170, [0, 1, 0]],
+			[0x2f6bff, [0, 0, 1]],
+		] as [number, [number, number, number]][]
+	).forEach(([color, dir]) => {
+		const arrow = new THREE.ArrowHelper(new THREE.Vector3(...dir), new THREE.Vector3(0, 0, 0), 0.9, color, 0.22, 0.12);
+		(arrow.line.material as THREE.LineBasicMaterial).transparent = true;
+		(arrow.cone.material as THREE.MeshBasicMaterial).transparent = true;
+		axes.add(arrow);
+	});
+	axes.position.set(-3.0, -2.1, 2.1);
+	engine.add(axes);
+
 	/* ---------- air ---------- */
 	const AIR = 900;
 	const airPos = new Float32Array(AIR * 3);
@@ -400,6 +501,8 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	}
 	const airGeo = new THREE.BufferGeometry();
 	airGeo.setAttribute('position', new THREE.BufferAttribute(airPos, 3));
+	const airCol = new Float32Array(AIR * 3);
+	airGeo.setAttribute('color', new THREE.BufferAttribute(airCol, 3));
 	const dot = document.createElement('canvas');
 	dot.width = dot.height = 64;
 	const dctx = dot.getContext('2d')!;
@@ -410,7 +513,8 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	dctx.fillStyle = grad;
 	dctx.fillRect(0, 0, 64, 64);
 	const airMat = new THREE.PointsMaterial({
-		color: 0x1f8fff,
+		color: 0xffffff,
+		vertexColors: true,
 		size: 0.15,
 		map: new THREE.CanvasTexture(dot),
 		transparent: true,
@@ -447,6 +551,13 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	/* ---------- state ---------- */
 	let build = 0;
 	let alive = 0;
+	let explode = 0; // eased toward explodeTo
+	let explodeTo = 0;
+	let airOn = 1; // eased toward airTo
+	let airTo = 1;
+	let flash = 0;
+	let calm = false;
+	const view = { yaw: 0, pitch: 0, yawTo: 0, pitchTo: 0 };
 	let running = false;
 	let raf = 0;
 	let last = 0;
@@ -465,7 +576,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 			const t = clamp((build - start) / SPAN);
 			const e = t <= 0 ? 0 : backOut(t);
 			p.group.visible = t > 0;
-			p.group.position.copy(p.off).multiplyScalar(1 - e);
+			p.group.position.copy(p.off).multiplyScalar(1 - e).addScaledVector(p.ex, explode);
 			p.group.rotation.x = p.spin * (1 - smooth(0, 1, t));
 			const s = 0.7 + 0.3 * smooth(0, 0.6, t);
 			p.group.scale.setScalar(i === 0 ? 1 : s);
@@ -479,6 +590,14 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 			p.lines.forEach((l) => (l.opacity = wire * 0.9));
 		});
 		shadowMat.opacity = smooth(0.1, 0.9, build) * 0.4;
+		const placing = smooth(0, 0.08, build) * (1 - smooth(0.82, 0.98, build));
+		boxMat.opacity = placing * 0.55;
+		axes.visible = placing > 0.02;
+		axes.children.forEach((a) => {
+			const arrow = a as THREE.ArrowHelper;
+			(arrow.line.material as THREE.LineBasicMaterial).opacity = placing;
+			(arrow.cone.material as THREE.MeshBasicMaterial).opacity = placing;
+		});
 	}
 
 	function frame(now: number) {
@@ -487,14 +606,29 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		last = now;
 		clock += dt;
 
+		// ease toward what was asked for
+		const k = 1 - Math.pow(0.001, dt);
+		if (Math.abs(explodeTo - explode) > 0.0005) {
+			explode += (explodeTo - explode) * Math.min(1, k * 0.9);
+			pose();
+		}
+		airOn += (airTo - airOn) * Math.min(1, k);
+		view.yaw += (view.yawTo - view.yaw) * Math.min(1, k * 0.7);
+		view.pitch += (view.pitchTo - view.pitch) * Math.min(1, k * 0.7);
+		flash *= Math.pow(0.02, dt);
+		key.intensity = 2.2 + flash * 5;
+		renderer.toneMappingExposure = 1.05 + flash * 0.5;
+
 		// spin
 		const w = alive * alive * 9;
+		blurMat.opacity = alive * alive * 0.5;
+		heatMat.opacity = alive * (0.5 + Math.sin(clock * 17) * 0.06) * (1 - explode * 0.7);
 		spinners.forEach((s) => (s.obj.rotation.x -= dt * w * s.speed));
 		hot.emissiveIntensity = alive * (0.5 + Math.sin(clock * 23) * 0.12 + Math.sin(clock * 7.3) * 0.1);
 
 		// air
-		airMat.opacity = alive * 0.95;
-		if (alive > 0.01) {
+		airMat.opacity = alive * 0.95 * airOn * (1 - explode * 0.85);
+		if (alive > 0.01 && airOn > 0.01) {
 			for (let i = 0; i < AIR; i++) {
 				const r = airSeed[i * 4];
 				const a = airSeed[i * 4 + 1];
@@ -506,8 +640,14 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 				airPos[i * 3] = x;
 				airPos[i * 3 + 1] = Math.sin(swirlA) * rr;
 				airPos[i * 3 + 2] = Math.cos(swirlA) * rr;
+				// cold air is blue; what has been through the combustor comes out orange
+				const burnt = r < 1 ? smooth(0.9, 1.7, x) : 0;
+				airCol[i * 3] = 0.12 + burnt * 0.88;
+				airCol[i * 3 + 1] = 0.56 - burnt * 0.14;
+				airCol[i * 3 + 2] = 1 - burnt * 0.85;
 			}
 			airGeo.attributes.position.needsUpdate = true;
+			airGeo.attributes.color.needsUpdate = true;
 		}
 
 		// turn: a slow sway, plus whatever the visitor dragged
@@ -520,9 +660,13 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 			drag.pitch *= 0.985;
 		}
 		drag.pitch = clamp(drag.pitch, -0.5, 0.6);
+		// While it is being built the whole thing turns, like a part on a turntable, and settles facing you.
 		const settle = smooth(0, 1, build);
-		rig.rotation.y = 0.66 - (1 - settle) * 0.5 + Math.sin(clock * 0.35) * 0.1 + drag.yaw;
-		rig.rotation.x = 0.1 + Math.sin(clock * 0.27) * 0.03 + drag.pitch;
+		const turn = (1 - settle) * (1 - settle) * -2.4;
+		rig.rotation.y = 0.66 + turn + view.yaw + Math.sin(clock * 0.35) * (calm ? 0 : 0.1) * (1 - explode) + drag.yaw;
+		rig.rotation.x = 0.1 + (1 - settle) * 0.22 + view.pitch + Math.sin(clock * 0.27) * (calm ? 0 : 0.03) + drag.pitch;
+		// pulled apart, it is longer than the view: step back
+		rig.scale.setScalar((0.86 + 0.14 * settle) / (1 + explode * 0.62));
 		rig.position.y = Math.sin(clock * 0.9) * 0.04 * alive;
 
 		renderer.render(scene, camera);
@@ -575,6 +719,33 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		setAlive(v) {
 			alive = clamp(v);
 		},
+		setExplode(v) {
+			explodeTo = clamp(v);
+			if (!running) {
+				explode = explodeTo;
+				pose();
+				renderer.render(scene, camera);
+			}
+		},
+		setView(yaw, pitch) {
+			view.yawTo = yaw;
+			view.pitchTo = pitch;
+			// a new view starts from where the visitor left it, not from a stale drag
+			drag.vy = drag.vp = 0;
+		},
+		setAir(on) {
+			airTo = on ? 1 : 0;
+		},
+		setPaint(color) {
+			paint.color.set(color);
+			if (!running) renderer.render(scene, camera);
+		},
+		setCalm(on) {
+			calm = on;
+		},
+		pulse() {
+			flash = 1;
+		},
 		resize(w, h, scale) {
 			cssW = w;
 			cssH = h;
@@ -590,7 +761,11 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 			if (on) {
 				last = performance.now();
 				raf = requestAnimationFrame(frame);
-			} else if (raf) cancelAnimationFrame(raf);
+			} else {
+				if (raf) cancelAnimationFrame(raf);
+				// leave the canvas showing the current state, not the last frame of the loop
+				renderer.render(scene, camera);
+			}
 		},
 		onFrame(cb) {
 			frameCb = cb;

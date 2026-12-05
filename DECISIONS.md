@@ -59,8 +59,14 @@
 **Over:** Version A told as product features (Jules: "looks like a website to sell Jig"); version B opening on a prototype; a page of leftover artefacts ("weak").
 **Because:** These are Jules's answers, on 2026-12-05, to "what should a founder remember" and "what would you bring up in an interview".
 
-## 2026-12-05 — The hero is a product that builds itself from 0 to 1, with a real 3D engine
-**Chose:** The first screen shows a 3D editor being built in about thirteen seconds by nineteen labelled cursors (Jules and a crowd of agents): sketch boxes, a rearrangement with guides and a column grid, tokens (corners, three accents tried, type, spacing 24 to 16, a dark-mode check), components, states (toggle, slider, tabs, tool, tooltip, button), one more layout change, then a jet engine assembling in real 3D and starting to run. Two comments from Jules explain the two layout changes. A counter runs v0.0 to v1.0; a slider scrubs it; Replay runs it again; once shipped, the engine can be turned by dragging.
-**How:** One GSAP timeline on a fixed 1600 x 1000 artboard scaled to fit (`src/scripts/build.ts`, `src/styles/build.css`). The engine is Three.js, built from code with no model file, loaded on demand (`src/scripts/engine3d.ts`). It plays on load, never on scroll. Reduced motion shows the finished state with the engine still.
-**Over:** A first, quieter version with three cursors and the flat engine render (Jules: "It needs way more WOW", "chaotic cursors", "real 3D", "states and layouts change", "guides boxes").
-**Because:** It is the pitch shown instead of told: zero to one, design judgement (the comments), and directing many agents.
+## 2026-12-05 — The hero is a product that builds itself from 0 to 1, and then works
+**Chose:** The first screen shows a product being made in about eighteen seconds, start to finish:
+1. Research: sticky notes land on a wall, get sorted into People, Pain and Need, and Jules circles the one that decides the product.
+2. User flow: five steps from import to share, with a branch for phone, headset and desktop. It stays pinned in the corner while the screen is sketched.
+3. Sketch, layout, tokens, components, states: twenty-one labelled cursors (Jules and a crowd of agents) draw boxes, move them with guides and a column grid, try three accents, check dark mode, pull components out of a library, press every control, and change the layout once more.
+4. 3D: a jet engine assembles on a turntable, as blueprint lines that turn solid, then starts: the fan blurs, the exhaust glows, air goes in blue and comes out orange.
+5. Shipped: a burst in the agents' colours, and from then on the product works. The six steps change the view and pull the engine apart, the Explode slider and Air flow and Labels toggles are live, the swatches repaint the cowl, and the engine can be dragged.
+Under the picture, one line shows what Jules is asking for at each moment ("Steps are a timeline. Put them at the bottom."), so the crowd reads as his to direct. Every word in it is typed letter by letter (Jules's instruction). A counter runs v0.0 to v1.0, a slider scrubs it, Replay runs it again.
+**How:** GSAP timelines on a fixed 1600 x 1000 artboard scaled to fit (`src/scripts/build.ts`, `src/styles/build.css`). The engine is Three.js, built from code with no model file, loaded on demand (`src/scripts/engine3d.ts`). It plays on load, never on scroll. Reduced motion shows the finished, working product with the engine still.
+**Over:** A quieter version with three cursors and a flat render ("way more WOW", "chaotic cursors", "real 3D", "states and layouts change", "guides boxes"); then a version without research, flow or a working ending ("Push it further", "add the UX research steps maybe with a UX Flow").
+**Because:** It is the pitch shown instead of told: zero to one, the judgement calls, and one designer directing many agents.
