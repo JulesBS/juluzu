@@ -38,12 +38,13 @@ const facts = [
 ];
 
 // Brands Jules worked closely with at JigSpace. Names only: no project details.
-// A brand without a logo file in src/logos is set as text.
+// A logo is an inline SVG from src/logos, or a one-colour image in public/logos used as a mask.
+// A brand with neither is set as text.
 const clients = [
 	{ name: 'Apple', logo: appleLogo, h: 1.25 },
 	{ name: 'Audi', logo: audiLogo, h: 0.95 },
 	{ name: 'Medtronic', logo: medtronicLogo, h: 0.8 },
-	{ name: 'Sauber', logo: '', h: 1 },
+	{ name: 'Alfa Romeo Sauber F1 Team', logo: '', mask: '/logos/sauber.webp', ratio: 2.306, h: 2.1 },
 	{ name: 'St. Jude Children’s Research Hospital', logo: stjudeLogo, h: 1.5 },
 ];
 
@@ -255,7 +256,13 @@ const tokens = [
 						{
 							clients.map((c) => (
 								<li style={`--h:${c.h}`}>
-									{c.logo ? <Fragment set:html={c.logo} /> : <span aria-hidden="true">{c.name}</span>}
+									{c.logo ? (
+										<Fragment set:html={c.logo} />
+									) : c.mask ? (
+										<i class="mask" style={`--src:url(${c.mask});--ratio:${c.ratio}`} />
+									) : (
+										<span aria-hidden="true">{c.name}</span>
+									)}
 									<span class="sr">{c.name}</span>
 								</li>
 							))

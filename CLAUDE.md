@@ -37,7 +37,7 @@ There are no tests and no deploy command. `main` deploys nowhere.
 - `DECISIONS.md` — why things are the way they are. Read before changing an existing approach.
 - `BACKLOG.md` — deferred work. Read when picking up something new.
 - `src/pages/index.astro` — the whole site: step content, markup, the client list and the contact links (empty values hide a link).
-- `src/logos/` — client logos as single-colour SVGs, inlined into the page. A client without a file is set as text.
+- `src/logos/` — client logos as single-colour SVGs, inlined into the page. `public/logos/` holds logos that only exist as bitmaps, used as a CSS mask. A client with neither is set as text.
 - `src/styles/tokens.css` — one set of token names, four sets of values (one per surface). `src/styles/site.css` — components and one layout per surface, written only against tokens.
 - `src/scripts/player.ts` — watches which step is on screen, drives the scroll-linked pictures, switches surface, fills the token panel from the live page.
 - `public/work/` — images of Jules's JigSpace work, exported from his local asset library. `public/` is served as-is.

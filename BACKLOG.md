@@ -9,7 +9,7 @@
 - Contact: the last step shows Jules's Gmail address. Swap it for an address at juluzu.com once the domain is set up.
 - Copy was drafted by Claude from Jules's CV. Jules to check every claim and the wording: "iPhone 12 launch in 2020", "seven platforms", the nine skills in "More than screens" (especially marketing, pitch decks, merch and Lottie), "hired and mentored two designers", and "open to roles, remote from Osaka".
 - Claims held back until Jules confirms them: "three Apple keynotes", "Apple Design Award" (see DECISIONS.md).
-- Client row: Sauber is set as text. Its F1 team no longer has an official site (it became Audi in 2026) and the only file in Jules's library is the Alfa Romeo era lockup. Jules to supply the logo he wants, and any other brands to add. Showing the logos at all is his call under his JigSpace permission.
+- Client row: the Sauber logo is the Alfa Romeo Sauber F1 Team lockup from Jules's library, as a bitmap mask. A vector file would be sharper. Jules to name any other brands to add. Showing the logos at all is his call under his JigSpace permission.
 - Images in `public/work/` come from Jules's JigSpace asset library under his written permission (scope not seen). Jules to confirm each is fine in a public repo, and that his own photo is the one he wants.
 - Case-study content: source material is in Jules's private Life Directory (Drive); nothing personal crosses into this public repo without his say-so.
 - Reduced-motion mode (engine stays whole, layers stay lifted, no surface morph, buttons jump instead of gliding) is written but has not been tested with the system setting on.

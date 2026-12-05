@@ -4,7 +4,7 @@
 
 phase: building
 focus: the home page is now a normal scrolling page (no smoothing, no pinning) in eight steps, with a facts row, a "Worked closely with" client row and a nine-tile skills section. Checked in the browser at desktop and phone widths on all four surfaces; type-check and build pass.
-next: Jules reviews the scroll feel, the new story and claims, and supplies a Sauber logo file; then case study pages and hosting
+next: Jules reviews the scroll feel, the new story and claims; then case study pages and hosting
 blocked: nothing
 
 ## In flight

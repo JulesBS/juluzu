@@ -45,7 +45,7 @@
 **Because:** The repo is public. Add them once Jules gives the exact wording.
 
 ## 2026-12-05 — Client logos: names only, from files Jules already has
-**Chose:** A "Worked closely with" row: Apple, Audi, Medtronic, Sauber, St. Jude, in one colour, with no project details (Jules's instruction). Apple and Medtronic use the partner-logo files from his JigSpace library, Audi's rings are drawn, St. Jude's logo was taken from stjude.org with his go-ahead (2026-12-05) and reduced to one colour, and Sauber is set as text until he supplies a file.
+**Chose:** A "Worked closely with" row: Apple, Audi, Medtronic, Sauber, St. Jude, in one colour, with no project details (Jules's instruction). Apple and Medtronic use the partner-logo files from his JigSpace library, Audi's rings are drawn, St. Jude's logo was taken from stjude.org with his go-ahead (2026-12-05) and reduced to one colour, and Sauber uses the Alfa Romeo Sauber F1 Team lockup from his library (his choice, since the team has no official site any more), turned into a one-colour mask in `public/logos/`.
 **Over:** Fetching logo files from the web; describing the projects.
 **Because:** Jules asked for the logos and for no detail. Nothing was downloaded without his say-so, and only from the brand's own site.
 

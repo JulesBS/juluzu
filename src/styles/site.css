@@ -306,6 +306,14 @@ button {
 	height: calc(var(--logo-h, 1.75rem) * var(--h));
 	width: auto;
 }
+.clients .mask {
+	display: block;
+	height: calc(var(--logo-h, 1.75rem) * var(--h));
+	aspect-ratio: var(--ratio);
+	background: currentColor;
+	-webkit-mask: var(--src) center / contain no-repeat;
+	mask: var(--src) center / contain no-repeat;
+}
 .clients li > span:first-child {
 	font: 700 calc(var(--logo-h, 1.75rem) * 0.82) / 1 var(--title-font);
 	letter-spacing: -0.03em;
