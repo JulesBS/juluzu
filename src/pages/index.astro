@@ -24,7 +24,7 @@ const contact = {
 const steps = [
 	{ id: 'hello', name: 'Hello' },
 	{ id: 'system', name: 'Design system' },
-	{ id: 'moments', name: 'Big moments' },
+	{ id: 'partners', name: 'Partner work' },
 	{ id: 'vision', name: 'Vision Pro' },
 	{ id: 'range', name: 'What I do' },
 	{ id: 'how', name: 'How I work' },
@@ -48,6 +48,33 @@ const clients = [
 	{ name: 'Snap Inc.', logo: snapLogo, h: 1.05 },
 	{ name: 'Alfa Romeo Sauber F1 Team', logo: '', mask: '/logos/sauber.webp', ratio: 2.306, h: 2.1 },
 	{ name: 'St. Jude Children’s Research Hospital', logo: stjudeLogo, h: 1.5 },
+];
+
+// One-off work made with a single partner. Kept short on purpose: the logo does the talking.
+const partners = [
+	{
+		name: 'Alfa Romeo Sauber F1 Team',
+		logo: '',
+		mask: '/logos/sauber.webp',
+		ratio: 2.306,
+		h: 2.3,
+		title: 'A Formula 1 car launch',
+		text: 'Built for the day the team showed its new car.',
+	},
+	{
+		name: 'Snap Inc.',
+		logo: snapLogo,
+		h: 1.15,
+		title: 'Snapchat’s XR launch',
+		text: '3D guides, inside the Snapchat camera.',
+	},
+	{
+		name: 'St. Jude Children’s Research Hospital',
+		logo: stjudeLogo,
+		h: 1.9,
+		title: 'CT scans in Vision Pro',
+		text: 'Interactive tools to analyse a scan and explain it to the patient.',
+	},
 ];
 
 const range = [
@@ -201,7 +228,7 @@ const protos = [
 						<h1>I take products from zero to one.</h1>
 						<p>
 							I’m Jules Bertron, a design lead in Osaka. For nine years I owned the design of JigSpace, a 3D presentation app,
-							properly: every platform, the design system, the team, and the one-off work for the big days. Apple showed it in
+							properly: every platform, the design system, the team, and the one-off work for partners. Apple showed it in
 							two keynotes and it was nominated for an Apple Design Award.
 						</p>
 						<p class="try">
@@ -316,14 +343,13 @@ const protos = [
 					</div>
 				</section>
 
-				<!-- Step 3: one-off features for big days. -->
-				<section class="step" id="moments" data-step>
+				<!-- Step 3: one-off work made with a single partner. -->
+				<section class="step" id="partners" data-step>
 					<div class="text">
-						<h2>When the day is big, I design the one-off.</h2>
+						<h2>When a partner needs something new, I design the one-off.</h2>
 						<p>
-							Some features exist for one day and have to be right on it: an F1 car launch, a scan viewer for a children’s
-							hospital, Snapchat’s XR launch. Each meant new technology, a fixed date, and a partner with its own brand to
-							protect.
+							Some work is made with one partner, under their brand and to their date. Each of these meant new technology,
+							with someone else’s name on it.
 						</p>
 						<p>I designed them alongside the product, on time, without breaking it.</p>
 					</div>
@@ -335,21 +361,20 @@ const protos = [
 							</div>
 						</div>
 					</div>
-					<div class="proof proof-snap">
-						<figure>
-							<img
-								src="/work/snap-lens.webp"
-								alt="Four phone screens: the Snapchat camera scans a microwave, offers a choice of guides, then shows the microwave in AR with its first step."
-								width="1800"
-								height="770"
-								loading="lazy"
-							/>
-						</figure>
-						<div class="proof-body">
-							<h3>Snapchat</h3>
-							<p>Point the Snapchat camera at an object and a 3D guide to it opens in AR.</p>
-						</div>
-					</div>
+					<ul class="partners">
+						{
+							partners.map((x) => (
+								<li class="tile">
+									<div class="partner-logo" style={`--h:${x.h}`}>
+										{x.logo ? <Fragment set:html={x.logo} /> : <i class="mask" style={`--src:url(${x.mask});--ratio:${x.ratio}`} />}
+										<span class="sr">{x.name}</span>
+									</div>
+									<h3>{x.title}</h3>
+									<p>{x.text}</p>
+								</li>
+							))
+						}
+					</ul>
 				</section>
 
 				<!-- Step 4: Vision Pro and its remote. -->

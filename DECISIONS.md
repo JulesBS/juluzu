@@ -118,3 +118,8 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Over:** One picture per step and claims in text only ("sounds like I didn't do that much"). For the gestures: the GIF exports (small, black on white, wrong on dark surfaces). For the children's hospital: a drawn picture of scan slices, tried and dropped because it read as something else and would have stood in for real work.
 **Because:** The claim "I invented gestures" lands when the gestures are on the page, moving, in his own drawing. The Lottie files are vector and take the text colour of each surface.
 
+## 2026-12-05 — "Big moments" becomes "Partner work", told by logo
+**Chose:** Step 3 is one-off work made with a single partner: the F1 car picture, then three cards, each with the partner's mark, what it was and one line (Sauber F1 car launch, Snapchat's XR launch, CT scans in Vision Pro for St. Jude). Jules confirmed the hospital is St. Jude.
+**Over:** "When the day is big", which did not fit the hospital work (Jules: "that wasn't a big timely event, feel like we need to reorganise the story a bit here"). And showing the 2021 Snapchat Lens screens (Jules: "not that spectacular anymore so we need to either spin the story ... or just stay vague and use their logo to flex").
+**Because:** What the three have in common is the partner, not a date. A logo and one true line say more than a dated screenshot.
+

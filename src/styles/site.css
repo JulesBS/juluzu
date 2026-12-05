@@ -517,6 +517,42 @@ button {
 	color: var(--ink);
 }
 
+/* partner work: the partner's mark, what it was, one line */
+.partners {
+	display: grid;
+	gap: var(--tile-gap, 0.75rem);
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	--tile-pad: 1.1rem;
+	--tile-title: 1rem;
+	--tile-text: 0.875rem;
+}
+.partners .tile {
+	grid-column: auto;
+	justify-content: flex-start;
+}
+.partner-logo {
+	display: flex;
+	align-items: center;
+	height: 3.25rem;
+	margin-bottom: 0.9rem;
+	color: var(--panel-ink);
+}
+.partner-logo svg {
+	display: block;
+	height: calc(1.4rem * var(--h));
+	width: auto;
+}
+.partner-logo .mask {
+	display: block;
+	height: calc(1.4rem * var(--h));
+	aspect-ratio: var(--ratio);
+	background: currentColor;
+	-webkit-mask: var(--src) center / contain no-repeat;
+	mask: var(--src) center / contain no-repeat;
+}
+
 /* more proof under a step: a panel with a picture and what it shows */
 .proof {
 	display: grid;
@@ -1346,12 +1382,17 @@ button {
 	.step-protos {
 		grid-template-columns: minmax(0, 1fr);
 	}
+	.partners {
+		grid-column: 1 / -1;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		--tile-pad: var(--tile-pad-wide, 1.4rem);
+		--tile-gap: var(--tile-gap-wide, 1rem);
+		--tile-title: var(--tile-title-wide, 1.125rem);
+		--tile-text: var(--tile-text-wide, 0.9375rem);
+	}
 	.proof {
 		grid-column: 1 / -1;
 		align-items: center;
-	}
-	.proof-snap {
-		grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
 	}
 	.proof-gestures {
 		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
