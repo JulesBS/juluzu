@@ -28,6 +28,7 @@ const steps = [
 	{ id: 'partners', name: 'Partner work' },
 	{ id: 'vision', name: 'Vision Pro' },
 	{ id: 'range', name: 'What I do' },
+	{ id: 'mistakes', name: 'Mistakes' },
 	{ id: 'how', name: 'How I work' },
 	{ id: 'next', name: 'Next step' },
 ];
@@ -132,6 +133,42 @@ const range = [
 		id: 'team',
 		title: 'Leading a team',
 		text: 'Hired and mentored two designers. Set up critiques and developer handoff.',
+	},
+];
+
+// The mistakes, in the order of the build at the top of the page: each one is filed under the
+// stage of the hero animation it belongs to. DRAFTS: Claude wrote these from what the files and
+// Jules's pitch suggest, at his request, for him to correct (see BACKLOG.md).
+const mistakes = [
+	{
+		stage: 'Research',
+		title: 'I designed the first editor for people like me.',
+		broke: 'It had keyframes and a timeline, because that is how I think about 3D. The people who needed it sell machines for a living, and most gave up before their first animation.',
+		now: 'I put the roughest version in front of someone who is not a designer before I draw the second one. The editor became steps, like slides.',
+	},
+	{
+		stage: 'Layout',
+		title: 'I made every platform look the same.',
+		broke: 'iPhone, desktop and web shared one layout. It was consistent on my screen and slightly wrong on everyone else’s device.',
+		now: 'One set of tokens and one behaviour, inside the shell each platform expects. This page is built the same way.',
+	},
+	{
+		stage: 'Tokens',
+		title: 'I built the first design system for designers.',
+		broke: 'The Figma libraries were tidy, and their names matched nothing in the code. Every handoff was a translation, and translations drift.',
+		now: 'One name per thing, agreed with the engineers, the same in Figma, Swift, Unity and CSS. It is also what lets AI agents build from it.',
+	},
+	{
+		stage: 'States',
+		title: 'I handed over pictures.',
+		broke: 'The mock-ups showed the happy path. The awkward states were decided late, in QA, by whoever happened to find them.',
+		now: 'I write the behaviour as rules, build a prototype that runs, and ask someone to break both before anything is built.',
+	},
+	{
+		stage: '3D',
+		title: 'I designed gestures only I could do.',
+		broke: 'By launch my hands knew every Vision Pro gesture. A guest in a two-minute demo knew none, and the presenter could only watch.',
+		now: 'The app teaches one gesture at a time, and the presenter holds a remote. A first-timer never has to learn anything.',
 	},
 ];
 
@@ -494,28 +531,28 @@ const protos = [
 							</div>
 						</div>
 					</div>
-					<a class="process" href="/work/remote">
+					<a class="process" href="/work/vision-pro">
 						<ol>
 							<li>
-								<img src="/work/remote/flow.webp" alt="" width="986" height="776" loading="lazy" />
-								<span>The map</span>
+								<img src="/work/vision/hand.webp" alt="" width="1400" height="1026" loading="lazy" />
+								<span>My own hands</span>
 							</li>
 							<li>
-								<img src="/work/remote/first.webp" alt="" width="910" height="980" loading="lazy" />
-								<span>Five boxes</span>
+								<img src="/work/vision-pinch.webp" alt="" width="1800" height="802" loading="lazy" />
+								<span>In the headset</span>
 							</li>
 							<li>
-								<img src="/work/remote/wires.webp" alt="" width="2762" height="2920" loading="lazy" />
-								<span>Every state</span>
+								<img src="/work/vision/remote-map.webp" alt="" width="986" height="776" loading="lazy" />
+								<span>Where it broke</span>
 							</li>
 							<li>
-								<img src="/work/remote/hand.webp" alt="" width="1600" height="1200" loading="lazy" />
-								<span>Shipped</span>
+								<img src="/work/vision/remote-hand.webp" alt="" width="1600" height="1200" loading="lazy" />
+								<span>The remote</span>
 							</li>
 						</ol>
 						<p>
-							<b>How the remote was designed</b>
-							<span>From a hand-drawn map to the App Store, with the working files. Read the case study.</span>
+							<b>How the gestures were invented</b>
+							<span>From photos of my own hands to a remote for the presenter. Read the case study.</span>
 						</p>
 					</a>
 					<div class="proof proof-gestures">
@@ -603,7 +640,35 @@ const protos = [
 					</p>
 				</section>
 
-				<!-- Step 6: how I work, with prototypes as proof. -->
+				<!-- Step 6: the mistakes. The pitch promises them; this is where they are. -->
+				<section class="step step-mistakes" id="mistakes" data-step>
+					<div class="text">
+						<h2>The mistakes, in the order I made them.</h2>
+						<p>
+							Nine years on one product means I was still there when each decision came back. These five cost the most. Each
+							is filed under the stage of the build at the top of this page where it went wrong.
+						</p>
+					</div>
+					<ol class="mistakes">
+						{
+							mistakes.map((m) => (
+								<li>
+									<span class="mistake-stage">{m.stage}</span>
+									<div class="mistake-what">
+										<h3>{m.title}</h3>
+										<p>{m.broke}</p>
+									</div>
+									<p class="mistake-now">
+										<b>What I do now</b>
+										{m.now}
+									</p>
+								</li>
+							))
+						}
+					</ol>
+				</section>
+
+				<!-- Step 7: how I work, with prototypes as proof. -->
 				<section class="step step-how" id="how" data-step>
 					<div class="text">
 						<h2>How I work.</h2>
@@ -639,7 +704,7 @@ const protos = [
 					</ul>
 				</section>
 
-				<!-- Step 7: Jules. -->
+				<!-- Step 8: Jules. -->
 				<section class="step" id="next" data-step>
 					<div class="text">
 						<h2>Next step: talk.</h2>

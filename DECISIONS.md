@@ -138,3 +138,13 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Over:** Showing finished output only: the tokens panel, the Buttons sheet, the Workshop screen (Jules: "It's not very interesting. Aurelien style is better, shows his creative process etc instead of just the generated buttons"). Also over a case study in the usual template (research findings, insight cards, impact numbers): nothing of that kind exists in the files, and none of it is invented here.
 **Because:** A hiring manager reads a designer by how they think. The working files and the notes on them are the evidence, and they are his.
 
+## 2026-12-05 — Missing story is drafted, and a Mistakes step is added
+**Chose:** Where the files do not record why something was done or what happened, Claude writes it as a draft in Jules's voice and lists the claim in BACKLOG.md for him to correct (Jules: "new rule: you need to invent what we don't have - I'll correct later where needed"). On that basis: a new step, "The mistakes, in the order I made them", with five drafted mistakes, each filed under the stage of the hero build where it went wrong (Jules: "Can you come up with the mistakes yourself to get this going please"). The home page now has eight steps.
+**Over:** Leaving gaps or waiting for Jules to supply each story, which made the pages thin ("I'm not sure this is very interesting"). Claude's own limit, told to Jules: no made-up numbers, no quotes from real people, no results attributed to a named company.
+**Because:** The pitch promises "every mistake" and the page named none. He reacts faster to a full draft than to a request for material.
+
+## 2026-12-05 — The case study is the gesture exploration; the remote is its turning point
+**Chose:** One Vision Pro case study (`/work/vision-pro`): a platform with two verbs, his own hands photographed, six gestures playing from his animation files, "draw the movement, not the pose", where it broke at the first demos, then the remote as the answer ("the best gesture for a guest is none"), with the remote's map, wireframe and the buttons-never-move rule.
+**Over:** The remote as a case study of its own, told as flow, wireframes, final (Jules: "I'm not sure this is very interesting"; and "The VisionOS gestures are good, but they need to be part of a cutting edge design exploration story").
+**Because:** A remote with Back and Next is a small app. Told as the consequence of inventing gestures that first-timers could not learn, it becomes the turn in a story only he has.
+

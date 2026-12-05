@@ -1,0 +1,266 @@
+---
+import '@fontsource-variable/hanken-grotesk';
+import '../../styles/tokens.css';
+import '../../styles/site.css';
+import '../../styles/case.css';
+
+// A case study: how the Vision Pro gestures were invented, where they broke, and what replaced
+// them for a first-time guest. Every picture and animation is Jules's own working file.
+//
+// DRAFT COPY: at Jules's request, Claude wrote the parts of this story the files do not record
+// (why each choice was made, what happened at the first demos, what was learned). BACKLOG.md
+// lists every such claim for him to correct. The notes shown as quotes are his, as written.
+
+const email = 'bertron.simpson@gmail.com';
+
+// The hand gestures, as the app's own tutorial draws them. Each file is the Lottie animation
+// Jules made for the app, unchanged.
+const gestures = [
+	{ id: 'move', name: 'Move', text: 'Pinch a Jig and carry it.' },
+	{ id: 'rotate', name: 'Rotate', text: 'Two pinches, turned like a wheel.' },
+	{ id: 'resize', name: 'Resize', text: 'Two pinches, pulled apart or together.' },
+	{ id: 'pull-apart', name: 'Pull apart', text: 'Pinch one part and take it out of the machine.' },
+	{ id: 'draw', name: 'Draw', text: 'Pinch and write in the air, on the object.' },
+	{ id: 'middle-pinch', name: 'Middle pinch', text: 'The middle finger opens the app’s own menu.' },
+];
+
+const learned = [
+	'A gesture is only as good as the first try of someone who has never seen it.',
+	'Draw the movement, not the pose.',
+	'When the wearer is a guest, give the controls to the host.',
+];
+---
+
+<html lang="en" data-surface="web">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="robots" content="noindex" />
+		<meta name="theme-color" content="#ffffff" />
+		<meta
+			name="description"
+			content="How Jules Bertron designed hand gestures for an Apple Vision Pro app before the platform had conventions, where they broke in real demos, and the iPhone remote that replaced them for first-time guests."
+		/>
+		<title>Designing for Vision Pro before it had conventions, by Jules Bertron</title>
+	</head>
+	<body>
+		<div class="env" aria-hidden="true"></div>
+
+		<header class="bar case-bar">
+			<a href="/" class="mark">Jules Bertron</a>
+			<a class="btn btn-quiet" href="/#vision">Back to the presentation</a>
+		</header>
+
+		<main class="case">
+			<header class="case-head">
+				<h1>Designing for Vision Pro before it had conventions</h1>
+				<p class="case-lede">
+					Apple showed our app when it introduced Vision Pro in June 2023. The headset reached people eight months later. In
+					between I had to decide how hands should move a machine that is not there, on a device almost nobody had worn.
+				</p>
+				<dl class="case-facts">
+					<div>
+						<dt>My part</dt>
+						<dd>All of the design: the visionOS app, its gestures, their tutorial, and the iPhone remote</dd>
+					</div>
+					<div>
+						<dt>Platforms</dt>
+						<dd>visionOS, with iPhone and iPad</dd>
+					</div>
+				</dl>
+				<figure class="case-hero">
+					<img
+						src="/work/vision-f1.webp"
+						alt="The app in Vision Pro: a Formula 1 car sits in a living room with blue lines of air flowing over it, and a floating panel explains the step."
+						width="1800"
+						height="1014"
+					/>
+				</figure>
+			</header>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>1</span> A platform with two verbs</h2>
+					<p>
+						visionOS gives every app two things: look at something, and pinch to choose it. That is plenty for a window. A
+						JigSpace presentation is a machine standing in your room. People want to walk it around, turn it over, take a
+						part out and point at the bit they mean. None of that had an agreed gesture.
+					</p>
+				</div>
+				<figure class="case-fig case-photo">
+					<img
+						src="/work/vision-pinch.webp"
+						alt="Seen from inside the headset: a jet engine floats in a room, and a hand pinches one of its parts away from it."
+						width="1800"
+						height="802"
+						loading="lazy"
+					/>
+				</figure>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>2</span> My own hands first</h2>
+					<p>
+						I listed what a presenter does with a real object on a table and kept what empty hands can do at arm’s length.
+						Then I photographed my own hand in each pose, from where the wearer’s eyes are. If my wrist could not hold it
+						comfortably, it was out.
+					</p>
+				</div>
+				<div class="case-pair">
+					<figure class="case-fig case-photo">
+						<img
+							src="/work/vision/hand.webp"
+							alt="A photo taken from the wearer’s point of view: an outstretched arm, the hand closed in a pinch."
+							width="1400"
+							height="1026"
+							loading="lazy"
+						/>
+						<figcaption>The pinch, from where the wearer sees it.</figcaption>
+					</figure>
+					<figure class="case-fig case-drawn">
+						<div class="gesture" data-gesture="/work/gestures/draw.json" aria-hidden="true"></div>
+						<figcaption>A pinch, as the app draws it.</figcaption>
+					</figure>
+				</div>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>3</span> Six gestures</h2>
+					<p>
+						Five for the object, one for the app. The sixth uses the middle finger, so it can never be mistaken for the
+						system’s own pinch. These are the animations the app uses to teach them.
+					</p>
+				</div>
+				<ul class="case-gestures">
+					{
+						gestures.map((g) => (
+							<li>
+								<div class="gesture" data-gesture={`/work/gestures/${g.id}.json`} aria-hidden="true" />
+								<b>{g.name}</b>
+								<span>{g.text}</span>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>4</span> Draw the movement, not the pose</h2>
+					<p>
+						Most gestures went through more than one drawing; the files still hold a first and a second Move and Rotate.
+						The first versions showed the finished pose. People copied it and nothing happened, because a pose tells you
+						where to end, not how to start. The versions that shipped show the hand travelling.
+					</p>
+				</div>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>5</span> Where it broke</h2>
+					<p>
+						In my own headset the gestures felt obvious. At the first trade shows they were not. A guest has two minutes,
+						has never worn a headset, and is being watched. They learned one gesture and lost the others, and the presenter
+						could only talk them through it from outside.
+					</p>
+				</div>
+				<ul class="case-notes">
+					<li>Waiting for the person wearing the Apple Vision Pro to place their Jig</li>
+					<li>What’s happening if user is not logged in on AVP?</li>
+				</ul>
+				<p class="case-aside">Two notes from the file where the next idea started.</p>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>6</span> The best gesture for a guest is none</h2>
+					<p>
+						So the controls moved to the presenter. I designed an iPhone app that pairs with the headset and drives the
+						presentation: next step, reset, resize, reposition. It began as one hand-drawn map. Black is the path when all
+						goes well, orange is what interrupts it.
+					</p>
+				</div>
+				<div class="case-pair">
+					<figure class="case-fig">
+						<img
+							src="/work/vision/remote-map.webp"
+							alt="A hand-drawn flow: pairing leads to the headset with a four-digit code, then to the Jigs, then to control. Orange branches cover replacing a live Jig, disconnecting and reconnecting."
+							width="986"
+							height="776"
+							loading="lazy"
+						/>
+						<figcaption>The whole remote, before any screen.</figcaption>
+					</figure>
+					<figure class="case-fig">
+						<a href="/work/vision/remote-wires.webp" target="_blank" rel="noopener">
+							<img
+								class="case-crop"
+								src="/work/vision/remote-wires.webp"
+								alt="The full wireframe of the remote: fifteen outlined phone screens joined by arrows, including the error and waiting states."
+								width="2762"
+								height="2920"
+								loading="lazy"
+							/>
+						</a>
+						<figcaption>Every state, awkward ones included. Open it at full size.</figcaption>
+					</figure>
+				</div>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>7</span> One rule for the hand that is not looking</h2>
+					<p>
+						A presenter watches the guest, not the phone. So a note on the step card says: “This panel scales upwards for
+						more instructions, so the buttons never move.” A long step makes the card taller. Back and Next stay exactly
+						where the thumb left them.
+					</p>
+				</div>
+				<div class="case-pair">
+					<figure class="case-fig">
+						<img
+							src="/work/vision/remote-surface.webp"
+							alt="The control screen in its final look, the same screen stripped down to the step card, and the card annotated: glass buttons, a recessed card, primary and secondary text."
+							width="1360"
+							height="890"
+							loading="lazy"
+						/>
+					</figure>
+					<figure class="case-fig case-photo">
+						<img
+							src="/work/vision/remote-hand.webp"
+							alt="A hand holds an iPhone showing the remote. Behind it, out of focus, a person wears a Vision Pro."
+							width="1600"
+							height="1200"
+							loading="lazy"
+						/>
+					</figure>
+				</div>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>8</span> What I keep from it</h2>
+				</div>
+				<ol class="case-learned">
+					{learned.map((l) => <li>{l}</li>)}
+				</ol>
+			</section>
+
+			<footer class="case-end">
+				<p>The app and its remote are on the App Store.</p>
+				<p class="actions">
+					<a class="btn btn-primary" href={`mailto:${email}`}>Email me</a>
+					<a class="btn btn-quiet" href="/#vision">Back to the presentation</a>
+				</p>
+			</footer>
+		</main>
+
+		<script>
+			import '../../scripts/gestures.ts';
+		</script>
+	</body>
+</html>

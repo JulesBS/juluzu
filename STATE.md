@@ -3,9 +3,9 @@
 <!-- Write-trigger: every commit. OVERWRITE, don't append. Keep it short. -->
 
 phase: building
-focus: Jules found the reworked sections "not very interesting": they show finished output, and he wants what Aurélien's site does, the creative process. First answer: a case study page for the Vision Pro remote (`/work/remote`), told in seven steps with his own working files (map, first boxes, full wireframe, questions on the canvas, surface study, device build, version 2 spec), and a four-picture strip in the Vision Pro step that links to it. Checked at 375 and 1440 wide; type-check and build pass. Not checked on a real phone. All its copy is Claude's reading of the files and needs Jules's check.
-next: Jules reacts to the case study form; if it is right, do the same for the design system, the Vision Pro app and gestures, and St. Jude, and rethink the Design system step on the home page; then What I do and How I work, three real lessons, a real-phone and Safari check, numbers, hosting
+focus: Jules's new rule: where a story has gaps, Claude drafts it and he corrects later (every drafted claim is listed at the end of BACKLOG.md). On that basis the home page has a new step 6, "The mistakes, in the order I made them", with five drafted mistakes filed under the stages of the hero build (eight steps now). The case study is rebuilt as `/work/vision-pro`: inventing the gestures (his hand photo, six animations playing), where they broke, and the remote as the answer. The remote-only page is gone. Checked at 375 and 1440 wide; type-check and build pass. Not checked on a real phone.
+next: Jules corrects the drafts (BACKLOG, "Drafted by Claude"); then the Design system step and a "nine years of one product" story in the same spirit, What I do and How I work, a real-phone and Safari check, hosting
 blocked: nothing (the hero's research notes and flow stay illustrative, Jules's call on 2026-12-05)
 
 ## In flight
-- case studies that show the process
+- case studies and sections that tell the story, with drafts where facts are missing

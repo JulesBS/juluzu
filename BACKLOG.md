@@ -8,7 +8,6 @@
 - Remove `noindex` from the page head when the real site is ready to be found.
 - Contact: the last step shows Jules's Gmail address. Swap it for an address at juluzu.com once the domain is set up.
 - Copy was drafted by Claude from Jules's pitch and CV. Jules to check the wording, especially: "nominated for an Apple Design Award" (year and category unknown), "five years in" for the design-system rebuild, "a scan viewer for a children's hospital", "Snapchat's XR launch", and what the remote app does.
-- "Every mistake" is the pitch, but the page names none. Three short, real lessons from Jules (what went wrong, what he does now) would make it land. Needs his stories.
 - No outcomes or numbers yet (users, downloads, deals). Ask Jules again.
 - Client row: the Sauber logo is the Alfa Romeo Sauber F1 Team lockup from Jules's library, as a bitmap mask. A vector file would be sharper. Jules to name any other brands to add. Showing the logos at all is his call under his JigSpace permission.
 - Images in `public/work/` come from Jules's JigSpace asset library under his written permission (scope not seen). Jules to confirm each is fine in a public repo, and that his own photo is the one he wants.
@@ -32,10 +31,34 @@
 - The hero was last checked on the iPhone, Vision Pro and Desktop surfaces before the flow, stage and engine changes of this afternoon. Recheck them.
 - Strong material found in `~/JigSpace` and not used yet: the Remote app in a hand with a Vision Pro wearer behind (`📱 Jig Remote /Marketing/1600x1200.jpg`), about 80 4K headset captures (`🥽 AVP/Renders : Imagery/AppStore Assets/Screenshots/Boosted`), the Vision Pro trailer (`Presskit/JigSpace_Presskit_2024-02`), and the web onboarding hand animations (`🎨 UI/Animations/WV Onboarding`).
 - Partner work: Jules to check the three one-line descriptions, which Claude wrote from little ("Built for the day the team showed its new car.", "3D guides, inside the Snapchat camera.", "Interactive tools to analyse a scan and explain it to the patient."). The St. Jude work has no picture; one would help.
-- Vision Pro gestures: the five names (Move, Rotate, Resize, Pull apart, Draw) come from the file names; Jules to confirm. A sixth animation, `MiddleFinger.json`, was left out because its meaning is unclear.
 - Design system step: Jules to confirm what Claude inferred from the Figma files: that "Tenant" is the mode a customer's own brand plugs into; that the counts are fair to quote (114 colour variables in Foundations; 2,879 components in 212 sets in UIToolkit Components, as saved on 2026-09-01); and the two tile captions. The specimen card in the tokens panel is drawn by Claude from the tokens.
 - More real frames can be rendered from Figma the same way as the Buttons sheet and Workshop screen (UIToolkit Components file, key in `~/JigSpace/SAVE FIGMA 2026/manifest.tsv`). Already seen and good: Popover menus (node 893:21643) and the Steps component (529:7402). How many renders the connector allows a month on Jules's seats is not known; five calls worked on 2026-12-05.
-- Remote case study (`/work/remote`): every sentence is Claude's reading of the working files. Jules to check it all, especially: the opening problem statement, "All of the design, from the first map to the App Store page", what the colours of the map mean, what the green outlines mean, "It shipped on the App Store, for iPhone and iPad", and whether the quoted notes are fine to publish as written. It has no research, testing or results section because the files hold none; Jules's own account of why the app was needed and what happened after would complete it.
-- More case studies in the same form. The saved Figma files hold the same kind of material for other work (UX pages, wireframes, notes, version specs). Candidates: the design system and its rebuild for AI, the Vision Pro app and its gestures (the hand photos in `🥽 AVP/Renders : Imagery/Hands` are part of that story), the St. Jude CT tools. The Design system step on the home page still shows finished output only.
+- More case studies in the same form as `/work/vision-pro`. The saved Figma files hold working material for other work (UX pages, wireframes, notes, version specs). Candidates: the design system and its rebuild for AI, nine years of one product told by year (press kits from 2020, 2022, 2023, 2024, old XD files), the St. Jude CT tools. The Design system step on the home page still shows finished output only.
 - The home page says Apple showed JigSpace in two keynotes. Jules's own pitch text (in his private profile export) says three, including the iPhone 12 launch and the Vision Pro reveal. Jules to say which is right.
-- The remote's wireframes name two test headsets after colleagues by first name ("Sam's AVP", "Numa's AVP"), readable at full size in `public/work/remote/wires.webp` and `first.webp`. Jules to say whether that is fine in public or should be blurred.
+- The remote's wireframes name two test headsets after colleagues by first name ("Sam's AVP", "Numa's AVP"), readable at full size in `public/work/vision/remote-wires.webp`. Jules to say whether that is fine in public or should be blurred.
+
+## Drafted by Claude, for Jules to correct
+Jules's rule (2026-12-05): missing story gets written as a draft, he corrects later. Each line below is a claim Claude wrote without a source. Remove a line once it is confirmed or replaced.
+
+Mistakes step (home page), all five entries:
+- "I designed the first editor for people like me": that the first editor had keyframes and a timeline, that its users sell machines and gave up before their first animation, and that this is why the editor became steps.
+- "I made every platform look the same": that iPhone, desktop and web once shared one layout and that this was a problem.
+- "I built the first design system for designers": that the first libraries' names matched nothing in the code and handoffs drifted.
+- "I handed over pictures": that mock-ups showed only the happy path and edge states were decided in QA.
+- "I designed gestures only I could do": that guests in demos could not learn the gestures and that this led to the remote.
+- The intro line "These five cost the most".
+
+Vision Pro case study (`/work/vision-pro`):
+- Lede: that the headset "reached people eight months later" (June 2023 to February 2024 is public; that the design was decided in between is drafted).
+- "My part: all of the design: the visionOS app, its gestures, their tutorial, and the iPhone remote".
+- Step 1: that visionOS offered only look and pinch, and none of the object gestures had a convention.
+- Step 2: that he listed what a presenter does with a real object, photographed his own hand in each pose, and dropped poses his wrist could not hold. (The photos exist, dated January 2024; the drawings are dated December 2023, so the order told here may be wrong.)
+- Step 3: what each gesture does (the one-line descriptions), and above all that the middle-finger pinch opens the app's menu and was chosen so as not to clash with the system pinch. The six names come from file names.
+- Step 4: that first versions showed the finished pose, people copied it and nothing happened, and the shipped versions show the movement. (Only "a first and second Move and Rotate exist" is from the files.)
+- Step 5: everything about the first trade shows: two-minute demos, guests learning one gesture and losing the others, presenters talking them through it.
+- Step 6: that the remote was designed because of that, and the reading of the map's colours.
+- Step 7: "A presenter watches the guest, not the phone" as the reason for the buttons-never-move rule. (The rule itself is quoted from his file.)
+- Step 8: the three lessons.
+- The closing line "The app and its remote are on the App Store".
+
+Left as gaps on purpose (not drafted): any number, any quote from a customer or colleague, any result for a named company.

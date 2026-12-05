@@ -517,6 +517,51 @@ button {
 	color: var(--ink);
 }
 
+/* the mistakes: the stage it went wrong at, what broke, what I do now */
+.mistakes {
+	display: grid;
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.mistakes li {
+	display: grid;
+	gap: 0.9rem;
+	padding: 1.5rem 0;
+	border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+.mistake-stage {
+	justify-self: start;
+	padding: 0.45em 0.8em;
+	border-radius: 999px;
+	background: color-mix(in srgb, var(--tint) 12%, transparent);
+	color: var(--tint);
+	font: 650 0.8125rem / 1 var(--ui-font);
+}
+.mistakes h3 {
+	margin: 0;
+	font: var(--title-weight) clamp(1.25rem, 2.2vw, 1.625rem) / 1.15 var(--title-font);
+	letter-spacing: var(--title-track);
+	text-wrap: balance;
+}
+.mistakes p {
+	margin: 0.6rem 0 0;
+	max-width: 34em;
+	color: var(--ink-2);
+	font: var(--body-weight) var(--body-size) / var(--body-leading) var(--body-font);
+	text-wrap: pretty;
+}
+.mistake-now {
+	margin: 0 !important;
+	color: var(--ink) !important;
+}
+.mistake-now b {
+	display: block;
+	margin-bottom: 0.3rem;
+	color: var(--ink-2);
+	font: 600 0.8125rem / 1.2 var(--ui-font);
+}
+
 /* the design system's upper layers: real components, then a real screen made of them */
 .layers figure {
 	aspect-ratio: 1728 / 1117;
@@ -1611,8 +1656,19 @@ button {
 		grid-template-columns: repeat(4, minmax(0, 1fr));
 	}
 	.step-range,
-	.step-protos {
+	.step-protos,
+	.step-mistakes {
 		grid-template-columns: minmax(0, 1fr);
+		min-height: 0;
+	}
+	.mistakes li {
+		grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 1fr);
+		gap: 2.5rem;
+		align-items: start;
+		padding: 2rem 0;
+	}
+	.mistake-stage {
+		margin-top: 0.2rem;
 	}
 	.layers {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
