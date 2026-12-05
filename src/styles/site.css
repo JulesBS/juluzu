@@ -256,24 +256,20 @@ button {
 
 /* brands */
 .clients {
-	display: flex;
-	flex-wrap: wrap;
-	align-items: center;
-	gap: 1.25rem 3rem;
+	display: grid;
+	gap: 1.25rem;
 }
 .clients p {
 	margin: 0;
 	color: var(--ink-2);
 	font: var(--body-weight) 0.9375rem / 1.2 var(--body-font);
-	white-space: nowrap;
 }
 .clients ul {
-	display: flex;
-	flex: 1;
-	flex-wrap: wrap;
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1.5rem 1rem;
 	align-items: center;
-	justify-content: space-between;
-	gap: 1.5rem 2.5rem;
+	justify-items: start;
 	margin: 0;
 	padding: 0;
 	list-style: none;
@@ -723,6 +719,7 @@ button {
 /* partner work: the partner's mark, what it was, one line */
 .partners {
 	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
 	gap: var(--tile-gap, 0.75rem);
 	margin: 0;
 	padding: 0;
@@ -756,84 +753,45 @@ button {
 	mask: var(--src) center / contain no-repeat;
 }
 
-/* the way into a case study: the working files in order, as one link */
-.process {
+/* the way into a case study: the same row at the end of a step, with one picture */
+.caselink {
 	display: grid;
-	gap: 1rem;
-	padding: 1rem;
-	border-radius: var(--panel-radius);
-	background: var(--panel-bg);
-	color: var(--panel-ink);
-	box-shadow: var(--panel-shadow);
-	backdrop-filter: var(--panel-blur);
-	-webkit-backdrop-filter: var(--panel-blur);
+	grid-template-columns: 5.5rem minmax(0, 1fr);
+	gap: 1rem 1.1rem;
+	align-items: center;
+	padding-top: 1.5rem;
+	border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+	color: var(--ink);
 	text-decoration: none;
 }
-.process ol {
-	display: grid;
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	gap: 0.75rem;
-	margin: 0;
-	padding: 0;
-	list-style: none;
-	counter-reset: process;
-}
-.process li {
-	counter-increment: process;
-	display: grid;
-	grid-template-columns: minmax(0, 1fr);
-	min-width: 0;
-	gap: 0.5rem;
-	color: var(--panel-ink-2);
-	font: 600 0.8125rem / 1 var(--ui-font);
-}
-.process li span::before {
-	content: counter(process) ' ';
-	color: var(--tint);
-}
-.process img {
+.caselink img {
 	display: block;
 	width: 100%;
 	height: auto;
 	aspect-ratio: 4 / 3;
-	border-radius: 0.6rem;
+	border-radius: 0.75rem;
 	background: #f4f4f4;
 	object-fit: cover;
-	object-position: 50% 30%;
-	box-shadow: inset 0 0 0 1px rgb(19 16 20 / 0.08);
+	object-position: 50% 25%;
+	box-shadow: 0 0 0 1px rgb(19 16 20 / 0.08);
 }
-.process p {
+.caselink-text {
 	display: grid;
 	gap: 0.3rem;
-	margin: 0;
 }
-.process b {
-	font: 650 1.0625rem / 1.2 var(--ui-font);
-	letter-spacing: -0.01em;
-	text-decoration: underline;
-	text-decoration-color: var(--tint);
-	text-underline-offset: 0.2em;
+.caselink b {
+	font: var(--title-weight) clamp(1.125rem, 2.2cqw, 1.5rem) / 1.15 var(--title-font);
+	letter-spacing: var(--title-track);
+	text-wrap: balance;
 }
-.process p span {
-	color: var(--panel-ink-2);
-	font: var(--body-weight) 0.875rem / 1.4 var(--body-font);
+.caselink-text span {
+	color: var(--ink-2);
+	font: var(--body-weight) 0.9375rem / 1.4 var(--body-font);
+	text-wrap: pretty;
 }
-/* The same strip on its own between two steps: its pictures are years, not numbered stages. */
-.process-band {
-	margin: 0 var(--pad, 1.25rem) 1rem;
-}
-.process-band li span::before {
-	content: none;
-}
-.process-band li span {
-	color: var(--tint);
-	font-variant-numeric: tabular-nums;
-}
-
-@media (hover: hover) {
-	.process:hover img {
-		filter: brightness(0.97);
-	}
+.caselink .btn {
+	grid-column: 1 / -1;
+	--control-h: 2.75rem;
 }
 
 /* more proof under a step: a panel with a picture and what it shows */
@@ -1726,11 +1684,14 @@ button {
 	grid-template-columns: minmax(0, 1fr);
 	gap: 1.5rem;
 	padding: var(--step-pad, 2.5rem) var(--pad, 1.25rem);
-	--visual-h: var(--visual-narrow, 17rem);
+	--visual-h: var(--visual-narrow, clamp(17rem, 52cqw, 27rem));
 }
 .step > .visual {
-	order: -1;
 	margin-inline: calc(var(--pad, 1.25rem) * -1);
+}
+/* A step starts with its heading. Only the first one leads with its picture. */
+.step-hello > .visual {
+	order: -1;
 }
 .step-proto > .proto {
 	order: -1;
@@ -1746,14 +1707,8 @@ button {
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 .clients {
-	flex-direction: column;
-	align-items: flex-start;
 	padding: 1.75rem var(--pad, 1.25rem);
 	--logo-h: 1.4rem;
-}
-.clients ul {
-	justify-content: flex-start;
-	gap: 1.25rem 2rem;
 }
 .range {
 	grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1784,12 +1739,50 @@ button {
 	--plate-w: 70cqw;
 }
 
+/* ---------- a step, in between: one column, but the lists use the width ---------- */
+@container app (min-width: 600px) {
+	.step {
+		padding-block: 3.5rem;
+		gap: 2rem;
+	}
+	.range {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.protos {
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.clients ul {
+		grid-template-columns: repeat(6, auto);
+		justify-content: space-between;
+	}
+	.step-hello .facts {
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+	}
+	.caselink {
+		grid-template-columns: 9rem minmax(0, 1fr) auto;
+		gap: 1.5rem;
+	}
+	.caselink .btn {
+		grid-column: auto;
+	}
+	.mistakes li {
+		grid-template-columns: 6rem minmax(0, 1fr) minmax(0, 1fr);
+		gap: 1.5rem;
+		align-items: start;
+	}
+	.habits > li {
+		grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+		gap: 1.5rem;
+		align-items: start;
+	}
+}
+
 /* ---------- a step, wide ---------- */
-@container app (min-width: 760px) {
+@container app (min-width: 880px) {
 	.step {
 		grid-template-columns: minmax(0, 45fr) minmax(0, 55fr);
 		align-items: center;
-		gap: 2rem 2.5rem;
+		gap: 3rem 2.5rem;
 		min-height: var(--step-min, 0);
 		padding: var(--step-pad-wide, 4rem) var(--pad, 2rem);
 		--visual-h: var(--visual-wide, 28rem);
@@ -1845,21 +1838,13 @@ button {
 		--tile-title: var(--tile-title-wide, 1.125rem);
 		--tile-text: var(--tile-text-wide, 0.9375rem);
 	}
-	.process {
+	.caselink {
 		grid-column: 1 / -1;
-		grid-template-columns: minmax(0, 7fr) minmax(0, 4fr);
-		align-items: center;
+		grid-template-columns: 11rem minmax(0, 1fr) auto;
 		gap: 2rem;
-		padding: 1.25rem 1.75rem 1.25rem 1.25rem;
 	}
-	.process ol {
-		grid-template-columns: repeat(4, minmax(0, 1fr));
-	}
-	.process b {
-		font-size: 1.25rem;
-	}
-	.process p span {
-		font-size: 0.9375rem;
+	.caselink .btn {
+		grid-column: auto;
 	}
 	.proof {
 		grid-column: 1 / -1;
@@ -1915,12 +1900,12 @@ button {
 		grid-column: 1 / -1;
 	}
 	.clients {
-		flex-direction: row;
-		align-items: center;
 		padding: 2rem var(--pad, 2rem);
-		--logo-h: var(--logo-wide, 1.75rem);
+		--logo-h: var(--logo-wide, 1.6rem);
 	}
+	/* One row, the first logo on the left edge and the last on the right. */
 	.clients ul {
+		grid-template-columns: repeat(6, auto);
 		justify-content: space-between;
 	}
 	.range {
@@ -1984,7 +1969,7 @@ button {
 [data-surface='web'] {
 	--bar-bg: rgb(255 255 255 / 0.78);
 	--bar-blur: blur(14px) saturate(1.4);
-	--title2-size: clamp(1.9rem, 6cqw, 3.5rem);
+	--title2-size: clamp(1.75rem, 4.4cqw, 3.25rem);
 }
 [data-surface='web'] .app {
 	max-width: 92rem;
@@ -1994,7 +1979,7 @@ button {
 @media (min-width: 861px) {
 	[data-surface='web'] .app {
 		--step-pad-wide: 5.5rem;
-		--step-min: min(84svh, 50rem);
+		--step-min: 0px;
 		--hero-min: calc(100svh - var(--bar-h, 4.5rem));
 		--hero-top: 1rem;
 		--visual-hero: min(calc(100svh - 20.5rem), 46rem);
@@ -2387,10 +2372,12 @@ button {
 		padding: 0 0.3em;
 		font-size: 0.8125rem;
 	}
+	/* The bar spans a phone and stays a compact pill, centred, on anything wider. */
 	.stepper {
-		right: var(--gutter);
-	}
-	.stepper {
+		left: 50%;
+		right: auto;
+		width: min(100vw - 2 * var(--gutter), 24rem);
+		translate: -50% 0;
 		gap: 0.4rem;
 	}
 	.stepper [data-next] {

@@ -3,8 +3,8 @@
 <!-- Write-trigger: every commit. OVERWRITE, don't append. Keep it short. -->
 
 phase: building
-focus: every section of the home page now shows real material from Jules's files. New this round: What I do is twelve tiles of real artefacts (some link to a case study or open a prototype; the Motion tile plays a gesture animation), and How I work is four moves in order (a rule, someone to break it, a brief, a build), each with lines quoted from his own files, then the three prototypes. Three case studies exist: `/work/vision-pro`, `/work/design-system`, `/work/nine-years`. Eight steps; Mistakes is step 6. Story parts Claude drafted are listed at the end of BACKLOG.md. Checked at 375 and 1440 wide; type-check and build pass. Not checked on a real phone.
-next: Jules corrects the drafts; then a real-phone and Safari check, clean out unused styles, hosting
+focus: a tidy-up pass after Jules found the page "messy af" as a whole (he likes each part). One layout system now: every step starts with its heading, then picture, then blocks, and ends with the same case study link (one picture, title, line, button). Three layouts by width (one column, in-between from 600px, two columns from 880px). Even logo grid, steps as tall as their content, a compact bottom bar on tablets. The nine-years link sits at the end of the Mistakes step. Checked at 375, 834 and 1440 wide and on the iPhone, Vision Pro and Desktop surfaces; type-check and build pass. Not checked on a real phone.
+next: Jules reviews the tidied page; then he corrects the drafted story (end of BACKLOG.md), a real-phone and Safari check, clean out unused styles, hosting
 blocked: nothing (the hero's research notes and flow stay illustrative, Jules's call on 2026-12-05)
 
 ## In flight
