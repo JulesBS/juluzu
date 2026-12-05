@@ -1,0 +1,172 @@
+---
+import '@fontsource-variable/hanken-grotesk';
+import '../../styles/tokens.css';
+import '../../styles/site.css';
+import '../../styles/case.css';
+
+// A case study: one product over nine years, as a scrubber you drag from the first version to
+// the latest. Every picture is the real product (or Jules's own sketch) from that year.
+//
+// DRAFT COPY: at Jules's request, Claude wrote what happened at each stop and why. The pictures
+// and their dates come from his files; the story around them is drafted. BACKLOG.md lists every
+// such claim for him to correct.
+
+const email = 'bertron.simpson@gmail.com';
+
+const stops = [
+	{
+		year: '2017',
+		title: 'A gallery of how things work',
+		text: 'JigSpace began as a library of 3D explanations for curious people: how a lock works, on your own table. I came in as a freelancer and drew its first screens.',
+		img: { src: '/work/years/2017-gallery.webp', w: 1334, h: 750, alt: 'An early JigSpace screen: a grid of bright tiles such as Jet Engine, The Induction Motor, Fix a Leaky Tap and How a Toaster Works.' },
+	},
+	{
+		year: '2019',
+		title: 'A world of knowledge',
+		text: 'Apple featured the app. The interface was loud and friendly, because the audience was anyone with an iPad and a question.',
+		img: { src: '/work/years/2019-knowledge.webp', w: 1500, h: 1124, alt: 'App Store artwork from 2019 with the word Discover: two iPads, one showing a grid of Jigs, the other a cutaway Earth floating in a living room.' },
+	},
+	{
+		year: '2019',
+		title: 'Drawn by hand first',
+		text: 'The welcome screens started in pencil. I still sketch before I open a design tool. It is the fastest way to be wrong.',
+		img: { src: '/work/years/2019-sketch.webp', w: 1616, h: 600, alt: 'Left, a pencil sketch of a welcome screen framed by drawing tools and planets. Right, the same screen as a finished colour illustration.' },
+	},
+	{
+		year: '2020',
+		title: 'The Workshop',
+		text: 'People wanted to make their own. The Workshop turned viewers into authors, and the audience into people with a machine to sell or a job to teach.',
+		img: { src: '/work/years/2020-workshop.webp', w: 1500, h: 876, alt: 'The Workshop editor in 2020: a combine harvester with a part highlighted, a colour picker open, and a row of steps along the top.' },
+	},
+	{
+		year: '2021',
+		title: 'Every Apple device',
+		text: 'I went full-time. One Jig now had to open on a phone, a tablet and a Mac, and look as if it belonged on each.',
+		img: { src: '/work/years/2021-devices.webp', w: 1500, h: 683, alt: 'The same coral reef Jig on an iPad in a park in AR, on a MacBook in the editor, and on an iPhone.', fit: true },
+	},
+	{
+		year: '2022',
+		title: 'Steps, like slides',
+		text: 'The editor let go of keyframes. A presentation became a row of steps, and people who had never touched 3D finished their first one.',
+		img: { src: '/work/years/2022-steps.webp', w: 1500, h: 1012, alt: 'The Workshop in 2022: an industrial pump taken apart across five step tiles at the top of the screen.' },
+	},
+	{
+		year: '2023',
+		title: 'On stage with Vision Pro',
+		text: 'Apple showed the app when it introduced Vision Pro. I had designed for a device almost nobody had worn.',
+		img: { src: '/work/vision-f1.webp', w: 1800, h: 1014, alt: 'The app in Vision Pro: a Formula 1 car in a living room with blue lines of air flowing over it.' },
+	},
+	{
+		year: '2024',
+		title: 'In the headset',
+		text: 'It shipped with the headset. Hands replaced the cursor, and some of the gestures had to be invented.',
+		img: { src: '/work/years/2024-headset.webp', w: 1600, h: 900, alt: 'Seen from inside Vision Pro: a cutaway jet engine in a hangar, with two hands pinching either side of it to resize it to 125 percent.' },
+		link: { href: '/work/vision-pro', label: 'How the gestures were invented' },
+	},
+	{
+		year: '2026',
+		title: 'Rebuilt for agents',
+		text: 'The design system, rebuilt so AI agents can read it and build from it. Same product, ninth year, third way of making it.',
+		img: { src: '/work/ds-screen.webp', w: 1728, h: 1117, alt: 'The Workshop editor today: settings on the left, the steps above an empty 3D floor, and object properties on the right.' },
+		link: { href: '/work/design-system', label: 'How the system was rebuilt' },
+	},
+];
+
+const learned = [
+	'The audience changed three times. The object in the middle of the screen never did.',
+	'Every screen I was proud of got replaced, usually by me.',
+	'Staying is a skill. You only learn what a decision costs if you are there when the bill arrives.',
+];
+---
+
+<html lang="en" data-surface="web">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="robots" content="noindex" />
+		<meta name="theme-color" content="#ffffff" />
+		<meta
+			name="description"
+			content="Nine years of one product, from a gallery of 3D explainers in 2017 to Apple Vision Pro and a design system rebuilt for AI agents. Drag through it, year by year."
+		/>
+		<title>Nine years, one product, by Jules Bertron</title>
+	</head>
+	<body>
+		<div class="env" aria-hidden="true"></div>
+
+		<header class="bar case-bar">
+			<a href="/" class="mark">Jules Bertron</a>
+			<a class="btn btn-quiet" href="/">Back to the presentation</a>
+		</header>
+
+		<main class="case">
+			<header class="case-head">
+				<h1>Nine years, one product</h1>
+				<p class="case-lede">
+					Most portfolios show the launch. I stayed for everything after it: new audiences, new devices, and more than one
+					rewrite of my own work. Drag through it.
+				</p>
+			</header>
+
+			<section class="years" data-years aria-label="JigSpace, year by year">
+				<ol class="years-stops">
+					{
+						stops.map((s, i) => (
+							<li data-stop data-on={i === 0 ? '' : undefined}>
+								<figure class:list={['years-pic', { 'years-fit': s.img.fit }]}>
+									<img src={s.img.src} alt={s.img.alt} width={s.img.w} height={s.img.h} loading={i === 0 ? 'eager' : 'lazy'} />
+								</figure>
+								<div class="years-text">
+									<p class="years-year">{s.year}</p>
+									<h2>{s.title}</h2>
+									<p>{s.text}</p>
+									{s.link && <a href={s.link.href}>{s.link.label}</a>}
+								</div>
+							</li>
+						))
+					}
+				</ol>
+				<div class="years-bar" hidden data-years-bar>
+					<button type="button" class="btn btn-quiet btn-icon" data-years-prev aria-label="Earlier">
+						<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
+							><path d="M14.5 5.5 8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg
+						>
+					</button>
+					<div class="years-track">
+						<input type="range" min="0" max={stops.length - 1} step="1" value="0" aria-label="Year" data-years-range />
+						<ol aria-hidden="true">
+							{stops.map((s, i) => <li data-tick={i}>{s.year}</li>)}
+						</ol>
+					</div>
+					<button type="button" class="btn btn-quiet btn-icon" data-years-next aria-label="Later">
+						<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"
+							><path d="M9.5 5.5 16 12l-6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path></svg
+						>
+					</button>
+				</div>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2>What nine years gives you</h2>
+				</div>
+				<ol class="case-learned">
+					{learned.map((l) => <li>{l}</li>)}
+				</ol>
+			</section>
+
+			<footer class="case-end">
+				<p>I am looking for the next one to start from zero.</p>
+				<p class="actions">
+					<a class="btn btn-primary" href={`mailto:${email}`}>Email me</a>
+					<a class="btn btn-quiet" href="/">Back to the presentation</a>
+				</p>
+			</footer>
+		</main>
+
+		<script>
+			import '../../scripts/years.ts';
+		</script>
+	</body>
+</html>

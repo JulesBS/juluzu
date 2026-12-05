@@ -153,3 +153,8 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Over:** The tokens panel and the component tiles on the home page as finished output (Jules: "just the generated buttons").
 **Because:** "I rebuilt it for AI" is his most current claim, and the audit is the proof of how: real names, real verdicts, a rule a reader can repeat.
 
+## 2026-12-05 — Nine years of one product, as a scrubber
+**Chose:** A third case study, `/work/nine-years`: nine stops from 2017 to 2026 on one stage, picked with a slider (or the arrows beside it), each with the real product from that year and two sentences: the first gallery, the 2019 App Store look, a 2019 pencil sketch beside its final illustration, the 2020 Workshop, every Apple device, steps like slides, Vision Pro on stage, in the headset, rebuilt for agents. Without the script it is a plain list. A strip of four of its pictures sits on the home page between the client logos and step 2.
+**Over:** Telling the nine years in a paragraph, or as a static timeline. The hero promises zero to one with an invented product; this shows the real one, and it moves the same way (a slider).
+**Because:** Staying nine years is the claim nobody else can make, and the pictures by year exist. The pictures and their dates are from his files; what happened at each stop is drafted.
+

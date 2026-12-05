@@ -32,7 +32,7 @@
 - Strong material found in `~/JigSpace` and not used yet: the Remote app in a hand with a Vision Pro wearer behind (`📱 Jig Remote /Marketing/1600x1200.jpg`), about 80 4K headset captures (`🥽 AVP/Renders : Imagery/AppStore Assets/Screenshots/Boosted`), the Vision Pro trailer (`Presskit/JigSpace_Presskit_2024-02`), and the web onboarding hand animations (`🎨 UI/Animations/WV Onboarding`).
 - Partner work: Jules to check the three one-line descriptions, which Claude wrote from little ("Built for the day the team showed its new car.", "3D guides, inside the Snapchat camera.", "Interactive tools to analyse a scan and explain it to the patient."). The St. Jude work has no picture; one would help.
 - More real frames can be rendered from Figma the same way as the Buttons sheet and Workshop screen (UIToolkit Components file, key in `~/JigSpace/SAVE FIGMA 2026/manifest.tsv`). Already seen and good: Popover menus (node 893:21643) and the Steps component (529:7402). How many renders the connector allows a month on Jules's seats is not known; five calls worked on 2026-12-05.
-- More case studies in the same form as `/work/vision-pro` and `/work/design-system`. Candidates: nine years of one product told by year (press kits from 2020, 2022, 2023, 2024, old XD files), the St. Jude CT tools, the F1 launch.
+- More case studies in the same form as the three that exist. Candidates: the St. Jude CT tools, the F1 launch.
 - The home page says Apple showed JigSpace in two keynotes. Jules's own pitch text (in his private profile export) says three, including the iPhone 12 launch and the Vision Pro reveal. Jules to say which is right.
 - The remote's wireframes name two test headsets after colleagues by first name ("Sam's AVP", "Numa's AVP"), readable at full size in `public/work/vision/remote-wires.webp`. Jules to say whether that is fine in public or should be blurred.
 
@@ -72,5 +72,16 @@ Design system case study (`/work/design-system`):
 - Step 8: that the three prototypes were built by agents from the system.
 - Step 9: the three lessons, and the closing line.
 - The counts quoted from his files as saved on 2026-09-01: 114 colour variables; in the old home page copy, 2,879 components in 212 sets (no longer shown).
+
+Nine years case study (`/work/nine-years`):
+- The year on each stop. They follow the dates of the files, except 2017: that picture (an early gallery screen) is from a file dated 2021 and is placed in 2017 by guess. 2021 uses a picture from the 2020 press kit. 2026 uses the Workshop screen from the Figma file saved in 2026.
+- 2017: that JigSpace began as a library of 3D explanations for curious people, and that he drew its first screens as a freelancer.
+- 2019: that Apple featured the app then, and why the look was loud. That the welcome screens started in pencil (the sketch and the final are real) and that he still sketches first.
+- 2020: that the Workshop came because people wanted to make their own, and that the audience changed with it.
+- 2021: that he went full-time that year (from his pitch text) and the one-Jig-on-every-device framing.
+- 2022: that the editor dropped keyframes for steps then, and that newcomers finished their first presentation.
+- 2023 and 2024: the wording; the keynote and the launch are public.
+- 2026: "third way of making it".
+- The lede, the three lines under "What nine years gives you" (including "the audience changed three times"), and the closing line.
 
 Left as gaps on purpose (not drafted): any number, any quote from a customer or colleague, any result for a named company.

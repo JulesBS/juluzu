@@ -660,6 +660,18 @@ button {
 	color: var(--panel-ink-2);
 	font: var(--body-weight) 0.875rem / 1.4 var(--body-font);
 }
+/* The same strip on its own between two steps: its pictures are years, not numbered stages. */
+.process-band {
+	margin: 0 var(--pad, 1.25rem) 1rem;
+}
+.process-band li span::before {
+	content: none;
+}
+.process-band li span {
+	color: var(--tint);
+	font-variant-numeric: tabular-nums;
+}
+
 @media (hover: hover) {
 	.process:hover img {
 		filter: brightness(0.97);
