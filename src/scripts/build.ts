@@ -480,16 +480,18 @@ function init(build: HTMLElement) {
 	const scatter = prng(3);
 	const cols: Record<string, number> = { People: 250, Pain: 690, Need: 1130 };
 	const rows: Record<string, number> = { People: 0, Pain: 0, Need: 0 };
+	// They go up loosely, one to a patch of wall, so none covers another. The order mixes the themes up.
+	const patch = [4, 0, 7, 2, 5, 8, 1, 6, 3];
 	stickies.forEach((n, i) => {
-		const x0 = 120 + scatter() * 1180;
-		const y0 = 150 + scatter() * 560;
-		const r0 = (scatter() - 0.5) * 16;
+		const x0 = 110 + (patch[i] % 3) * 460 + scatter() * 200;
+		const y0 = 130 + Math.floor(patch[i] / 3) * 233 + scatter() * 79;
+		const r0 = (scatter() - 0.5) * 14;
 		const t = 0.15 + i * 0.1;
 		gsap.set(n.el, { x: x0, y: y0, rotation: r0, scale: 0.4 });
 		intro.to(n.el, { opacity: 1, scale: 1, duration: 0.26, ease: 'back.out(2.2)' }, t);
 		type(n.el, t - D + 0.1);
 		at(i % 2 ? 'jules' : 'research', t - D, x0 + 110, y0 + 60);
-		const y1 = 300 + rows[n.group]++ * 150;
+		const y1 = 286 + rows[n.group]++ * 172;
 		intro.to(n.el, { x: cols[n.group], y: y1, rotation: (scatter() - 0.5) * 3, duration: 0.5, ease: 'power3.inOut' }, 1.25 + i * 0.03);
 		if (i % 3 === 0) at('research', 1.3 + i * 0.05 - D, cols[n.group] + 100, y1 + 50);
 		intro.to(n.el, { opacity: 0, scale: 0.7, duration: 0.2 }, 2.1 + i * 0.02);
@@ -500,7 +502,7 @@ function init(build: HTMLElement) {
 		type(h, 1.3 + i * 0.08 - D);
 	});
 	// Jules circles the one that decides the product.
-	gsap.set(circle, { x: 1118, y: 288 });
+	gsap.set(circle, { x: 1118, y: 274 });
 	intro.to(circle, { opacity: 1, duration: 0.01 }, 1.78).fromTo(circle, { '--draw': 0 }, { '--draw': 1, duration: 0.32, ease: 'power2.inOut' }, 1.78).to(circle, { opacity: 0, duration: 0.15 }, 2.1);
 	at('jules', 1.78 - D, 1130, 300);
 	at('jules', 2.08 - D, 1330, 400, 'power2.inOut');
