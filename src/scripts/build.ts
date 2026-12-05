@@ -796,23 +796,45 @@ function init(build: HTMLElement) {
 
 	/* ---------- cursors: turn the visits into paths, and fill the gaps with wandering ---------- */
 	const wander = prng(21);
-	// Agents with nothing scripted still look busy: they inspect things that already exist.
+	// A cursor never stops on nothing. Given a moment in the build, this returns something that is on
+	// screen then (a piece of the interface, or an item on the token sheet), a point on it, and a way
+	// to mark it as selected. While things are being dragged about there is nothing safe to point at.
+	const TOP = ['logo', 'title', 'tabs', 'share', 'rail', 'stage', 'steps', 'panel', 'caption'];
+	const SMALL = ['tool0', 'tool1', 'tool2', 'tool3', 'tool4', 'tool5', 'tile0', 'tile1', 'tile2', 'tile3', 'tile4', 'tile5', 'row0', 'row1', 'row2', 'row3', 'row4', 'swatch', 'list', 'cta'];
+	function something(t: number): { x: number; y: number; mark: (c: string, d: number) => void } | null {
+		if (t > 4.9 && t < TF - 0.25) {
+			const i = Math.floor(wander() * picks.length);
+			return {
+				x: picks[i].x + (wander() - 0.5) * 50,
+				y: picks[i].y + (wander() - 0.5) * 24,
+				mark: (c, d) => tl.set(pick(i), { '--sc': colorOf[c], '--s': 1 }, t).set(pick(i), { '--s': 0 }, t + d),
+			};
+		}
+		const layout = t < 2.6 ? L1 : t > 3.95 && t < 4.45 ? L2 : t > TR + 0.05 && t < 8.7 ? L2b : t > 9.35 ? { ...L2b, ...L3 } : null;
+		if (!layout) return null;
+		// The 3D view and the properties panel are big empty boxes until the engine is in: pointing into
+		// the middle of one looks like pointing at nothing. Until then, go for their smaller parts.
+		const big = (id: string) => (id === 'stage' || id === 'panel') && t > 2.6 && t < 9.6;
+		const ids = [...TOP.filter((id) => layout[id] && !big(id)), ...(t > TR ? SMALL : [])].filter((id) => born[id] !== undefined && born[id] < t - 0.2);
+		if (!ids.length) return null;
+		const id = ids[Math.floor(wander() * ids.length)];
+		const r = layout[id] ?? rectOf(id);
+		return {
+			x: r[0] + r[2] * (0.2 + wander() * 0.6),
+			y: r[1] + r[3] * (0.2 + wander() * 0.6),
+			mark: (c, d) => sel(id, c, t, t + d),
+		};
+	}
+	// Agents with nothing scripted inspect what is there.
 	cast.forEach((c) => {
 		if (!c.ambient) return;
 		const [t0, t1, n] = c.ambient;
-		const ids = Object.keys(nodes).filter((id) => id !== 'avatars');
 		for (let i = 0; i < n; i++) {
 			const t = t0 + ((i + wander() * 0.8) / n) * (t1 - t0);
-			if (t > 4.9 && t < TF - 0.25) {
-				work(c.id, Math.floor(wander() * picks.length), t, 0.22 + wander() * 0.2);
-				continue;
-			}
-			const pool = ids.filter((id) => born[id] !== undefined && born[id] < t - 0.2);
-			if (!pool.length) continue;
-			const id = pool[Math.floor(wander() * pool.length)];
-			const r = L3[id] ?? L2b[id] ?? L2[id] ?? rectOf(id);
-			at(c.id, t, r[0] + r[2] * (0.2 + wander() * 0.6), r[1] + r[3] * (0.2 + wander() * 0.6));
-			sel(id, c.id, t, t + 0.22 + wander() * 0.2);
+			const on = something(t);
+			if (!on) continue;
+			at(c.id, t, on.x, on.y);
+			on.mark(c.id, 0.3 + wander() * 0.2);
 		}
 	});
 	const edge = (): [number, number] => {
@@ -841,15 +863,15 @@ function init(build: HTMLElement) {
 		pts.forEach((p) => {
 			const prev = path[path.length - 1];
 			const gap = p.t - prev.t;
-			if (gap > 0.7 && prev.t > tIn) {
-				const n = Math.floor(gap / 0.42) - 1;
+			if (gap > 0.9 && prev.t > tIn) {
+				// a long gap between two jobs: look at something on the way, rather than drift
+				const n = Math.floor(gap / 0.6) - 1;
 				for (let j = 1; j <= n; j++) {
-					const f = j / (n + 1);
-					path.push({
-						t: prev.t + gap * f,
-						x: Math.min(W - 30, Math.max(20, prev.x + (p.x - prev.x) * f + (wander() - 0.5) * 460)),
-						y: Math.min(H - 40, Math.max(20, prev.y + (p.y - prev.y) * f + (wander() - 0.5) * 340)),
-					});
+					const t = prev.t + (gap * j) / (n + 1);
+					const on = something(t);
+					if (!on) continue;
+					path.push({ t, x: on.x, y: on.y });
+					on.mark(c.id, 0.34);
 				}
 			}
 			path.push(p);
@@ -857,13 +879,12 @@ function init(build: HTMLElement) {
 		// leave when the work ships (or shortly after the last visit, for those who finish early)
 		const lastT = path[path.length - 1].t;
 		const tOut = c.id === 'jules' ? SHIP + 0.5 : c.id === 'research' || c.id === 'flow' ? lastT + 0.5 : Math.min(SHIP + 0.1 + wander() * 0.45, Math.max(lastT + 0.9, SHIP - 3));
-		for (let t = lastT + 0.45; t < tOut - 0.2; t += 0.45) {
-			const prev = path[path.length - 1];
-			path.push({
-				t,
-				x: Math.min(W - 30, Math.max(20, prev.x + (wander() - 0.5) * 420)),
-				y: Math.min(H - 40, Math.max(20, prev.y + (wander() - 0.5) * 320)),
-			});
+		// with its own work done, it checks things over until it is time to go
+		for (let t = lastT + 0.6; t < tOut - 0.3; t += 0.6) {
+			const on = something(t);
+			if (!on) continue;
+			path.push({ t, x: on.x, y: on.y });
+			on.mark(c.id, 0.34);
 		}
 		const [ox, oy] = edge();
 		path.push({ t: Math.max(tOut, lastT + 0.3), x: ox, y: oy, ease: 'power2.in' });
@@ -871,7 +892,9 @@ function init(build: HTMLElement) {
 		// Through the dark-mode hold, each cursor that is on screen is parked at one spot.
 		// The hold's own timeline moves it around from there and brings it back.
 		if (path[0].t < TF - 0.1 && path[path.length - 1].t > TR + 0.1) {
-			const spot: [number, number] = ROLE_SPOT[c.id] ?? [90 + wander() * 1420, 130 + wander() * 740];
+			// those without a job in dark mode end up on something on the sheet, and fade out there
+			const last = something(TF - 0.4);
+			const spot: [number, number] = ROLE_SPOT[c.id] ?? (last ? [last.x, last.y] : [800, 500]);
 			const kept = path.filter((q) => q.t < TF - 0.02 || q.t > TR + 0.02);
 			kept.push({ t: TF, x: spot[0], y: spot[1] }, { t: TR, x: spot[0], y: spot[1] });
 			kept.sort((a, b) => a.t - b.t);
@@ -881,7 +904,8 @@ function init(build: HTMLElement) {
 		}
 
 		gsap.set(el, { x: path[0].x, y: path[0].y });
-		moves.to(el, { opacity: 1, duration: 0.12 }, tIn + D);
+		// it fades in as it comes, so it is never seen sitting at the edge
+		moves.to(el, { opacity: 1, duration: 0.3, ease: 'power1.in' }, tIn + D);
 		for (let i = 1; i < path.length; i++) {
 			const d = path[i].t - path[i - 1].t;
 			if (d < 0.02) moves.set(el, { x: path[i].x, y: path[i].y }, path[i].t + D);
@@ -906,7 +930,12 @@ function init(build: HTMLElement) {
 	const tokSw = [...tokp.querySelectorAll<HTMLElement>('.sw')];
 	const flipAt = (i: number) => 0.22 + i * 0.12;
 	const END_HOLD = HOLD + SLOW;
-	const go = (c: string, x: number, y: number, t: number, d = 0.14) => dark.to(curs[c], { x, y, duration: d, ease: 'power2.inOut' }, t);
+	// `moves` owns each cursor's x, y and opacity. The hold never touches those: it shifts the cursor
+	// by an offset from its parking spot (--hx, --hy) and hides it with --out. Rewinding then cannot
+	// leave a cursor where the other timeline did not put it.
+	Object.values(curs).forEach((el) => gsap.set(el, { '--hx': '0px', '--hy': '0px', '--out': 0 }));
+	const go = (c: string, x: number, y: number, t: number, d = 0.14) =>
+		dark.to(curs[c], { '--hx': `${x - ROLE_SPOT[c][0]}px`, '--hy': `${y - ROLE_SPOT[c][1]}px`, duration: d, ease: 'power2.inOut' }, t);
 	const choose = (c: string, i: number, t: number, d = 0.2) => dark.set(pick(i), { '--sc': colorOf[c], '--s': 1 }, t).set(pick(i), { '--s': 0 }, t + d);
 
 	// Dark mode: each colour changes value in turn, with a flash
@@ -955,13 +984,13 @@ function init(build: HTMLElement) {
 		const chip = line.querySelector('i');
 		if (chip) dark.fromTo(chip, { scale: 0 }, { scale: 1, duration: 0.18, ease: 'back.out(3)' }, t0 + 0.1);
 	});
-	dark.to(curs.jules, { x: 1470, y: 200 + codeLines.length * 31, duration: codeLines.length * 0.1, ease: 'none' }, 0.2);
+	dark.to(curs.jules, { '--hx': `${1470 - ROLE_SPOT.jules[0]}px`, '--hy': `${codeLines.length * 31}px`, duration: codeLines.length * 0.1, ease: 'none' }, 0.2);
 	go('jules', ROLE_SPOT.jules[0], ROLE_SPOT.jules[1], END_HOLD - 0.4, 0.4);
 
 	// Everyone else steps out, and is back on their spot when the build resumes
 	Object.keys(parked).forEach((id) => {
 		if (ROLE_SPOT[id]) return;
-		dark.to(curs[id], { opacity: 0, duration: 0.18 }, 0).to(curs[id], { opacity: 1, duration: 0.2 }, END_HOLD - 0.25);
+		dark.to(curs[id], { '--out': 1, duration: 0.18 }, 0).to(curs[id], { '--out': 0, duration: 0.2 }, END_HOLD - 0.25);
 	});
 	dark.set({}, {}, HOLD + SLOW);
 

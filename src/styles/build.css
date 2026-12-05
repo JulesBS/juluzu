@@ -1054,6 +1054,11 @@
 	opacity: 0;
 	will-change: transform;
 }
+/* The dark-mode hold moves and hides a cursor through these, leaving its own position alone. */
+.cur > * {
+	translate: var(--hx, 0px) var(--hy, 0px);
+	opacity: calc(1 - var(--out, 0));
+}
 .cur svg {
 	display: block;
 	width: 30px;

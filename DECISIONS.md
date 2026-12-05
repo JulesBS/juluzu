@@ -97,3 +97,13 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **How:** `apply()` sets the build timeline's time from the master's through `buildTime()`, which holds at one moment and then plays a short stretch slowly. A separate timeline (`dark`) runs during the hold. Every cursor on screen is parked at a known spot going in, so the hold can move it freely and hand it back.
 **Over:** A three-second hold with every cursor wandering the sheet (Jules: "the dark version is too long, the cursors move with no purpose"). Before that, a narrow panel in the rail, where every cursor eased to a stop at the same instants (Jules: "All the cursors stop mid air", "It's too small, I want to see fonts displayed at different sizes and colour swatches", "Display some CSS or something code in the right panel when in Dark mode").
 **Because:** It shows the actual mechanism of a design system: named values, then the same interface re-themed by changing them.
+
+## 2026-12-05 — A cursor never stops on nothing
+**Chose:** Every stop a cursor makes is on something that is on screen at that moment (a piece of the interface, or an item on the token sheet), and it selects it. Between two scripted jobs a cursor looks at something on the way; with its work done it checks things over until it leaves. Big empty boxes (the 3D view before the engine, the panel) are not targets; their smaller parts are. While things are being dragged about, cursors go straight to their next job.
+**Over:** Filling gaps with random wandering points (Jules: "some move with no intent nor objects").
+**Because:** Chaos reads as a crowd working only if each cursor is visibly doing something.
+
+## 2026-12-05 — The dark-mode hold moves cursors through its own properties
+**Chose:** The cursor paths (`moves`) own each cursor's x, y and opacity. The dark-mode hold shifts a cursor with `--hx`/`--hy` and hides it with `--out`, which CSS applies on top.
+**Over:** Both timelines animating x, y and opacity.
+**Because:** With both writing the same properties, rewinding left cursors visible at the screen edge or parked in the wrong place (Jules: "Cursors are bugged, some appear at edge of screen when I rewind").
