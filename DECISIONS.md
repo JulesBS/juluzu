@@ -85,3 +85,9 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Chose:** The editor's 3D view has a flat light background and a floor of dots running back to a horizon. The engine's shadow falls on it.
 **Over:** A soft blue-grey gradient backdrop with a faint line grid.
 **Because:** Jules: "The final scene is a bit too AI-slop. Have a dotted grid on the floor instead of the whole page gradient." A first try at a heat-tinted combustor using an iridescent material came out bright magenta for the same reason and was replaced by a painted steel-to-straw-to-blue gradient.
+
+## 2026-12-05 — The engine arrives as a CAD drawing, then a sweep turns it into the textured model
+**Chose:** While the engine is assembled it is drawn like a CAD view: white surfaces, inked edges and silhouettes, the accent kept on the stripe and the cut faces. Then a sweep travels from the intake to the exhaust; behind it the drawing becomes metal, paint and shadow, with a bright line where the two meet. The fan only starts once the sweep is through.
+**How:** One shader hook on every engine material (`drawn()` in `engine3d.ts`): each fragment knows its position along the engine's axis and mixes the CAD look with the real material on either side of the sweep. The edge lines are wiped by the same sweep and switched off afterwards.
+**Over:** Parts arriving as orange wireframes that turned solid one by one.
+**Because:** Jules asked for "a shader on the engine so it starts as a CAD drawing then morphs into proper textures", with a white CAD view of an escalator and its rendered version as the reference. It is also the true order of the work: model first, materials after.

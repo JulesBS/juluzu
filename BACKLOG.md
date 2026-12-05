@@ -27,5 +27,7 @@
 - Hero build ideas not done: tabs and tools in the finished product do nothing yet; it could end by splitting into iPhone, Vision Pro and desktop versions.
 - The 3D engine is procedural and simplified (fan, two compressors, combustor, turbine, casing, cowl). A real model from Jules would look better.
 - `site.css` still holds styles for the old flat engine picture (`.engine`, `.eng-*`), now unused. Remove them.
-- Hero build is about eighteen and a half seconds long. If people leave before the engine, shorten the research and layout phases first.
+- Hero build is about nineteen seconds long. If people leave before the engine, shorten the research and layout phases first.
 - iPhone surface: the status bar shows the time and the island only. Signal and battery icons would finish it.
+- Engine CAD look: the edge lines are one pixel wide (a WebGL limit), so on a very sharp screen they are fine. Thicker lines would need the fat-line helper from Three.js.
+- The hero was last checked on the iPhone, Vision Pro and Desktop surfaces before the flow, stage and engine changes of this afternoon. Recheck them.

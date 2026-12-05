@@ -48,7 +48,7 @@ function init(build: HTMLElement) {
 		{ id: 'a11y', name: 'Contrast', color: '#087f5b', ambient: [6.6, 11.4, 7] },
 		{ id: 'model', name: '3D', color: '#d6336c' },
 		{ id: 'rig', name: 'Rigging', color: '#1c7ed6' },
-		{ id: 'light', name: 'Lighting', color: '#f59f00' },
+		{ id: 'light', name: 'Materials', color: '#f59f00' },
 		{ id: 'motion', name: 'Motion', color: '#37b24d' },
 	];
 	const colorOf = Object.fromEntries(cast.map((c) => [c.id, c.color]));
@@ -299,7 +299,7 @@ function init(build: HTMLElement) {
 	}
 
 	/* ---------- the timeline and its vocabulary ---------- */
-	const st = { b: 0, a: 0, typed: 0, gap: 24 };
+	const st = { b: 0, tex: 0, a: 0, typed: 0, gap: 24 };
 	// Research and the user flow come first, in their own timeline; `tl` is the build itself.
 	// Times in this file are counted from the first sketch, so the intro runs at negative times.
 	const D = 4.5;
@@ -627,12 +627,17 @@ function init(build: HTMLElement) {
 	tl.to(st, { typed: typed.length, duration: typed.length * LETTER, ease: 'none' }, 8.85);
 	visit('copy', 'caption', 8.85, 0.65, [0.72, 0.5]);
 
-	// 9.2  The engine. Real 3D: parts arrive as blueprint lines, then turn solid.
-	tl.to(st, { b: 1, duration: 2.55, ease: 'none' }, 9.25);
+	// 9.2  The engine. Real 3D: the parts arrive as a CAD drawing, white with inked edges.
+	tl.to(st, { b: 1, duration: 2.1, ease: 'none' }, 9.25);
+	// 11.35  Materials. A sweep from intake to exhaust turns the drawing into metal, paint and shadow.
+	const MATS = 11.35;
+	tl.to(st, { tex: 1, duration: 1.0, ease: 'power1.inOut' }, MATS);
+	click('light', MATS - 0.02, 300, 420);
+	at('light', MATS + 1.0, 1080, 400, 'power1.inOut');
 	// a seeded wander inside the 3D view for the 3D crowd
 	const rnd = prng(7);
 	(['model', 'rig', 'light', 'motion'] as const).forEach((c, k) => {
-		for (let t = 9.2 + k * 0.12; t < 11.75; t += 0.38 + rnd() * 0.25) {
+		for (let t = 9.2 + k * 0.12; t < (c === 'light' ? 11.1 : 12.2); t += 0.38 + rnd() * 0.25) {
 			at(c, t, 220 + rnd() * 860, 180 + rnd() * 520);
 		}
 	});
@@ -644,18 +649,18 @@ function init(build: HTMLElement) {
 		visit('motion', `tile${i}`, 10.68 + i * 0.12, 0.14);
 	}
 	view.querySelectorAll<HTMLElement>('.eng-tag').forEach((tag, i) => {
-		tl.to(tag, { '--tg': 1, duration: 0.3, ease: 'back.out(2)' }, 11.45 + i * 0.1);
-		type(tag.querySelector('u'), 11.5 + i * 0.1);
+		tl.to(tag, { '--tg': 1, duration: 0.3, ease: 'back.out(2)' }, 12.15 + i * 0.1);
+		type(tag.querySelector('u'), 12.2 + i * 0.1);
 	});
 
-	// 11.6  It runs. Everyone lets go.
-	tl.to(st, { a: 1, duration: 1.3, ease: 'power2.in' }, 11.55);
-	const SHIP = 12.05;
+	// 12.3  It runs. Everyone lets go.
+	tl.to(st, { a: 1, duration: 1.3, ease: 'power2.in' }, 12.25);
+	const SHIP = 12.75;
 	click('jules', SHIP - 0.05, 1500, 54);
 	tl.to(nodes.share, { scale: 0.92, duration: 0.08 }, SHIP - 0.05).to(nodes.share, { scale: 1, duration: 0.25, ease: 'back.out(3)' }, SHIP + 0.05);
 	gsap.set(toast, { y: 26 });
 	type(toast.querySelector('span'), SHIP + 0.2);
-	tl.to(toast, { opacity: 1, y: 0, duration: 0.3, ease: 'back.out(2)' }, SHIP + 0.1).to(toast, { opacity: 0, y: -12, duration: 0.25 }, 12.95);
+	tl.to(toast, { opacity: 1, y: 0, duration: 0.3, ease: 'back.out(2)' }, SHIP + 0.1).to(toast, { opacity: 0, y: -12, duration: 0.25 }, SHIP + 0.9);
 	gsap.set(shine, { '--sx': '-120%' });
 	tl.to(shine, { opacity: 1, duration: 0.1 }, SHIP + 0.1)
 		.to(shine, { '--sx': '420%', duration: 0.85, ease: 'power2.inOut' }, SHIP + 0.1)
@@ -673,7 +678,7 @@ function init(build: HTMLElement) {
 			.to(dot, { opacity: 0, duration: 0.25 }, SHIP + 0.8);
 	}
 	tl.call(() => engine?.pulse(), [], SHIP);
-	const END = 14;
+	const END = 14.7;
 	tl.set({}, {}, END);
 
 	/* ---------- cursors: turn the visits into paths, and fill the gaps with wandering ---------- */
@@ -766,7 +771,8 @@ function init(build: HTMLElement) {
 		[6.7, 'Tokens'],
 		[7.9, 'Components'],
 		[9.2, 'States'],
-		[11.55, '3D'],
+		[MATS, '3D'],
+		[12.35, 'Materials'],
 		[SHIP, 'First run'],
 		[99, 'Shipped. Try it.'],
 	];
@@ -815,6 +821,7 @@ function init(build: HTMLElement) {
 		});
 		if (engine) {
 			engine.setBuild(st.b);
+			engine.setTexture(st.tex);
 			engine.setAlive(calm ? 0 : st.a);
 			engine.setRunning(visible && st.b > 0);
 		} else art.style.setProperty('--poster', String(st.b));

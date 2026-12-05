@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
-// A turbofan, built from code: no model file. It has three controls.
-//   build (0 to 1): the parts fly in one after another, as blueprint lines first, then solid.
+// A turbofan, built from code: no model file. It has four controls.
+//   build (0 to 1): the parts fly in one after another, drawn as a CAD model: white, with inked edges.
+//   texture (0 to 1): a sweep from intake to exhaust turns the drawing into metal, paint and shadow.
 //   alive (0 to 1): the shafts spin, the combustor glows and air streams through.
 //   drag: the visitor can turn it.
 // The engine's axis is X, with the intake at -X.
@@ -11,6 +12,8 @@ export type EngineLabel = { id: string; x: number; y: number; visible: boolean }
 
 export type Engine = {
 	setBuild(v: number): void;
+	/** 0 to 1: a sweep along the engine that turns the CAD drawing into the finished, textured model. */
+	setTexture(v: number): void;
 	setAlive(v: number): void;
 	/** 0 to 1: pull the finished engine apart along its shaft. */
 	setExplode(v: number): void;
@@ -92,7 +95,72 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		// metal that has been very hot; its heat colours are painted on per vertex, see the combustor
 		hot: () => new THREE.MeshStandardMaterial({ color: 0xffffff, vertexColors: true, roughness: 0.34, metalness: 1, emissive: 0xff7a2a, emissiveIntensity: 0, side: THREE.DoubleSide }),
 	};
-	const lineColor = new THREE.Color(accent);
+	/* ---------- the CAD drawing ----------
+	   Every surface carries a second look: a white model with inked edges, like a CAD view.
+	   One number, the sweep, is a position along the engine's axis. Ahead of it a fragment is
+	   drawn as CAD; behind it, as the finished material. Moving the sweep from the intake to the
+	   exhaust morphs the drawing into the textured engine, with a bright line where they meet. */
+	const cad = {
+		sweep: { value: -99 },
+		toEngine: { value: new THREE.Matrix4() },
+		glow: { value: new THREE.Vector3() },
+	};
+	const CAD_VERT_HEAD = '#include <common>\nuniform mat4 uToEngine;\nvarying float vEngX;';
+	const CAD_VERT_BODY = `#include <begin_vertex>
+		vec4 cadPos = vec4(transformed, 1.0);
+		#ifdef USE_INSTANCING
+			cadPos = instanceMatrix * cadPos;
+		#endif
+		vEngX = (uToEngine * modelMatrix * cadPos).x;`;
+	const CAD_FRAG_HEAD = '#include <common>\nuniform float uSweep;\nuniform vec3 uCadTint;\nuniform vec3 uGlow;\nvarying float vEngX;';
+	const displayRGB = (c: THREE.Color) => {
+		const o = { r: 0, g: 0, b: 0 };
+		c.getRGB(o, THREE.SRGBColorSpace);
+		return new THREE.Vector3(o.r, o.g, o.b);
+	};
+	cad.glow.value.copy(displayRGB(new THREE.Color(accent)));
+	const CAD_WHITE = new THREE.Vector3(0.965, 0.968, 0.975);
+	// Gives a surface material its CAD look. Accent parts keep their colour in the drawing.
+	function drawn<T extends THREE.Material>(mat: T): T {
+		if (mat.userData.cad) return mat;
+		mat.userData.cad = true;
+		const tint = mat.userData.accent ? displayRGB((mat as unknown as THREE.MeshStandardMaterial).color).multiplyScalar(1.14) : CAD_WHITE;
+		mat.onBeforeCompile = (sh) => {
+			sh.uniforms.uSweep = cad.sweep;
+			sh.uniforms.uToEngine = cad.toEngine;
+			sh.uniforms.uGlow = cad.glow;
+			sh.uniforms.uCadTint = { value: tint };
+			sh.vertexShader = sh.vertexShader.replace('#include <common>', CAD_VERT_HEAD).replace('#include <begin_vertex>', CAD_VERT_BODY);
+			sh.fragmentShader = sh.fragmentShader.replace('#include <common>', CAD_FRAG_HEAD).replace(
+				'#include <premultiplied_alpha_fragment>',
+				`float cadDone = 1.0 - smoothstep(uSweep - 0.22, uSweep + 0.22, vEngX);
+				float cadShade = 0.76 + 0.24 * dot(normalize(normal), normalize(vec3(-0.35, 0.6, 0.72)));
+				// where a surface turns away from the eye it is inked, which draws the silhouette
+				float cadRim = smoothstep(0.62, 0.97, 1.0 - abs(dot(normalize(normal), normalize(vViewPosition))));
+				vec3 cadCol = mix(uCadTint * cadShade, vec3(0.34, 0.38, 0.44), cadRim * 0.85);
+				float cadEdge = 1.0 - smoothstep(0.0, 0.13, abs(vEngX - uSweep));
+				gl_FragColor.rgb = mix(cadCol, gl_FragColor.rgb, cadDone) + uGlow * cadEdge * 0.6;
+				#include <premultiplied_alpha_fragment>`,
+			);
+		};
+		mat.customProgramCacheKey = () => 'cad-surface';
+		return mat;
+	}
+	// The inked edges of the drawing. They are wiped away by the same sweep.
+	const inks: THREE.LineSegments[] = [];
+	function ink() {
+		const lm = new THREE.LineBasicMaterial({ color: 0x3f4753, transparent: true, opacity: 0 });
+		lm.onBeforeCompile = (sh) => {
+			sh.uniforms.uSweep = cad.sweep;
+			sh.uniforms.uToEngine = cad.toEngine;
+			sh.vertexShader = sh.vertexShader.replace('#include <common>', CAD_VERT_HEAD).replace('#include <begin_vertex>', CAD_VERT_BODY);
+			sh.fragmentShader = sh.fragmentShader
+				.replace('#include <common>', '#include <common>\nuniform float uSweep;\nvarying float vEngX;')
+				.replace('#include <premultiplied_alpha_fragment>', 'gl_FragColor.a *= smoothstep(uSweep - 0.22, uSweep + 0.22, vEngX);\n#include <premultiplied_alpha_fragment>');
+		};
+		lm.customProgramCacheKey = () => 'cad-ink';
+		return lm;
+	}
 
 	const engine = new THREE.Group();
 	const rig = new THREE.Group(); // turned by the pointer
@@ -113,12 +181,14 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		const mesh = new THREE.Mesh(geo, mat);
 		mesh.castShadow = mesh.receiveShadow = true;
 		parent.add(mesh);
+		drawn(mat);
 		if (!p.mats.includes(mat)) p.mats.push(mat);
 		if (outline) {
-			const lm = new THREE.LineBasicMaterial({ color: lineColor, transparent: true, opacity: 0 });
+			const lm = ink();
 			const lines = new THREE.LineSegments(new THREE.EdgesGeometry(geo, 28), lm);
 			mesh.add(lines);
 			p.lines.push(lm);
+			inks.push(lines);
 		}
 		return mesh;
 	}
@@ -138,6 +208,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	function cutFaces(p: Part, loop: [number, number][], open: number) {
 		const shape = new THREE.Shape(loop.map(([r, x]) => new THREE.Vector2(x, r)));
 		const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(accent), roughness: 0.6, metalness: 0.05, side: THREE.DoubleSide });
+		mat.userData.accent = true;
 		[CUT_FROM, CUT_FROM + Math.PI * 2 - open].forEach((phi) => {
 			const geo = new THREE.ShapeGeometry(shape);
 			geo.rotateX(phi + Math.PI / 2);
@@ -176,7 +247,29 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 			mesh.setMatrixAt(i, m);
 		}
 		parent.add(mesh);
+		drawn(mat);
 		if (!p.mats.includes(mat)) p.mats.push(mat);
+		// the drawn outline of every blade in the ring, as one set of lines
+		const one = new THREE.EdgesGeometry(geo, 40).attributes.position;
+		const all = new Float32Array(one.count * 3 * count);
+		const v = new THREE.Vector3();
+		for (let i = 0; i < count; i++) {
+			m.makeRotationX((i / count) * Math.PI * 2);
+			m.setPosition(x, 0, 0);
+			for (let j = 0; j < one.count; j++) {
+				v.fromBufferAttribute(one, j).applyMatrix4(m);
+				all[(i * one.count + j) * 3] = v.x;
+				all[(i * one.count + j) * 3 + 1] = v.y;
+				all[(i * one.count + j) * 3 + 2] = v.z;
+			}
+		}
+		const lg = new THREE.BufferGeometry();
+		lg.setAttribute('position', new THREE.BufferAttribute(all, 3));
+		const lm = ink();
+		const lines = new THREE.LineSegments(lg, lm);
+		parent.add(lines);
+		p.lines.push(lm);
+		inks.push(lines);
 		return mesh;
 	}
 
@@ -389,7 +482,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		});
 		bolts.castShadow = true;
 		casing.group.add(bolts);
-		casing.mats.push(boltMat);
+		casing.mats.push(drawn(boltMat));
 		const still = new THREE.MeshStandardMaterial({ color: 0x5d636d, roughness: 0.45, metalness: 1 });
 		for (let i = 0; i < 4; i++) bladeRing(casing, casing.group, still, -0.32 + i * 0.2, 0.42, 0.8 - i * 0.05, 34, 0.07, -0.75, -0.3);
 		for (let i = 0; i < 2; i++) bladeRing(casing, casing.group, still, -1.1 + i * 0.24, 0.44, 0.96 - i * 0.05, 30, 0.1, -0.7, -0.35);
@@ -497,7 +590,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	swirl.rotation.y = Math.PI / 2;
 	swirl.position.set(-2.4, 0.03, 0);
 	coneSpin.add(swirl);
-	spinner.mats.push(swirl.material as THREE.Material);
+	spinner.mats.push(drawn(swirl.material as THREE.Material));
 	spinners.push({ obj: coneSpin, speed: 0.45 });
 
 	// 11. Guide vanes behind the fan
@@ -546,6 +639,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		false,
 	);
 	const stripe = new THREE.MeshPhysicalMaterial({ color: new THREE.Color(accent), roughness: 0.35, clearcoat: 0.6, side: THREE.DoubleSide });
+	stripe.userData.accent = true;
 	add(
 		cowl,
 		lathe(
@@ -722,6 +816,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 
 	/* ---------- state ---------- */
 	let build = 0;
+	let texture = 0;
 	let alive = 0;
 	let explode = 0; // eased toward explodeTo
 	let explodeTo = 0;
@@ -742,6 +837,12 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	const N = parts.length;
 	const SPAN = 0.26; // how much of the build each part takes to arrive
 
+	function draw() {
+		rig.updateMatrixWorld(true);
+		cad.toEngine.value.copy(engine.matrixWorld).invert();
+		renderer.render(scene, camera);
+	}
+
 	function pose() {
 		parts.forEach((p, i) => {
 			const start = (i / (N - 1)) * (1 - SPAN);
@@ -758,8 +859,8 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 				m.opacity = solid;
 				m.depthWrite = solid > 0.5;
 			});
-			const wire = t <= 0 ? 0 : Math.min(1, t * 4) * (1 - smooth(0.6, 1, t));
-			p.lines.forEach((l) => (l.opacity = wire * 0.9));
+			const inked = t <= 0 ? 0 : Math.min(1, t * 4);
+			p.lines.forEach((l) => (l.opacity = inked * 0.85));
 		});
 		shadowMat.opacity = smooth(0.1, 0.9, build) * 0.22;
 		floorMat.opacity = smooth(0.1, 0.9, build) * 0.13;
@@ -850,7 +951,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		rig.scale.setScalar((0.86 + 0.14 * settle) / (1 + explode * 0.62));
 		rig.position.y = Math.sin(clock * 0.9) * 0.04 * alive;
 
-		renderer.render(scene, camera);
+		draw();
 
 		if (frameCb) {
 			const v = new THREE.Vector3();
@@ -895,7 +996,14 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		setBuild(v) {
 			build = clamp(v);
 			pose();
-			if (!running) renderer.render(scene, camera);
+			if (!running) draw();
+		},
+		setTexture(v) {
+			texture = clamp(v);
+			// -99 and 99 are "all drawing" and "all textured"; in between, the sweep crosses the engine
+			cad.sweep.value = texture <= 0 ? -99 : texture >= 1 ? 99 : -3.4 + texture * 8;
+			inks.forEach((l) => (l.visible = texture < 1));
+			if (!running) draw();
 		},
 		setAlive(v) {
 			alive = clamp(v);
@@ -905,7 +1013,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 			if (!running) {
 				explode = explodeTo;
 				pose();
-				renderer.render(scene, camera);
+				draw();
 			}
 		},
 		setView(yaw, pitch) {
@@ -919,7 +1027,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		},
 		setPaint(color) {
 			paint.color.set(color);
-			if (!running) renderer.render(scene, camera);
+			if (!running) draw();
 		},
 		setCalm(on) {
 			calm = on;
@@ -934,7 +1042,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 			renderer.setSize(Math.max(1, Math.round(w * scale)), Math.max(1, Math.round(h * scale)), false);
 			camera.aspect = w / h;
 			camera.updateProjectionMatrix();
-			if (!running) renderer.render(scene, camera);
+			if (!running) draw();
 		},
 		setRunning(on) {
 			if (on === running) return;
@@ -948,7 +1056,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 				airMat.opacity = alive * 0.95 * airOn * (1 - explode * 0.85);
 				blurMat.opacity = alive * alive * 0.5;
 				heatMat.opacity = alive * 0.26 * (1 - explode * 0.7);
-				renderer.render(scene, camera);
+				draw();
 			}
 		},
 		onFrame(cb) {
