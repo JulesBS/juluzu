@@ -52,6 +52,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	renderer.setClearColor(0x000000, 0);
 	renderer.toneMapping = THREE.ACESFilmicToneMapping;
 	renderer.toneMappingExposure = 1.05;
+	renderer.shadowMap.enabled = true;
 
 	const scene = new THREE.Scene();
 	const pmrem = new THREE.PMREMGenerator(renderer);
@@ -63,6 +64,16 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 
 	const key = new THREE.DirectionalLight(0xffffff, 2.2);
 	key.position.set(-4, 6, 8);
+	// The key light casts real shadows: blades on blades, the fan on the liner, the engine on the floor.
+	key.castShadow = true;
+	key.shadow.mapSize.set(2048, 2048);
+	key.shadow.camera.left = key.shadow.camera.bottom = -5.5;
+	key.shadow.camera.right = key.shadow.camera.top = 5.5;
+	key.shadow.camera.near = 1;
+	key.shadow.camera.far = 26;
+	key.shadow.bias = -0.0006;
+	key.shadow.normalBias = 0.03;
+	key.shadow.radius = 5;
 	scene.add(key);
 	const rim = new THREE.DirectionalLight(0x9fc4ff, 1.4);
 	rim.position.set(6, 2, -6);
@@ -98,6 +109,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	// Adds a mesh to a part, with its blueprint outline.
 	function add(p: Part, geo: THREE.BufferGeometry, mat: THREE.Material, parent: THREE.Object3D = p.group, outline = true) {
 		const mesh = new THREE.Mesh(geo, mat);
+		mesh.castShadow = mesh.receiveShadow = true;
 		parent.add(mesh);
 		if (!p.mats.includes(mat)) p.mats.push(mat);
 		if (outline) {
@@ -139,7 +151,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	// A ring of blades on one disc.
 	function bladeRing(p: Part, parent: THREE.Object3D, mat: THREE.Material, x: number, rIn: number, rOut: number, count: number, chord: number, pitch: number, twist: number) {
 		const len = rOut - rIn;
-		const geo = new THREE.BoxGeometry(chord, len, chord * 0.07, 4, 8, 1);
+		const geo = new THREE.BoxGeometry(chord, len, chord * 0.06, 6, 12, 1);
 		const pos = geo.attributes.position;
 		for (let i = 0; i < pos.count; i++) {
 			const y = pos.getY(i);
@@ -154,6 +166,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		}
 		geo.computeVertexNormals();
 		const mesh = new THREE.InstancedMesh(geo, mat, count);
+		mesh.castShadow = mesh.receiveShadow = true;
 		const m = new THREE.Matrix4();
 		for (let i = 0; i < count; i++) {
 			m.makeRotationX((i / count) * Math.PI * 2);
@@ -275,6 +288,34 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 			[1.1, 2.42],
 		];
 		cutFaces(casing, [...skin, ...skin.map(([r, x]) => [r - 0.07, x] as [number, number]).reverse()], Math.PI * 0.86);
+		// the bolted joints between the casing's sections
+		const flange = M.steel();
+		(
+			[
+				[-1.42, 1.06],
+				[-0.62, 1.08],
+				[0.5, 0.66],
+				[0.7, 0.86],
+				[1.42, 0.88],
+				[2.4, 1.1],
+			] as [number, number][]
+		).forEach(([x, r]) => {
+			add(
+				casing,
+				lathe(
+					[
+						[r, x - 0.03],
+						[r + 0.075, x - 0.03],
+						[r + 0.075, x + 0.03],
+						[r, x + 0.03],
+					],
+					Math.PI * 0.86,
+				),
+				flange,
+				casing.group,
+				false,
+			);
+		});
 		const still = new THREE.MeshStandardMaterial({ color: 0x5d636d, roughness: 0.45, metalness: 1 });
 		for (let i = 0; i < 4; i++) bladeRing(casing, casing.group, still, -0.32 + i * 0.2, 0.42, 0.8 - i * 0.05, 34, 0.07, -0.75, -0.3);
 		for (let i = 0; i < 2; i++) bladeRing(casing, casing.group, still, -1.1 + i * 0.24, 0.44, 0.96 - i * 0.05, 30, 0.1, -0.7, -0.35);
@@ -358,7 +399,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	const fanSpin = new THREE.Group();
 	fan.group.add(fanSpin);
 	add(fan, disc(0.46, 0.34, -1.82), M.dark(), fanSpin);
-	bladeRing(fan, fanSpin, M.titanium(), -1.82, 0.44, 1.5, 24, 0.4, 0.66, 0.55);
+	bladeRing(fan, fanSpin, new THREE.MeshStandardMaterial({ color: 0xc6cbd3, roughness: 0.24, metalness: 1 }), -1.82, 0.44, 1.5, 20, 0.6, 0.92, 0.5);
 	spinners.push({ obj: fanSpin, speed: 0.45 });
 
 	// 10. Spinner cone
@@ -528,8 +569,8 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 
 	// The bounding box a 3D tool shows while something is being placed.
 	const boxMat = new THREE.LineBasicMaterial({ color: 0x2f6bff, transparent: true, opacity: 0 });
-	const bbox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(7.0, 4.2, 4.2)), boxMat);
-	bbox.position.set(0.5, 0, 0);
+	const bbox = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(5.2, 2.5, 2.5)), boxMat);
+	bbox.position.set(0.7, 0, 0);
 	engine.add(bbox);
 	const axes = new THREE.Group();
 	(
@@ -544,12 +585,13 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 		(arrow.cone.material as THREE.MeshBasicMaterial).transparent = true;
 		axes.add(arrow);
 	});
-	axes.position.set(-3.0, -2.1, 2.1);
+	axes.position.set(-1.9, -1.25, 1.25);
 	engine.add(axes);
 
 	/* ---------- air ---------- */
-	const AIR = 900;
-	const airPos = new Float32Array(AIR * 3);
+	const AIR = 700;
+	const TRAIL = 5; // points per particle
+	const airPos = new Float32Array(AIR * TRAIL * 3);
 	const airSeed = new Float32Array(AIR * 4); // radius, angle, speed, phase
 	for (let i = 0; i < AIR; i++) {
 		const core = i % 4 === 0;
@@ -561,7 +603,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	}
 	const airGeo = new THREE.BufferGeometry();
 	airGeo.setAttribute('position', new THREE.BufferAttribute(airPos, 3));
-	const airCol = new Float32Array(AIR * 3);
+	const airCol = new Float32Array(AIR * TRAIL * 3);
 	airGeo.setAttribute('color', new THREE.BufferAttribute(airCol, 3));
 	const dot = document.createElement('canvas');
 	dot.width = dot.height = 64;
@@ -575,7 +617,7 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	const airMat = new THREE.PointsMaterial({
 		color: 0xffffff,
 		vertexColors: true,
-		size: 0.12,
+		size: 0.1,
 		map: new THREE.CanvasTexture(dot),
 		transparent: true,
 		opacity: 0,
@@ -600,6 +642,12 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 	shadow.rotation.x = -Math.PI / 2;
 	shadow.position.set(0.3, -2.25, 0);
 	rig.add(shadow);
+	const floorMat = new THREE.ShadowMaterial({ opacity: 0 });
+	const floor = new THREE.Mesh(new THREE.PlaneGeometry(16, 10), floorMat);
+	floor.rotation.x = -Math.PI / 2;
+	floor.position.y = -2.24;
+	floor.receiveShadow = true;
+	rig.add(floor);
 
 	/* ---------- labels: points on the engine, reported in canvas pixels ---------- */
 	const anchors: { id: string; at: THREE.Vector3 }[] = [
@@ -649,9 +697,13 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 			const wire = t <= 0 ? 0 : Math.min(1, t * 4) * (1 - smooth(0.6, 1, t));
 			p.lines.forEach((l) => (l.opacity = wire * 0.9));
 		});
-		shadowMat.opacity = smooth(0.1, 0.9, build) * 0.4;
-		const placing = smooth(0, 0.08, build) * (1 - smooth(0.82, 0.98, build));
-		boxMat.opacity = placing * 0.55;
+		shadowMat.opacity = smooth(0.1, 0.9, build) * 0.22;
+		floorMat.opacity = smooth(0.1, 0.9, build) * 0.13;
+		// The box frames the first parts as they are placed, then gets out of the way.
+		const placing = smooth(0, 0.05, build) * (1 - smooth(0.2, 0.36, build));
+		boxMat.opacity = placing * 0.6;
+		bbox.visible = placing > 0.01;
+		bbox.scale.setScalar(0.92 + 0.08 * smooth(0, 0.1, build) + 0.1 * smooth(0.2, 0.36, build));
 		axes.visible = placing > 0.02;
 		axes.children.forEach((a) => {
 			const arrow = a as THREE.ArrowHelper;
@@ -692,19 +744,24 @@ export function createEngine(canvas: HTMLCanvasElement, accent = '#d93b12'): Eng
 			for (let i = 0; i < AIR; i++) {
 				const r = airSeed[i * 4];
 				const a = airSeed[i * 4 + 1];
-				const x = -3.6 + ((clock * airSeed[i * 4 + 2] * (0.3 + alive * 0.7) + airSeed[i * 4 + 3]) % 8.2);
-				// The core stream narrows through the compressor and widens again.
-				const squeeze = r < 1 ? 1 - 0.3 * smooth(-1.2, 0.5, x) + 0.25 * smooth(1.4, 2.6, x) : 1 - 0.12 * smooth(-1, 1.2, x);
-				const rr = r * squeeze;
-				const swirlA = a + (r < 1 ? x * 0.35 : x * 0.08);
-				airPos[i * 3] = x;
-				airPos[i * 3 + 1] = Math.sin(swirlA) * rr;
-				airPos[i * 3 + 2] = Math.cos(swirlA) * rr;
-				// cold air is blue; what has been through the combustor comes out orange
-				const burnt = r < 1 ? smooth(0.9, 1.7, x) : 0;
-				airCol[i * 3] = 0.12 + burnt * 0.88;
-				airCol[i * 3 + 1] = 0.56 - burnt * 0.14;
-				airCol[i * 3 + 2] = 1 - burnt * 0.85;
+				const head = -3.6 + ((clock * airSeed[i * 4 + 2] * (0.3 + alive * 0.7) + airSeed[i * 4 + 3]) % 8.2);
+				for (let k = 0; k < TRAIL; k++) {
+					const x = head - k * 0.075;
+					// The core stream narrows through the compressor and widens again.
+					const squeeze = r < 1 ? 1 - 0.3 * smooth(-1.2, 0.5, x) + 0.25 * smooth(1.4, 2.6, x) : 1 - 0.12 * smooth(-1, 1.2, x);
+					const rr = r * squeeze;
+					const swirlA = a + (r < 1 ? x * 0.35 : x * 0.08);
+					const o = (i * TRAIL + k) * 3;
+					airPos[o] = x;
+					airPos[o + 1] = Math.sin(swirlA) * rr;
+					airPos[o + 2] = Math.cos(swirlA) * rr;
+					// cold air is blue; what has been through the combustor comes out orange; the tail fades
+					const burnt = r < 1 ? smooth(0.9, 1.7, x) : 0;
+					const fade = k / TRAIL;
+					airCol[o] = 0.12 + burnt * 0.88 + (0.86 - (0.12 + burnt * 0.88)) * fade;
+					airCol[o + 1] = 0.56 - burnt * 0.14 + (0.9 - (0.56 - burnt * 0.14)) * fade;
+					airCol[o + 2] = 1 - burnt * 0.85 + (0.96 - (1 - burnt * 0.85)) * fade;
+				}
 			}
 			airGeo.attributes.position.needsUpdate = true;
 			airGeo.attributes.color.needsUpdate = true;
