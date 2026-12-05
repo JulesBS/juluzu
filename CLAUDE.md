@@ -42,6 +42,7 @@ There are no tests and no deploy command. `main` deploys nowhere.
 - `src/styles/tokens.css` — one set of token names, four sets of values (one per surface). `src/styles/site.css` — components and one layout per surface, written only against tokens.
 - `src/scripts/player.ts` — watches which step is on screen, drives the scroll-linked pictures, switches surface, sets the browser's theme colour to match it.
 - `src/scripts/build.ts`, `src/styles/build.css` — the hero: a product that builds itself from 0 to 1, as one timeline. `src/scripts/engine3d.ts` — its jet engine, built from code in Three.js.
+- `src/data/foundations.json` — real colour tokens from Jules's Figma library, written by `tools/fig-tokens.mjs` (how to run it is at the top of the file).
 - `public/work/` — images of Jules's JigSpace work, exported from his local asset library. `public/` is served as-is.
 - `.claude/skills/` — procedures, loaded when needed.
 

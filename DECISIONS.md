@@ -123,3 +123,8 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Over:** "When the day is big", which did not fit the hospital work (Jules: "that wasn't a big timely event, feel like we need to reorganise the story a bit here"). And showing the 2021 Snapchat Lens screens (Jules: "not that spectacular anymore so we need to either spin the story ... or just stay vague and use their logo to flex").
 **Because:** What the three have in common is the partner, not a date. A logo and one true line say more than a dated screenshot.
 
+## 2026-12-05 — The Design system step shows the real tokens, read from the saved Figma file
+**Chose:** A panel under the step with a specimen card, a Light / Dark / Tenant switch, six real token names with what each points to and its value, and four core colour ramps. The data is read straight from Jules's saved `Foundations` Figma file by `tools/fig-tokens.mjs` (a `.fig` is a zip; its document is in Figma's kiwi format) and kept in `src/data/foundations.json`. The counts in the text (114 colour variables; 2,879 components in 212 sets) were counted the same way, in the Foundations and UIToolkit Components files.
+**Over:** Screenshots exported from Figma, which need a paid seat for the API or MCP (Jules's seats allow about six calls a month) or exporting by hand. Also over leaving the step with only the drawn layers.
+**Because:** Real names and values, live and switchable, prove the system better than a picture, and they stay sharp on every surface. Reading the file locally needs nothing from Figma.
+

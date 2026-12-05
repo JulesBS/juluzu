@@ -8,6 +8,7 @@ import audiLogo from '../logos/audi.svg?raw';
 import medtronicLogo from '../logos/medtronic.svg?raw';
 import stjudeLogo from '../logos/stjude.svg?raw';
 import snapLogo from '../logos/snap.svg?raw';
+import foundations from '../data/foundations.json';
 
 // The site is one presentation, told in steps, in the format Jules designed at JigSpace.
 // It is a normal page: every step is a section, and the page scrolls natively.
@@ -49,6 +50,12 @@ const clients = [
 	{ name: 'Alfa Romeo Sauber F1 Team', logo: '', mask: '/logos/sauber.webp', ratio: 2.306, h: 2.1 },
 	{ name: 'St. Jude Children’s Research Hospital', logo: stjudeLogo, h: 1.5 },
 ];
+
+// The real design tokens of JigSpace, read from the Foundations Figma library (see
+// src/data/foundations.json). The panel shows a few of them and one specimen they colour.
+const tokenRows = ['color-brand-primary', 'color-surface-default', 'color-surface-subtle', 'color-text-default', 'color-text-subtle', 'color-border-default'];
+const tokenVar = (name: string) => `--tk-${name.replace('color-', '')}`;
+const tokenStyle = foundations.tokens.map((t) => `${tokenVar(t.name)}:${t.values[0].hex}`).join(';');
 
 // One-off work made with a single partner. Kept short on purpose: the logo does the talking.
 const partners = [
@@ -341,6 +348,61 @@ const protos = [
 							</div>
 						</div>
 					</div>
+					<div class="proof proof-tokens" data-tokens style={tokenStyle}>
+						<div class="tk-stage">
+							<div class="switch" role="group" aria-label="Colour mode" data-modes>
+								{
+									foundations.modes.map((m, i) => (
+										<button type="button" data-mode-to={i} aria-pressed={i === 0 ? 'true' : 'false'}>
+											{m}
+										</button>
+									))
+								}
+							</div>
+							<div class="tk-card" aria-hidden="true">
+								<span class="tk-tag">Success</span>
+								<b>Text default</b>
+								<span>Text subtle, on the default surface.</span>
+								<div class="tk-actions"><i class="tk-primary">Get started</i><i class="tk-secondary">Learn more</i></div>
+							</div>
+						</div>
+						<div class="proof-body">
+							<h3>The real tokens, read from the Figma library</h3>
+							<p>
+								{foundations.counts.colours} colour variables, each with a value for Light, Dark and Tenant, the mode a
+								customer’s own brand plugs into. On top of them: 2,879 components in 212 sets.
+							</p>
+							<dl class="tk-table">
+								{
+									tokenRows.map((name) => {
+										const t = foundations.tokens.find((x) => x.name === name)!;
+										return (
+											<div data-token={name}>
+												<dt>
+													<i style={`background:var(${tokenVar(name)})`} />
+													{name}
+												</dt>
+												<dd>
+													<span data-from>{t.values[0].from}</span>
+													<b data-hex>{t.values[0].hex}</b>
+												</dd>
+											</div>
+										);
+									})
+								}
+							</dl>
+							<div class="tk-ramps" aria-hidden="true">
+								{
+									foundations.ramps.map((r) => (
+										<div>
+											<span>{r.name}</span>
+											<p>{r.steps.map((s) => <i style={`background:${s[1]}`} />)}</p>
+										</div>
+									))
+								}
+							</div>
+						</div>
+					</div>
 				</section>
 
 				<!-- Step 3: one-off work made with a single partner. -->
@@ -608,6 +670,7 @@ const protos = [
 			</div>
 		</dialog>
 
+		<script type="application/json" id="token-modes" set:html={JSON.stringify(foundations.tokens)} />
 		<script type="application/json" id="step-names" set:html={JSON.stringify(steps.map((s) => s.name))} />
 		<script>
 			import '../scripts/player.ts';
