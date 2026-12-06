@@ -3,9 +3,9 @@
 <!-- Write-trigger: every commit. OVERWRITE, don't append. Keep it short. -->
 
 phase: live
-focus: the six-step home page is live at https://juluzu.netlify.app since 2026-12-06 (pushed on Jules's word). Steps: Hello, What you get, How I work, Mistakes, The work, Talk (DECISIONS.md, last entry). His deslop pass reworded 26 sentences across the five pages. The quote in How I work is real: he supplied it and confirmed JigSpace's CTO agreed to it. Checked before the push: 375, 834 and 1440 wide, all four surfaces, check and build. Not checked: a real phone, Safari, juluzu.com (the domain does not answer yet).
-next: Jules rewrites the copy himself (every sentence Claude drafted is listed at the end of BACKLOG.md), gives one outcome per case study, names what "Worked closely with" means, and points juluzu.com at Netlify. Once he has settled on the page, remove the styles the old steps left behind (BACKLOG.md). Search engines stay out until the drafts are checked (`indexable` in `src/components/Meta.astro`).
-blocked: nothing. Pushing still waits for Jules's word each time (it costs Netlify credits: CLAUDE.md, Workflow).
+focus: the six-step home page is live at https://juluzu.netlify.app (pushed 2026-12-06). After that push, a full design critique (22/32, 13/20 on the technical audit, 43 findings) and three fixes from it, committed locally and NOT pushed: Email me stays in view (top bar on a wide screen, the stepper's main button on the last step); on a wide screen the first screen is clean until the first scroll, so the four proof numbers are readable on a laptop; buttons, switch segments, linked tiles and step dashes answer the pointer, and linked tiles say where they lead. Checked with headless screenshots at 1280x800, 1280x720, 1000x760 and 375x812, the detector, type-check and build. Not checked: a real phone, Safari, the hover states on the iPhone, Vision Pro and Desktop surfaces.
+next: Jules looks at the three fixes on localhost and says whether to push. Then, as before: he rewrites the copy (drafts listed at the end of BACKLOG.md), gives one outcome per case study, names what "Worked closely with" means, points juluzu.com at Netlify. What the critique left open is in BACKLOG.md under "From the design critique of 2026-12-06".
+blocked: nothing. Pushing waits for Jules's word each time (it costs Netlify credits: CLAUDE.md, Workflow). The hero's motion is not to be changed (DECISIONS.md, 2026-12-06).
 
 ## In flight
 - nothing

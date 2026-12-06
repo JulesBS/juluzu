@@ -118,6 +118,12 @@ button {
 		background-color 0.2s,
 		color 0.2s;
 }
+@media (hover: hover) {
+	.switch > :not([aria-pressed='true'], [data-on]):hover {
+		background: color-mix(in srgb, currentColor 10%, transparent);
+		color: var(--seg-on-ink);
+	}
+}
 .switch > [aria-pressed='true'],
 .switch > [data-on] {
 	background: var(--seg-on-bg);
@@ -140,7 +146,19 @@ button {
 	transition:
 		transform 0.15s,
 		opacity 0.2s,
-		filter 0.2s;
+		background-color 0.25s,
+		color 0.25s;
+}
+/* Hover lays a little of the control's own ink over it: lighter on a dark button, darker on a
+   light one, whatever the surface. */
+.btn::before {
+	content: '';
+	position: absolute;
+	inset: 0;
+	background: currentColor;
+	opacity: 0;
+	transition: opacity 0.2s;
+	pointer-events: none;
 }
 .btn-primary {
 	background: var(--btn-bg);
@@ -165,8 +183,8 @@ button {
 	transform: scale(0.97);
 }
 @media (hover: hover) {
-	.btn:hover:not(:disabled) {
-		filter: brightness(1.08);
+	.btn:hover:not(:disabled)::before {
+		opacity: 0.14;
 	}
 }
 /* Vision Pro lights a control where you look at it. Here, where you point. */
@@ -586,7 +604,7 @@ button {
 .range .well-dark b {
 	font-weight: 600;
 }
-/* A tile that leads somewhere is a link all over. */
+/* A tile that leads somewhere is a link all over, and says where it leads on its last line. */
 :is(.range, .cases) h3 a {
 	color: inherit;
 	text-decoration: underline;
@@ -597,6 +615,37 @@ button {
 	content: '';
 	position: absolute;
 	inset: 0;
+}
+.tile-go {
+	margin-top: auto;
+	padding-top: 0.9rem;
+	color: var(--tint);
+	font: 600 0.9375rem / 1.2 var(--ui-font);
+}
+/* It answers the pointer and the keyboard as one thing: the whole tile lifts and is ringed. */
+:is(.range, .cases) .tile:has(h3 a) {
+	transition:
+		translate 0.25s cubic-bezier(0.2, 0.8, 0.2, 1),
+		outline-color 0.2s;
+	outline: 1.5px solid transparent;
+	outline-offset: -1.5px;
+}
+:is(.range, .cases) h3 a:focus-visible {
+	outline: none;
+}
+:is(.range, .cases) .tile:has(h3 a:focus-visible) {
+	outline: 2.5px solid var(--focus);
+	outline-offset: 3px;
+}
+@media (hover: hover) {
+	:is(.range, .cases) .tile:has(h3 a:hover) {
+		translate: 0 -3px;
+		outline-color: color-mix(in srgb, var(--tint) 60%, transparent);
+	}
+	:is(.range, .cases) .tile:has(h3 a:hover) :is(.tile-go, .cases-go) {
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
 }
 
 /* The six further tiles of "What you get" open under the first six. A plain <details>: it
@@ -2304,15 +2353,45 @@ button {
 		height: 3px;
 		border-radius: 3px;
 		background: currentColor;
-		opacity: 0.28;
+		/* 0.5 of the ink on white is 3.5 to 1: a dash is a control and has to be seen. */
+		opacity: 0.5;
 		transition:
 			opacity 0.2s,
 			height 0.2s;
+	}
+	[data-surface='web'] .steps button:hover::after {
+		opacity: 0.85;
+		height: 5px;
 	}
 	[data-surface='web'] .steps button[aria-current]::after {
 		opacity: 1;
 		height: 6px;
 		background: var(--tint);
+	}
+	/* A dash says which step it is when pointed at or focused. */
+	[data-surface='web'] .steps-t {
+		position: absolute;
+		bottom: calc(100% + 0.4rem);
+		left: 50%;
+		translate: -50% 0.25rem;
+		padding: 0.45rem 0.7rem;
+		border-radius: 0.6rem;
+		background: var(--btn-bg);
+		color: var(--btn-ink);
+		font: var(--ui-weight) 0.8125rem / 1 var(--ui-font);
+		white-space: nowrap;
+		opacity: 0;
+		visibility: hidden;
+		pointer-events: none;
+		transition:
+			opacity 0.15s,
+			translate 0.15s,
+			visibility 0.15s;
+	}
+	[data-surface='web'] .steps button:is(:hover, :focus-visible) .steps-t {
+		translate: -50% 0;
+		opacity: 1;
+		visibility: visible;
 	}
 }
 

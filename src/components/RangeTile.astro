@@ -45,6 +45,19 @@ const { item: r } = Astro.props;
 			</figure>
 		)
 	}
-	<h3>{r.href ? <a href={r.href} target={r.out ? '_blank' : undefined} rel={r.out ? 'noopener' : undefined}>{r.title}</a> : r.title}</h3>
+	<h3>
+		{
+			r.href ? (
+				<a href={r.href} target={r.out ? '_blank' : undefined} rel={r.out ? 'noopener' : undefined}>
+					{r.title}
+					{r.out && <span class="sr"> (opens in a new tab)</span>}
+				</a>
+			) : (
+				r.title
+			)
+		}
+	</h3>
 	<p>{r.text}</p>
+	{/* A tile that leads somewhere says so, like the case study cards do. */}
+	{r.href && <span class="tile-go">{r.out ? 'Open the prototype' : 'Read the case study'}</span>}
 </li>

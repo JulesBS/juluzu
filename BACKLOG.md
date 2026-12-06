@@ -54,6 +54,23 @@ Fixed the same day: link preview card, CV page, hiring facts and visible address
 - Phone performance: Lighthouse on the built home page gave 74 and then 85 on two runs with no change in between (page responds to touch after about 600 to 800 ms of blocked time, from the hero script). Not worked on: the only cheap lever is to load the 3D engine later, which would move its stutter into the middle of the animation.
 - Contrast inside the hero build (white on the purple and teal name tags) is still under 4.5 to 1. The build is decorative and hidden from screen readers, and Jules wants it left alone.
 
+## From the design critique of 2026-12-06, still open
+
+The full list (43 findings) is in `.impeccable/critique/`, a folder Impeccable keeps out of git, so it exists on this Mac only. Done the same day: Email me in view, the proof numbers on a laptop's first screen, hover and link feedback. Not to be done: anything about the hero's motion (Jules, DECISIONS.md).
+
+- Belief: the four numbers are inputs (years, platforms, keynotes, team size) and the case studies start two thirds down the page. Needs one outcome per case study from Jules (same as the review above).
+- Phone: the page is about 12.7 screens long at 375 wide, and the tile pictures are about 165px wide and unreadable. Options: tiles in one column or cropped for that size, one prototype plus links, each mistake's story folded under its title.
+- The Mistakes step is text only. A still of that build stage, or the real before and after, beside each mistake.
+- Contrast on the other surfaces: Desktop primary button 3.50 to 1 (white on `#f0541f` at 13px), iPhone orange link 4.10 to 1, Vision tint links about 3.5 to 3.8 to 1. `--brand-deep` would pass.
+- Keyboard: no skip link (12 tab stops before the content); the step buttons scroll but leave focus in the nav; no `scroll-padding`, so a focused link can sit under the bar or the bottom strip; the arrow-key handler ignores Shift and fires inside the open menu (`player.ts`).
+- Every content image has empty alt text, including the work that is the proof.
+- Weight: the hero poster is 285 KB and hidden once scripts run; tile pictures are 1200 to 1800px sources shown at about 300px (Lighthouse: about 537 KB to save). On a phone the hero's setup blocks the main thread for about a second, and the pointer tilt writes to `:root`.
+- Desktop surface: sub-headings (26 to 30px) are larger than section titles (18px) because their sizes are hard-coded.
+- "Or copy the address" in the last step is a mail link; nothing is copied.
+- The surface switch's selected segment is 1.11 to 1 against its track on the web surface.
+- Inside the hero build, Jules's call, not asked for: the caption still says "Research" while the flow chart draws (one number in the `phases` table); the circled note gets no hold before it fades; cursor name tags cover the notes.
+- Mobbin: its connector refused searches with "requires a paid plan" on 2026-12-06, so the critique had no Mobbin references.
+
 ## Drafted by Claude, for Jules to correct
 Jules's rule (2026-12-05): missing story gets written as a draft, he corrects later. Each line below is a claim Claude wrote without a source. Remove a line once it is confirmed or replaced.
 
