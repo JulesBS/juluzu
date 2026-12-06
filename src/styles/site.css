@@ -1335,9 +1335,24 @@ button {
 }
 
 /* On a phone the count is a button that opens the menu. */
-.count-open,
-.bar-mail {
+.count-open {
 	display: none;
+}
+/* On the last step there is nowhere further to go, so the main button is the ask. */
+.stepper-end {
+	display: none;
+}
+[data-last] .stepper-end {
+	display: inline-flex;
+}
+[data-last] .stepper [data-next] {
+	display: none;
+}
+/* The way to write to Jules is in the bar on every screen, at the size of the switch beside it. */
+.bar-mail {
+	--control-h: 2.25rem;
+	--control-pad: 0.95rem;
+	font-size: 0.875rem;
 }
 
 /* the menu: a sheet from the bottom of a phone */
@@ -2239,6 +2254,13 @@ button {
 		-webkit-mask-image: linear-gradient(to top, #000 68%, transparent);
 		mask-image: linear-gradient(to top, #000 68%, transparent);
 	}
+	/* Off the first screen, where the big button is, the bar's Email me takes the primary colours:
+	   it is then the one way to write that is always in view. */
+	[data-surface='web']:not([data-top]) .bar-mail {
+		background: var(--btn-bg);
+		color: var(--btn-ink);
+		box-shadow: inset 0 0 0 1.5px var(--btn-border);
+	}
 	[data-surface='web'] .steps {
 		position: fixed;
 		z-index: 5;
@@ -2392,7 +2414,7 @@ button {
 		background: var(--panel-bg);
 		border-radius: 0 0 calc(var(--app-radius) - 0.7rem) calc(var(--app-radius) - 0.7rem);
 	}
-	[data-surface='ios'] .stepper [data-next] {
+	[data-surface='ios'] .stepper :is([data-next], .stepper-end) {
 		flex: 1;
 	}
 	[data-surface='ios'] .count {
@@ -2603,12 +2625,6 @@ button {
 	.bar-switch {
 		display: none;
 	}
-	.bar-mail {
-		display: inline-flex;
-		--control-h: 2.25rem;
-		--control-pad: 0.9rem;
-		font-size: 0.875rem;
-	}
 	.step {
 		scroll-margin-top: 0.5rem;
 	}
@@ -2638,7 +2654,7 @@ button {
 		opacity: 0;
 		visibility: hidden;
 	}
-	.stepper [data-next] {
+	.stepper :is([data-next], .stepper-end) {
 		flex: 1;
 		min-width: 0;
 	}

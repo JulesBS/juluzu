@@ -11,6 +11,7 @@ const app = document.querySelector<HTMLElement>('[data-app]')!;
 const prev = document.querySelector<HTMLButtonElement>('[data-prev]')!;
 const next = document.querySelector<HTMLButtonElement>('[data-next]')!;
 const nextLabel = document.querySelector<HTMLElement>('[data-next-label]')!;
+const nextMail = document.querySelector<HTMLElement>('[data-next-mail]');
 const counts = [...document.querySelectorAll<HTMLElement>('[data-count]')];
 const menu = document.querySelector<HTMLDialogElement>('[data-menu]')!;
 const sections = [...document.querySelectorAll<HTMLElement>('[data-step]')];
@@ -96,7 +97,12 @@ function setStep(i: number) {
 	});
 	counts.forEach((c) => (c.textContent = String(i + 1)));
 	prev.disabled = i === 0;
-	nextLabel.textContent = i === N - 1 ? 'Back to the start' : `Next: ${names[i + 1]}`;
+	// On the last step the Next button gives its place to "Email me" (CSS, from data-last).
+	const last = i === N - 1;
+	if (!last) nextLabel.textContent = `Next: ${names[i + 1]}`;
+	const hadFocus = document.activeElement === next;
+	root.toggleAttribute('data-last', last);
+	if (last && hadFocus) nextMail?.focus();
 }
 
 /* ---------- buttons and keys: the only things that move the page ---------- */
@@ -108,7 +114,7 @@ function goTo(i: number) {
 }
 
 prev.addEventListener('click', () => goTo(step - 1));
-next.addEventListener('click', () => goTo(step === N - 1 ? 0 : step + 1));
+next.addEventListener('click', () => goTo(step + 1));
 gotos.forEach((b) => b.addEventListener('click', () => goTo(Number(b.dataset.goto))));
 
 window.addEventListener('keydown', (e) => {
