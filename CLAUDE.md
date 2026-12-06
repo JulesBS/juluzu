@@ -5,7 +5,7 @@
 @GOTCHAS.md
 
 ## What this is
-Jules's personal portfolio site, live at https://juluzu.netlify.app since 2026-12-06 and planned to move to juluzu.com. A creative, effects-heavy static site: Astro, with GSAP (the hero timeline) and Three.js (the hero's 3D engine). The site is one normally scrolling page: a presentation told in eight steps, in the step-by-step format Jules designed at JigSpace, and it can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop) that share one markup and differ only in tokens. Each project can have a case study page that tells how the work was made (three so far: `/work/vision-pro`, `/work/design-system` and `/work/nine-years`), and `/cv` is his CV as a page. The site has two jobs: get Jules a design role, and freelance projects. Hosting: Netlify, connected to this repo by Jules: every push to `main` is published, and each publish costs him Netlify credits.
+Jules's personal portfolio site, live at https://juluzu.netlify.app since 2026-12-06 and planned to move to juluzu.com. A creative, effects-heavy static site: Astro, with GSAP (the hero timeline) and Three.js (the hero's 3D engine). The site is one normally scrolling page: a presentation told in six steps, in the order of a founder's questions (what you get, how it gets built, the mistakes, the work, how to reach him), in the step-by-step format Jules designed at JigSpace, and it can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop) that share one markup and differ only in tokens. Each project can have a case study page that tells how the work was made (three so far: `/work/vision-pro`, `/work/design-system` and `/work/nine-years`), and `/cv` is his CV as a page. The site has two jobs: get Jules a design role, and freelance projects. Hosting: Netlify, connected to this repo by Jules: every push to `main` is published, and each publish costs him Netlify credits.
 
 ## Invariants
 - The repo is public (github.com/JulesBS/juluzu). Never commit secrets, env files, client work under NDA, or private contact details.
@@ -39,6 +39,7 @@ There are no tests and no deploy command: pushing is the deploy. Netlify builds 
 - `BACKLOG.md` — deferred work. Read when picking up something new.
 - `public/proto/` — Jules's own HTML prototypes and written specifications, copied unchanged.
 - `src/pages/index.astro` — the whole site: step content, markup, the client list, the contact links (empty values hide a link) and the hiring facts of the last step (`terms`).
+- `src/components/RangeTile.astro` — one tile of the "What you get" step (used for the six shown and the six behind the toggle).
 - `src/components/Meta.astro` — the head tags every page shares: description, link preview card, and the one switch that keeps search engines out (`indexable`). `public/og.jpg` is the card's picture (1200 by 630): the headline beside the finished hero build. `tools/og-card.mjs` makes it again (how to run it is at the top of the file); do that when the headline or the look of the build changes.
 - `netlify.toml` — how Netlify builds the site. `astro.config.mjs` takes the site's address from Netlify at build time.
 - `src/logos/` — client logos as single-colour SVGs, inlined into the page. `public/logos/` holds logos that only exist as bitmaps, used as a CSS mask. A client with neither is set as text.
@@ -55,7 +56,7 @@ There are no tests and no deploy command: pushing is the deploy. Netlify builds 
 - `.claude/skills/` — procedures, loaded when needed.
 
 ## Drafted content
-Since 2026-12-05 Jules's rule is: where a story has gaps, write the missing parts as drafts and he corrects them later. Every drafted claim is listed in BACKLOG.md under "Drafted by Claude". Keep that list true: add to it in the same commit that adds a drafted claim, and remove a line once Jules has confirmed or replaced it. Do not make up numbers, quotes from real people, or results attributed to a named company; leave those as gaps and say so.
+Since 2026-12-05 Jules's rule is: where a story has gaps, write the missing parts as drafts and he corrects them later. Every drafted claim is listed in BACKLOG.md under "Drafted by Claude". Keep that list true: add to it in the same commit that adds a drafted claim, and remove a line once Jules has confirmed or replaced it. Do not make up numbers, quotes from real people, or results attributed to a named company; leave those as gaps and say so. One exception, so Jules can judge a layout whole (his request, 2026-12-06): a made-up sentence may stand where a quote will go, with no person's name, labelled on the page itself as "Placeholder, not a real quote". Never push while one is on a page: replace it with a real sentence or remove it first.
 
 ## Documentation contract
 The docs are updated **as part of each commit**, not at the end of the session:

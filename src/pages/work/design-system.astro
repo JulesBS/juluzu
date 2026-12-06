@@ -76,6 +76,23 @@ const learned = [
 	'A platform is a property, not a prefix.',
 	'When an agent picks the wrong component, fix the library, not the prompt.',
 ];
+
+// How the work gets checked and briefed. Every line is quoted from Jules's own files: his
+// reviewer checklist, and a brief he gave an agent. (These two cards were on the home page
+// until it was shortened on 2026-12-06.)
+const reviewer = {
+	lines: [
+		'Zero common sense. If it’s not written, it doesn’t exist.',
+		'Two possible interpretations = two bugs.',
+		'What happens at 0? At 1? At the boundary? When two rules conflict?',
+	],
+	marks: ['Breaks stuff', 'Gonna ask about this', 'Gap', 'Nitpick'],
+};
+const brief = [
+	'A single-page interactive 3D step viewer prototype. This is a UI/UX research prototype.',
+	'focusStep: the “anchor” step for multi-selection (like active cell in Google Sheets).',
+	'Everything is contained in index.html.',
+];
 ---
 
 <html lang="en" data-surface="web">
@@ -94,7 +111,7 @@ const learned = [
 
 		<header class="bar case-bar">
 			<a href="/" class="mark">Jules Bertron</a>
-			<a class="btn btn-quiet" href="/#system">Back to the presentation</a>
+			<a class="btn btn-quiet" href="/#work">Back to the presentation</a>
 		</header>
 
 		<main class="case">
@@ -313,11 +330,37 @@ const learned = [
 						loading="lazy"
 					/>
 				</figure>
+				<div class="habit-card case-card">
+					<p class="habit-file">the literal reviewer</p>
+					<ul>
+						{reviewer.lines.map((l) => <li>{l}</li>)}
+					</ul>
+					<p class="habit-marks">
+						{reviewer.marks.map((m, i) => <span data-mark={i}>{m}</span>)}
+					</p>
+				</div>
+				<p class="case-aside">The checklist that reader works from, and the four marks they leave.</p>
 			</section>
 
 			<section class="case-step">
 				<div class="case-text">
-					<h2><span>8</span> What gets built from it now</h2>
+					<h2><span>8</span> An agent gets a brief, like a junior designer</h2>
+					<p>
+						A tidy system is half of it. The other half is the brief: a tight scope, the vocabulary spelled out, and I
+						check the work. These lines are from one I gave an agent.
+					</p>
+				</div>
+				<div class="habit-card case-card">
+					<p class="habit-file">CLAUDE.md</p>
+					<ul>
+						{brief.map((l) => <li>{l}</li>)}
+					</ul>
+				</div>
+			</section>
+
+			<section class="case-step">
+				<div class="case-text">
+					<h2><span>9</span> What gets built from it now</h2>
 					<p>
 						With one name per thing, an agent can go from a written rule to a prototype that runs. These three were built
 						that way, and each one opens.
@@ -339,7 +382,7 @@ const learned = [
 
 			<section class="case-step">
 				<div class="case-text">
-					<h2><span>9</span> What I keep from it</h2>
+					<h2><span>10</span> What I keep from it</h2>
 				</div>
 				<ol class="case-learned">
 					{learned.map((l) => <li>{l}</li>)}
@@ -350,7 +393,7 @@ const learned = [
 				<p>It is the part of the job I care most about.</p>
 				<p class="actions">
 					<a class="btn btn-primary" href={`mailto:${email}`}>Email me</a>
-					<a class="btn btn-quiet" href="/#system">Back to the presentation</a>
+					<a class="btn btn-quiet" href="/#work">Back to the presentation</a>
 				</p>
 			</footer>
 		</main>

@@ -22,7 +22,7 @@
 - Hero build: Three.js adds about 170 KB (compressed) to the page, loaded on demand. Acceptable for now; revisit if the page needs to be lighter.
 - Hero build ideas not done: tabs and tools in the finished product do nothing yet; it could end by splitting into iPhone, Vision Pro and desktop versions.
 - The 3D engine is procedural and simplified (fan, two compressors, combustor, turbine, casing, cowl). A real model from Jules would look better.
-- `site.css` holds styles nothing uses any more: the old flat engine picture (`.engine`, `.eng-*`), the drawn skill pictures (`.tile-art`, `.art-*`, `.tile-product` and its siblings) and the old How I work list (`.how`). Remove them.
+- `site.css` holds styles nothing uses any more: the old flat engine picture (`.engine`, `.eng-*`), the drawn skill pictures (`.tile-art`, `.art-*`, `.tile-product` and its siblings), the old How I work list (`.how`), and since the home page became six steps on 2026-12-06: the token layers (`.visual-system`, `.plates`, `.plate-*`, `.floor`), the Vision Pro window and phone (`.duo`, `.window`, `.phone`), the F1 cutout (`.cutout`, `.tag`), the gesture strip (`.proof`), the wide case link (`.caselink`), `.habit-build` and `.tools`. Remove them once Jules has settled on the new page (they make going back easy until then). `player.ts` still drives `.visual-system` and `.visual-engine` if they exist.
 - Hero build, about four to five and a half seconds in: between the user flow and the first sketch the frame is empty for about a second and a half ("v0.0 Blank canvas"). In the review of 2026-12-06 two readers, judging a still taken at that moment, took it for a picture that had failed to load. Left alone, because Jules wants the build as it is; if it matters, shorten that beat in `build.ts` (the `0.7` to `2.25` stretch of `tl`).
 - Hero build is about twenty-two seconds long. That is long for a first screen. If people leave before the engine, shorten research, layout and the dark-mode hold (`HOLD` in `build.ts`) first.
 - Hero build: the frame rate dips to about 55 for a moment while the token sheet types itself in. Fine on this Mac; check on slower machines.
@@ -48,7 +48,6 @@ Also compared: three real job postings, his CV, two of the three reference portf
 Fixed the same day: link preview card, CV page, hiring facts and visible address, a freelance offer, facts that contradicted each other, the Next bar over text, small contrast misses. Left:
 - No outcome and no other person in any story. Three of the four readers asked, and so did the two job postings that said what a portfolio should show (goal, decisions, outcome). Only Jules has these: one number or result per case study, and one sentence from a founder or an engineer he may quote.
 - The mistakes step is what persuaded the head of design and the founder, and all five are Claude's drafts (listed below). They are the first thing a reference call would test. Jules to confirm or rewrite each.
-- Order: what a founder needs ("In a small company the designer does whatever the product needs", the prototypes, how he works) sits in steps 5 to 7; the design system is step 2 and reads as designer talk to anyone else. Moving steps is Jules's call.
 - Words a non-designer did not follow: "zero to one", "design system", "tokens", "AI agents", the tool names. The freelance offer is in plain words; the rest of the page is not.
 - The closing photo: three readers said it undercuts "lead", two also found it warm. Jules's call.
 - The surface switch now says "See this site as" in the top bar. Before that none of the four readers understood it; whether the label is enough is not tested.
@@ -57,6 +56,16 @@ Fixed the same day: link preview card, CV page, hiring facts and visible address
 
 ## Drafted by Claude, for Jules to correct
 Jules's rule (2026-12-05): missing story gets written as a draft, he corrects later. Each line below is a claim Claude wrote without a source. Remove a line once it is confirmed or replaced.
+
+**Before any push:** the "How I work" step carries a made-up quote ("He was the only designer I worked with who handed me a prototype and the rules it follows…", signed "An engineer at JigSpace", labelled "Placeholder, not a real quote" on the page). Jules asked for it so he could see the page whole. Replace it with a real sentence from a real person, or remove the block, before the site is pushed.
+
+The six-step home page of 2026-12-06 (Jules will rewrite the whole copy himself):
+- Hello: JigSpace is "a 3D presentation app for people who sell and teach complex machines".
+- What you get: the heading is his own line moved up; "For nine years that was me: one person for the product, the system behind it, the prototype, the launch page, and later the team"; which six tiles lead and which six sit behind "Six more things I did".
+- How I work: "These three are mine, and each one opens"; "With the rules it follows, written down" and "an engineer can build without asking me what happens next".
+- The work: "Three stories from those nine years, each told with my own working files: the sketches, the wrong turns and what shipped"; the three card titles and lines; "And one-offs, made with a partner, under their name and to their date."
+- The design system card's picture (the empty Workshop screen) is pale next to the other two. A stronger frame from the Figma file would help.
+- Design system case study, new step 8, "An agent gets a brief, like a junior designer": "A tidy system is half of it. The other half is the brief." The quoted lines are his.
 
 Mistakes step (home page), all five entries:
 - "I designed the first editor for people like me": that the first editor had keyframes and a timeline, that its users sell machines and gave up before their first animation, and that this is why the editor became steps.

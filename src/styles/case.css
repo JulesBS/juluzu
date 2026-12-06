@@ -510,6 +510,12 @@
 	color: var(--ink);
 }
 
+/* a card of lines quoted from a working file (the home page's habit card, at article width) */
+.case-card {
+	max-width: 44rem;
+	margin-top: 1.75rem;
+}
+
 /* notes quoted from the file, in the hand they were written */
 .case-notes {
 	display: grid;

@@ -1,0 +1,50 @@
+---
+// One tile of "What you get": a thing the job covered, with a real artefact from Jules's files.
+// `kind` says what the tile shows when it is not a picture: a playing gesture animation, or
+// renames from the design system audit.
+interface Props {
+	item: {
+		title: string;
+		text: string;
+		img?: { src: string; w: number; h: number; fit?: boolean };
+		kind?: string;
+		href?: string;
+		out?: boolean;
+	};
+}
+const { item: r } = Astro.props;
+---
+
+<li class="tile">
+	{
+		r.img && (
+			<figure class:list={{ fit: r.img.fit }}>
+				<img src={r.img.src} alt="" width={r.img.w} height={r.img.h} loading="lazy" />
+			</figure>
+		)
+	}
+	{
+		r.kind === 'gesture' && (
+			<figure class="well">
+				<div class="gesture" data-gesture="/work/gestures/pull-apart.json" aria-hidden="true" />
+			</figure>
+		)
+	}
+	{
+		r.kind === 'renames' && (
+			<figure class="well well-dark" aria-hidden="true">
+				<p>
+					<s>Forms / Toggle</s> <b>Switch</b>
+				</p>
+				<p>
+					<s>Notifications</s> <b>Toast</b>
+				</p>
+				<p>
+					<s>Hint</s> <b>Tooltip</b>
+				</p>
+			</figure>
+		)
+	}
+	<h3>{r.href ? <a href={r.href} target={r.out ? '_blank' : undefined} rel={r.out ? 'noopener' : undefined}>{r.title}</a> : r.title}</h3>
+	<p>{r.text}</p>
+</li>

@@ -19,7 +19,7 @@ const names: string[] = JSON.parse(document.getElementById('step-names')!.textCo
 const engineVisual = document.querySelector<HTMLElement>('.visual-engine');
 const engine = document.querySelector<HTMLElement>('[data-engine]');
 const protos = [...document.querySelectorAll<HTMLElement>('[data-proto]')];
-const systemVisual = document.querySelector<HTMLElement>('.visual-system')!;
+const systemVisual = document.querySelector<HTMLElement>('.visual-system');
 
 const N = sections.length;
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -61,7 +61,7 @@ function update() {
 
 	if (reduceMotion.matches) {
 		engineVisual?.style.setProperty('--e', '0');
-		systemVisual.style.setProperty('--x', '1');
+		systemVisual?.style.setProperty('--x', '1');
 		return;
 	}
 	// If the page has the engine, it comes apart as the first step scrolls away.
@@ -69,10 +69,12 @@ function update() {
 	const gone = (vp.top - hero.top) / Math.max(1, hero.height);
 	engineVisual?.style.setProperty('--e', smooth(0.02, 0.34, gone).toFixed(4));
 
-	// The site's own layers lift apart as they come into view.
-	const sys = systemVisual.getBoundingClientRect();
-	const seen = (vp.top + vp.height - sys.top) / (vp.height + sys.height);
-	systemVisual.style.setProperty('--x', smooth(0.18, 0.5, seen).toFixed(4));
+	// If the page has the site's own layers, they lift apart as they come into view.
+	if (systemVisual) {
+		const sys = systemVisual.getBoundingClientRect();
+		const seen = (vp.top + vp.height - sys.top) / (vp.height + sys.height);
+		systemVisual.style.setProperty('--x', smooth(0.18, 0.5, seen).toFixed(4));
+	}
 }
 
 let queued = false;

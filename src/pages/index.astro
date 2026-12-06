@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/hanken-grotesk';
 import Meta from '../components/Meta.astro';
+import RangeTile from '../components/RangeTile.astro';
 import '../styles/tokens.css';
 import '../styles/site.css';
 import '../styles/build.css';
@@ -35,15 +36,16 @@ const terms = [
 ];
 
 // The page is one presentation in steps. Each step is a normal section of the page.
+// They follow the questions of someone hiring their first designer: can he do all of it, will
+// it get built, has he learned the hard way, show me, how do I reach him. The deep material
+// (the design system, the Vision Pro gestures) is one click away, in the case studies.
 const steps = [
 	{ id: 'hello', name: 'Hello' },
-	{ id: 'system', name: 'Design system' },
-	{ id: 'partners', name: 'Partner work' },
-	{ id: 'vision', name: 'Vision Pro' },
-	{ id: 'range', name: 'What I do' },
+	{ id: 'get', name: 'What you get' },
+	{ id: 'runs', name: 'How I work' },
 	{ id: 'mistakes', name: 'Mistakes' },
-	{ id: 'how', name: 'How I work' },
-	{ id: 'next', name: 'Next step' },
+	{ id: 'work', name: 'The work' },
+	{ id: 'next', name: 'Talk' },
 ];
 
 const facts = [
@@ -92,21 +94,46 @@ const partners = [
 	},
 ];
 
-// What the job covered, each with a real artefact from Jules's files. `kind` says what the
-// tile shows: a picture, a playing gesture animation, or renames from the design system audit.
+// What the job covered, each with a real artefact from Jules's files. The first six are what a
+// small team asks of its designer; the other six open under them. `kind` says what a tile shows
+// when it is not a picture: a playing gesture animation, or renames from the design system audit.
 const range = [
 	{ title: 'Product design, end to end', text: 'Research, flows, UI, specs and QA for every release, with the founders and engineers.', img: { src: '/work/explore.webp', w: 1300, h: 992 } },
-	{ title: '3D and spatial interaction', text: 'Editors, gestures and AR controls that people who are not 3D artists can use.', img: { src: '/work/editor-car.webp', w: 1300, h: 992 }, href: '/work/vision-pro' },
-	{ title: 'Design systems', text: 'From Adobe XD to Figma to tokens shared by Swift, Unity and the web.', img: { src: '/work/ds-buttons.webp', w: 1110, h: 510, fit: true }, href: '/work/design-system' },
-	{ title: 'Designing with AI', text: 'A library renamed and split so AI agents pick the right component.', kind: 'renames', href: '/work/design-system' },
 	{ title: 'Prototyping in code', text: 'SwiftUI, Unity UI Toolkit, HTML and CSS. This one runs: open it.', img: { src: '/work/proto-timeline.webp', w: 1280, h: 800 }, href: '/proto/conveyor-demo.html', out: true },
+	{ title: 'Designing with AI', text: 'A library renamed and split so AI agents pick the right component.', kind: 'renames', href: '/work/design-system' },
+	{ title: 'Design systems', text: 'From Adobe XD to Figma to tokens shared by Swift, Unity and the web.', img: { src: '/work/ds-buttons.webp', w: 1110, h: 510, fit: true }, href: '/work/design-system' },
+	{ title: 'Brand and marketing', text: 'App Store pages, the website, pitch decks and launch visuals.', img: { src: '/work/store-iphone.webp', w: 1400, h: 647, fit: true } },
+	{ title: 'Leading a team', text: 'Hired and mentored two designers. Set up critiques and developer handoff.', img: { src: '/work/design-system/check.webp', w: 978, h: 1178 } },
+];
+const more = [
+	{ title: '3D and spatial interaction', text: 'Editors, gestures and AR controls that people who are not 3D artists can use.', img: { src: '/work/editor-car.webp', w: 1300, h: 992 }, href: '/work/vision-pro' },
 	{ title: 'Motion', text: 'Lottie animations, transitions and onboarding. This is one of the Vision Pro hints.', kind: 'gesture' },
 	{ title: 'Illustration', text: 'In pencil first, then in colour. The 2019 welcome screen.', img: { src: '/work/years/2019-sketch.webp', w: 1616, h: 600 }, href: '/work/nine-years' },
-	{ title: 'Brand and marketing', text: 'App Store pages, the website, pitch decks and launch visuals.', img: { src: '/work/store-iphone.webp', w: 1400, h: 647, fit: true } },
 	{ title: 'UX writing', text: 'In-app copy, the Help Center, and every release’s “What’s new”.', img: { src: '/work/range/whats-new.webp', w: 1200, h: 740 } },
 	{ title: '3D rendering', text: 'Product renders for launches, press kits and the App Store.', img: { src: '/work/range/render.webp', w: 1200, h: 675 } },
 	{ title: 'Things you can hold', text: 'Team merch, down to an engraved compass.', img: { src: '/work/range/merch.webp', w: 1200, h: 594 } },
-	{ title: 'Leading a team', text: 'Hired and mentored two designers. Set up critiques and developer handoff.', img: { src: '/work/design-system/check.webp', w: 978, h: 1178 } },
+];
+
+// The three case studies, as the proof behind the claims above.
+const cases = [
+	{
+		href: '/work/design-system',
+		img: { src: '/work/ds-screen.webp', w: 1728, h: 1117 },
+		title: 'A design system, rebuilt for AI',
+		text: '78 components audited, renamed and split so an AI agent picks the right one.',
+	},
+	{
+		href: '/work/vision-pro',
+		img: { src: '/work/vision-f1.webp', w: 1800, h: 1014 },
+		title: 'Vision Pro, before it had conventions',
+		text: 'The app Apple showed in June 2023, the gestures it needed, and the iPhone remote that replaced them for guests.',
+	},
+	{
+		href: '/work/nine-years',
+		img: { src: '/work/years/2020-workshop.webp', w: 1500, h: 876 },
+		title: 'Nine years, one product',
+		text: 'The real product from 2017 to 2026, year by year. Drag through it.',
+	},
 ];
 
 // The mistakes, in the order of the build at the top of the page: each one is filed under the
@@ -145,55 +172,18 @@ const mistakes = [
 	},
 ];
 
-const tools = ['Figma', 'Xcode and SwiftUI', 'Unity UI Toolkit', 'Affinity Designer', 'Illustrator', 'Claude Code', 'Codex'];
-
-// How the work gets made, in the order it happens: a rule, someone to break it, a brief, a build.
-// Every line in a card is quoted from Jules's own files (his rules documents, his reviewer
-// checklist, a brief he gave an agent).
-const habits = [
-	{
-		title: 'I write behaviour down as rules.',
-		text: 'A screen shows one state. A rule covers all of them. These three are from the Workshop’s rules.',
-		file: 'right-click-rules, timeline-rules',
-		lines: [
-			'Right-clicking on an unselected object ALWAYS selects it first, then shows its context menu.',
-			'There is always exactly one focus step (never none).',
-			'Clicking a handle when in Default mode auto-enters Edit mode.',
-		],
-		link: { href: '/proto/right-click-rules.html', label: 'Read the rules' },
-	},
-	{
-		title: 'Then someone tries to break them.',
-		text: 'A reviewer whose only job is to take every word literally. This is the checklist they work from.',
-		file: 'the literal reviewer',
-		lines: [
-			'Zero common sense. If it’s not written, it doesn’t exist.',
-			'Two possible interpretations = two bugs.',
-			'What happens at 0? At 1? At the boundary? When two rules conflict?',
-		],
-		marks: ['Breaks stuff', 'Gonna ask about this', 'Gap', 'Nitpick'],
-	},
-	{
-		title: 'I brief AI agents like junior designers.',
-		text: 'A tight scope, the vocabulary spelled out, and I check the work. From a brief I gave one.',
-		file: 'CLAUDE.md',
-		lines: [
-			'A single-page interactive 3D step viewer prototype. This is a UI/UX research prototype.',
-			'focusStep: the “anchor” step for multi-selection (like active cell in Google Sheets).',
-			'Everything is contained in index.html.',
-		],
-	},
-];
-
-// The hand gestures of the Vision Pro app, as its own tutorial draws them. Each file in
-// public/work/gestures is the Lottie animation Jules made for the app, unchanged.
-const gestures = [
-	{ id: 'move', name: 'Move' },
-	{ id: 'rotate', name: 'Rotate' },
-	{ id: 'resize', name: 'Resize' },
-	{ id: 'pull-apart', name: 'Pull apart' },
-	{ id: 'draw', name: 'Draw' },
-];
+// The rules behind the prototypes. Every line in the card is quoted from Jules's own files.
+// (The reviewer's checklist and the agent brief that used to sit beside it are in the design
+// system case study.)
+const rules = {
+	file: 'right-click-rules, timeline-rules',
+	lines: [
+		'Right-clicking on an unselected object ALWAYS selects it first, then shows its context menu.',
+		'There is always exactly one focus step (never none).',
+		'Clicking a handle when in Default mode auto-enters Edit mode.',
+	],
+	link: { href: '/proto/right-click-rules.html', label: 'Read the rules' },
+};
 
 const surfaces = [
 	{ id: 'web', label: 'Web' },
@@ -277,15 +267,16 @@ const protos = [
 					<h1><span>I take products</span> <span>from zero to one.</span></h1>
 					<div class="text">
 						<p>
-							I’m Jules Bertron, a design lead in Osaka. For nine years I led the design of JigSpace, a 3D presentation app.
-							Apple showed it in two keynotes and nominated it for a Design Award.
+							I’m Jules Bertron, a design lead in Osaka. For nine years I led the design of JigSpace, a 3D presentation app
+							for people who sell and teach complex machines. Apple showed it in two keynotes and nominated it for a Design
+							Award.
 						</p>
 						<p class="try">
 							I made every design success of that product and, more usefully, every mistake. Hire me and you skip them.
 						</p>
 						<p class="actions">
 							{contact.email && <a class="btn btn-primary" href={`mailto:${contact.email}`}>Email me</a>}
-							<button type="button" class="btn btn-quiet" data-goto="1">See the work</button>
+							<button type="button" class="btn btn-quiet" data-goto="4">See the work</button>
 						</p>
 						<p class="avail">
 							Available now for a role or <a href="#projects">a freelance project</a>. Remote from Osaka, Japan (UTC+9).
@@ -335,211 +326,95 @@ const protos = [
 					</ul>
 				</section>
 
-				<!-- Step 2: the design system, built twice. This site's own interface, split into its three layers. -->
-				<section class="step" id="system" data-step>
+				<!-- Step 2: what a small team gets. Six things up front, six more behind a toggle. -->
+				<section class="step step-range" id="get" data-step>
 					<div class="text">
-						<h2>I built a design system from scratch. Then I rebuilt it for AI.</h2>
+						<h2>In a small company, the designer does whatever the product needs.</h2>
 						<p>
-							The first one grew with the company: Adobe XD, then Figma libraries, then tokens shared by native Apple UI, Unity
-							and the web. In my last year there I rebuilt it in three layers (tokens, components, screens) so AI agents can
-							read it and build real interface from it.
-						</p>
-						<p>
-							It is the part of the job I care most about, and I know what breaks at scale. This site runs on the same idea:
-							switch surface and its tokens change with it.
-						</p>
-						<div class="switch" role="group" aria-label="Surface" data-switch>
-							{
-								surfaces.map((x) => (
-									<button type="button" data-surface-to={x.id} aria-pressed={x.id === 'web' ? 'true' : 'false'}>
-										{x.label}
-									</button>
-								))
-							}
-						</div>
-					</div>
-					<div class="visual visual-system" aria-hidden="true">
-						<div class="floor"></div>
-						<div class="world">
-							<div class="plates">
-								<div class="plate plate-tokens">
-									<span class="plate-name">Tokens</span>
-									<div class="swatches">
-										<i style="background:var(--env-color)"></i>
-										<i style="background:var(--tint)"></i>
-										<i style="background:var(--panel-ink)"></i>
-										<i style="background:var(--panel-bg)"></i>
-									</div>
-									<div class="specimen">Aa</div>
-									<div class="bars"><i></i><i></i><i></i><i></i></div>
-								</div>
-								<div class="plate plate-components">
-									<span class="plate-name">Components</span>
-									<div class="demo-row">
-										<span class="btn btn-quiet demo">Back</span>
-										<span class="btn btn-primary demo">Next</span>
-									</div>
-									<div class="switch demo-switch"><span data-on>Web</span><span>iPhone</span><span>Vision</span></div>
-								</div>
-								<div class="plate plate-screen">
-									<span class="plate-name">Screen</span>
-									<div class="mini">
-										<div class="mini-stage"></div>
-										<div class="mini-text"><b></b><i></i><i></i><i></i></div>
-										<div class="mini-next"></div>
-									</div>
-								</div>
-							</div>
-						</div>
-					</div>
-					<a class="caselink" href="/work/design-system">
-						<img src="/work/design-system/check.webp" alt="" width="978" height="1178" loading="lazy" />
-						<span class="caselink-text">
-							<b>How I rebuilt it for a reader that is not human</b>
-							<span>78 components audited, renamed and split so an AI agent picks the right one.</span>
-						</span>
-						<span class="btn btn-quiet">Read the case study</span>
-					</a>
-				</section>
-
-				<!-- Step 3: one-off work made with a single partner. -->
-				<section class="step" id="partners" data-step>
-					<div class="text">
-						<h2>When a partner needs something new, I design the one-off.</h2>
-						<p>
-							Some work is made with one partner, under their brand and to their date. Each of these meant new technology,
-							with someone else’s name on it.
-						</p>
-						<p>I designed them alongside the product, on time, without breaking it.</p>
-					</div>
-					<div class="visual" aria-hidden="true">
-						<div class="world">
-							<div class="cutout cutout-wide">
-								<img src="/work/f1-car.webp" alt="" width="1500" height="534" loading="lazy" />
-								<span class="tag" style="left:6%;top:-14%">F1 car launch</span>
-							</div>
-						</div>
-					</div>
-					<ul class="partners">
-						{
-							partners.map((x) => (
-								<li class="tile">
-									<div class="partner-logo" style={`--h:${x.h}`}>
-										{x.logo ? <Fragment set:html={x.logo} /> : <i class="mask" style={`--src:url(${x.mask});--ratio:${x.ratio}`} />}
-										<span class="sr">{x.name}</span>
-									</div>
-									<h3>{x.title}</h3>
-									<p>{x.text}</p>
-								</li>
-							))
-						}
-					</ul>
-				</section>
-
-				<!-- Step 4: Vision Pro and its remote. -->
-				<section class="step" id="vision" data-step>
-					<div class="text">
-						<h2>I designed for Vision Pro before it had conventions.</h2>
-						<p>
-							I designed the visionOS app Apple showed when it introduced Vision Pro in June 2023: windows in your room, a car
-							in front of you. Some of the gestures it needed did not exist yet, so I invented them.
-						</p>
-						<p>
-							Then I designed a dedicated remote app, so a presenter can drive what is in the headset from an iPhone.
-						</p>
-						<button type="button" class="btn btn-quiet" data-surface-to="vision" data-surface-action>
-							See this site as a Vision Pro app
-						</button>
-					</div>
-					<div class="visual" aria-hidden="true">
-						<div class="world">
-							<div class="duo">
-								<figure class="window">
-									<img src="/work/vision-f1.webp" alt="" width="1800" height="1014" loading="lazy" />
-								</figure>
-								<figure class="phone">
-									<img src="/work/remote.webp" alt="" width="620" height="1342" loading="lazy" />
-								</figure>
-							</div>
-						</div>
-					</div>
-					<div class="proof proof-gestures">
-						<figure>
-							<img
-								src="/work/vision-pinch.webp"
-								alt="The app in Vision Pro: a jet engine floats in a room, and a hand pinches one of its parts away."
-								width="1800"
-								height="802"
-								loading="lazy"
-							/>
-						</figure>
-						<div class="proof-body">
-							<h3>The gestures, as the app teaches them</h3>
-							<ul>
-								{
-									gestures.map((g) => (
-										<li>
-											<div class="gesture" data-gesture={`/work/gestures/${g.id}.json`} aria-hidden="true" />
-											<span>{g.name}</span>
-										</li>
-									))
-								}
-							</ul>
-						</div>
-					</div>
-					<a class="caselink" href="/work/vision-pro">
-						<img src="/work/vision/hand.webp" alt="" width="1400" height="1026" loading="lazy" />
-						<span class="caselink-text">
-							<b>How the gestures were invented</b>
-							<span>From photos of my own hands to a remote for the presenter.</span>
-						</span>
-						<span class="btn btn-quiet">Read the case study</span>
-					</a>
-				</section>
-
-				<!-- Step 5: the range of the job. -->
-				<section class="step step-range" id="range" data-step>
-					<div class="text">
-						<h2>More than screens.</h2>
-						<p>
-							In a small company the designer does whatever the product needs to look and feel finished. For me that covered all
-							of this.
+							For nine years that was me: one person for the product, the system behind it, the prototype, the launch page,
+							and later the team. This is what you get.
 						</p>
 					</div>
 					<ul class="range">
+						{range.map((r) => <RangeTile item={r} />)}
+					</ul>
+					<details class="more">
+						<summary class="btn btn-quiet">
+							<span class="more-closed">Six more things I did</span>
+							<span class="more-open">Show fewer</span>
+						</summary>
+						<ul class="range">
+							{more.map((r) => <RangeTile item={r} />)}
+						</ul>
+					</details>
+				</section>
+
+				<!-- Step 3: it gets built. Prototypes that run, the rules behind them, and someone who built from them. -->
+				<section class="step step-how" id="runs" data-step>
+					<div class="text">
+						<h2>I hand over something that runs.</h2>
+						<p>
+							I work in Xcode, Unity and the browser myself, so what I design can be built. When a mock-up cannot answer the
+							question, I build the behaviour and hand that over. These three are mine, and each one opens.
+						</p>
+					</div>
+					<ul class="protos">
 						{
-							range.map((r) => (
+							protos.map((p) => (
 								<li class="tile">
-									{r.img && (
-										<figure class:list={{ fit: r.img.fit }}>
-											<img src={r.img.src} alt="" width={r.img.w} height={r.img.h} loading="lazy" />
-										</figure>
-									)}
-									{r.kind === 'gesture' && (
-										<figure class="well">
-											<div class="gesture" data-gesture="/work/gestures/pull-apart.json" aria-hidden="true" />
-										</figure>
-									)}
-									{r.kind === 'renames' && (
-										<figure class="well well-dark" aria-hidden="true">
-											<p><s>Forms / Toggle</s> <b>Switch</b></p>
-											<p><s>Notifications</s> <b>Toast</b></p>
-											<p><s>Hint</s> <b>Tooltip</b></p>
-										</figure>
-									)}
-									<h3>{r.href ? <a href={r.href} target={r.out ? '_blank' : undefined} rel={r.out ? 'noopener' : undefined}>{r.title}</a> : r.title}</h3>
-									<p>{r.text}</p>
+									<figure class="proto proto-mini" data-proto style="--pw:1280;--ph:800">
+										<div class="proto-view">
+											<img src={p.poster} alt="" width="1280" height="800" loading="lazy" />
+											<iframe data-src={p.src} title={p.title} tabindex="-1"></iframe>
+										</div>
+									</figure>
+									<h3>{p.title}</h3>
+									<p>{p.text}</p>
+									<p class="proto-links">
+										<a href={p.src} target="_blank" rel="noopener">Open the prototype</a>
+										{p.spec && (
+											<a href={p.spec} target="_blank" rel="noopener">Read its rules</a>
+										)}
+									</p>
 								</li>
 							))
 						}
 					</ul>
-					<p class="tools">
-						<span>Tools I use every day:</span>
-						{tools.join(', ')}.
-					</p>
+					<div class="habits habits-plain">
+						<div class="habit">
+							<div class="habit-text">
+								<h3>With the rules it follows, written down.</h3>
+								<p>
+									A screen shows one state. A rule covers all of them, so an engineer can build without asking me what
+									happens next. These three are from the editor’s rules.
+								</p>
+								<a href={rules.link.href} target="_blank" rel="noopener">{rules.link.label}</a>
+							</div>
+							<div class="habit-card">
+								<p class="habit-file">{rules.file}</p>
+								<ul>
+									{rules.lines.map((l) => <li>{l}</li>)}
+								</ul>
+							</div>
+						</div>
+					</div>
+					<!-- PLACEHOLDER: Claude made this sentence up so Jules can see the page whole. It is not a
+					     real quote and must be replaced or removed before the page is published (BACKLOG.md). -->
+					<figure class="quote">
+						<blockquote>
+							<p>
+								“He was the only designer I worked with who handed me a prototype and the rules it follows. We argued about
+								the behaviour before I built it, not after.”
+							</p>
+						</blockquote>
+						<figcaption>
+							An engineer at JigSpace
+							<span class="quote-draft">Placeholder, not a real quote</span>
+						</figcaption>
+					</figure>
 				</section>
 
-				<!-- Step 6: the mistakes. The pitch promises them; this is where they are. -->
+				<!-- Step 4: the mistakes. The pitch promises them; this is where they are. -->
 				<section class="step step-mistakes" id="mistakes" data-step>
 					<div class="text">
 						<h2>The mistakes, in the order I made them.</h2>
@@ -565,84 +440,53 @@ const protos = [
 							))
 						}
 					</ol>
-					<a class="caselink" href="/work/nine-years">
-						<img src="/work/years/2019-sketch.webp" alt="" width="1616" height="600" loading="lazy" />
-						<span class="caselink-text">
-							<b>Nine years, one product</b>
-							<span>The real product from 2017 to 2026, year by year. Drag through it.</span>
-						</span>
-						<span class="btn btn-quiet">Read the case study</span>
-					</a>
 				</section>
 
-				<!-- Step 7: how I work, with prototypes as proof. -->
-				<section class="step step-how" id="how" data-step>
+				<!-- Step 5: the proof. Three case studies, then the one-offs made with a partner. -->
+				<section class="step step-work" id="work" data-step>
 					<div class="text">
-						<h2>How I work.</h2>
+						<h2>The work, and how it was made.</h2>
 						<p>
-							I work in Xcode, Unity and the browser myself, so what I design can be built. The work goes through the same
-							four moves every time.
+							Three stories from those nine years, each told with my own working files: the sketches, the wrong turns and
+							what shipped.
 						</p>
 					</div>
-					<ol class="habits">
+					<ul class="cases">
 						{
-							habits.map((h) => (
-								<li>
-									<div class="habit-text">
-										<h3>{h.title}</h3>
-										<p>{h.text}</p>
-										{h.link && (
-											<a href={h.link.href} target="_blank" rel="noopener">
-												{h.link.label}
-											</a>
-										)}
-									</div>
-									<div class="habit-card">
-										<p class="habit-file">{h.file}</p>
-										<ul>
-											{h.lines.map((l) => <li>{l}</li>)}
-										</ul>
-										{h.marks && (
-											<p class="habit-marks">
-												{h.marks.map((m, i) => <span data-mark={i}>{m}</span>)}
-											</p>
-										)}
-									</div>
-								</li>
-							))
-						}
-						<li class="habit-build">
-							<div class="habit-text">
-								<h3>And I hand over something that runs.</h3>
-								<p>When a mock-up cannot answer the question, I build the behaviour. Three that came out of those rules.</p>
-							</div>
-						</li>
-					</ol>
-					<ul class="protos">
-						{
-							protos.map((p) => (
+							cases.map((c) => (
 								<li class="tile">
-									<figure class="proto proto-mini" data-proto style="--pw:1280;--ph:800">
-										<div class="proto-view">
-											<img src={p.poster} alt="" width="1280" height="800" loading="lazy" />
-											<iframe data-src={p.src} title={p.title} tabindex="-1"></iframe>
-										</div>
+									<figure>
+										<img src={c.img.src} alt="" width={c.img.w} height={c.img.h} loading="lazy" />
 									</figure>
-									<h3>{p.title}</h3>
-									<p>{p.text}</p>
-									<p class="proto-links">
-										<a href={p.src} target="_blank" rel="noopener">Open the prototype</a>
-										{p.spec && (
-											<a href={p.spec} target="_blank" rel="noopener">Read its rules</a>
-										)}
-									</p>
+									<h3>
+										<a href={c.href}>{c.title}</a>
+									</h3>
+									<p>{c.text}</p>
+									<span class="cases-go">Read the case study</span>
 								</li>
 							))
 						}
 					</ul>
+					<div class="oneoffs">
+						<h3>And one-offs, made with a partner, under their name and to their date.</h3>
+						<ul class="partners">
+							{
+								partners.map((x) => (
+									<li class="tile">
+										<div class="partner-logo" style={`--h:${x.h}`}>
+											{x.logo ? <Fragment set:html={x.logo} /> : <i class="mask" style={`--src:url(${x.mask});--ratio:${x.ratio}`} />}
+											<span class="sr">{x.name}</span>
+										</div>
+										<h3>{x.title}</h3>
+										<p>{x.text}</p>
+									</li>
+								))
+							}
+						</ul>
+					</div>
 				</section>
 
-				<!-- Step 8: Jules. -->
+				<!-- Step 6: Jules, how to hire him, and the offer for projects. -->
 				<section class="step" id="next" data-step>
 					<div class="text">
 						<h2>Next step: talk.</h2>
