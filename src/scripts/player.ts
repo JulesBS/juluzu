@@ -139,6 +139,20 @@ menu.addEventListener('click', (e) => {
 	if (t === menu || t.closest('[data-menu-close], a')) menu.close();
 });
 
+/* ---------- the mistakes on a narrow screen: each story folds under its title ---------- */
+
+// The CSS only folds them once this has run (data-folds), so without the script all is shown.
+const mistakes = document.querySelector<HTMLElement>('[data-mistakes]');
+if (mistakes) {
+	mistakes.toggleAttribute('data-folds', true);
+	mistakes.addEventListener('click', (e) => {
+		const b = (e.target as HTMLElement).closest<HTMLButtonElement>('.mistake-more');
+		if (!b) return;
+		const open = b.closest('li')!.toggleAttribute('data-open');
+		b.setAttribute('aria-expanded', String(open));
+	});
+}
+
 /* ---------- the pictures: size unit and pointer tilt ---------- */
 
 if (engine && engineVisual) {

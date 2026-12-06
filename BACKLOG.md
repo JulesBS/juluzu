@@ -54,12 +54,17 @@ Fixed the same day: link preview card, CV page, hiring facts and visible address
 - Phone performance: Lighthouse on the built home page gave 74 and then 85 on two runs with no change in between (page responds to touch after about 600 to 800 ms of blocked time, from the hero script). Not worked on: the only cheap lever is to load the 3D engine later, which would move its stutter into the middle of the animation.
 - Contrast inside the hero build (white on the purple and teal name tags) is still under 4.5 to 1. The build is decorative and hidden from screen readers, and Jules wants it left alone.
 
+## For launch day
+Things that wait until the pictures and the copy have stopped changing (Jules, 2026-12-06: "don't crop pictures while we're still WIP").
+
+- Crop the tile pictures for a phone. In one column each tile's picture is about 335px wide and shows the whole screen it was taken from, so the detail that proves the point is still small. For each of the twelve tiles, cut a second picture that frames the one thing the tile is about, and serve it under 600px.
+
 ## From the design critique of 2026-12-06, still open
 
 The full list (43 findings) is in `.impeccable/critique/`, a folder Impeccable keeps out of git, so it exists on this Mac only. Done the same day: Email me in view, the proof numbers on a laptop's first screen, hover and link feedback. Not to be done: anything about the hero's motion (Jules, DECISIONS.md).
 
 - Belief: the four numbers are inputs (years, platforms, keynotes, team size) and the case studies start two thirds down the page. Needs one outcome per case study from Jules (same as the review above).
-- Phone: the page is about 12.7 screens long at 375 wide, and the tile pictures are about 165px wide and unreadable. Options: tiles in one column or cropped for that size, one prototype plus links, each mistake's story folded under its title.
+- Phone: done on 2026-12-06 (tiles in one column, one prototype shown and two as links, each mistake's story folded under its title). The page is still about 12.9 screens long at 375 wide: the larger pictures took what the folding saved. What is left is under "For launch day".
 - The Mistakes step is text only. A still of that build stage, or the real before and after, beside each mistake.
 - Contrast on the other surfaces: Desktop primary button 3.50 to 1 (white on `#f0541f` at 13px), iPhone orange link 4.10 to 1, Vision tint links about 3.5 to 3.8 to 1. `--brand-deep` would pass.
 - Keyboard: no skip link (12 tab stops before the content); the step buttons scroll but leave focus in the nav; no `scroll-padding`, so a focused link can sit under the bar or the bottom strip; the arrow-key handler ignores Shift and fires inside the open menu (`player.ts`).

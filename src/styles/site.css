@@ -891,6 +891,33 @@ button {
 	color: var(--ink-2);
 	font: 600 0.8125rem / 1.2 var(--ui-font);
 }
+/* On a narrow screen: the button that opens a mistake's story. A thumb-sized line of text. */
+.mistake-more {
+	display: none;
+	align-items: center;
+	gap: 0.5rem;
+	min-height: 2.75rem;
+	margin-top: 0.25rem;
+	color: var(--ink);
+	font: 600 0.9375rem / 1.2 var(--ui-font);
+	text-decoration: underline;
+	text-decoration-color: var(--tint);
+	text-underline-offset: 0.2em;
+}
+.mistake-more::after {
+	content: '';
+	width: 0.5em;
+	height: 0.5em;
+	margin-top: -0.25em;
+	border: solid currentColor;
+	border-width: 0 2px 2px 0;
+	rotate: 45deg;
+	transition: rotate 0.2s;
+}
+.mistake-more[aria-expanded='true']::after {
+	margin-top: 0.2em;
+	rotate: 225deg;
+}
 
 /* partner work: the partner's mark, what it was, one line */
 .partners {
@@ -1982,12 +2009,37 @@ button {
 	padding: 1.75rem var(--pad, 1.25rem);
 	--logo-h: 1.4rem;
 }
+/* One column: at half a phone's width the pictures, which are the proof, cannot be read. */
 .range {
-	grid-template-columns: repeat(2, minmax(0, 1fr));
-	--tile-pad: 1rem;
+	grid-template-columns: minmax(0, 1fr);
+	--tile-pad: 1.1rem;
 	--tile-gap: 0.75rem;
-	--tile-title: 1rem;
-	--tile-text: 0.875rem;
+	--tile-title: 1.0625rem;
+	--tile-text: 0.9375rem;
+}
+/* Most of the pictures are wider than 4 to 3, so a wider frame shows more of them and is
+   shorter. A picture shown whole (.fit) takes its own height, with no empty band around it. */
+.range .tile figure {
+	aspect-ratio: 16 / 10;
+}
+.range .tile figure.fit {
+	aspect-ratio: auto;
+}
+.range .tile figure.fit img {
+	height: auto;
+	padding: 7% 6%;
+}
+/* One prototype is shown; the other two are a title, a line and their links. */
+.protos .tile:nth-child(n + 2) .proto {
+	display: none;
+}
+/* Each mistake's story folds under its title (the button is switched on by player.ts, so
+   without the script everything is simply shown). */
+.mistakes[data-folds] .mistake-more {
+	display: inline-flex;
+}
+.mistakes[data-folds] li:not([data-open]) :is(.mistake-what > p, .mistake-now) {
+	display: none;
 }
 .tile {
 	grid-column: span 1;
@@ -2022,6 +2074,23 @@ button {
 	}
 	.protos {
 		grid-template-columns: repeat(3, minmax(0, 1fr));
+	}
+	.protos .tile:nth-child(n + 2) .proto {
+		display: block;
+	}
+	.range .tile figure,
+	.range .tile figure.fit {
+		aspect-ratio: 4 / 3;
+	}
+	.range .tile figure.fit img {
+		height: 100%;
+		padding: 0 6%;
+	}
+	.mistakes[data-folds] .mistake-more {
+		display: none;
+	}
+	.mistakes[data-folds] li:not([data-open]) :is(.mistake-what > p, .mistake-now) {
+		display: block;
 	}
 	.clients ul {
 		grid-template-columns: repeat(6, auto);

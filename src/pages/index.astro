@@ -417,13 +417,17 @@ const protos = [
 							is filed under the stage of the build at the top of this page where it went wrong.
 						</p>
 					</div>
-					<ol class="mistakes">
+					{/* On a narrow screen each story folds under its title, the first one open (player.ts). */}
+					<ol class="mistakes" data-mistakes>
 						{
-							mistakes.map((m) => (
-								<li>
+							mistakes.map((m, i) => (
+								<li data-open={i === 0 ? '' : undefined}>
 									<span class="mistake-stage">{m.stage}</span>
 									<div class="mistake-what">
 										<h3>{m.title}</h3>
+										<button type="button" class="mistake-more" aria-expanded={i === 0 ? 'true' : 'false'}>
+											What broke, and what I do now
+										</button>
 										<p>{m.broke}</p>
 									</div>
 									<p class="mistake-now">
