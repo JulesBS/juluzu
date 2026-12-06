@@ -65,7 +65,6 @@ The full list (43 findings) is in `.impeccable/critique/`, a folder Impeccable k
 
 - Belief: the four numbers are inputs (years, platforms, keynotes, team size) and the case studies start two thirds down the page. Needs one outcome per case study from Jules (same as the review above).
 - Phone: done on 2026-12-06 (tiles in one column, one prototype shown and two as links, each mistake's story folded under its title). The page is still about 12.9 screens long at 375 wide: the larger pictures took what the folding saved. What is left is under "For launch day".
-- The Mistakes step is text only. A still of that build stage, or the real before and after, beside each mistake.
 - Weight, what is left after 2026-12-06 (the tile, prototype, case study and portrait pictures are now served at the screen's size, and the pointer tilt no longer writes to `:root`): the hero's engine picture is 285 KB and the build itself draws it at full size (`build.ts`), so it cannot be served smaller without touching the build; on a phone the hero's setup blocks the main thread for about a second. Both are inside the hero build, so Jules's call. Lighthouse has not been run again since.
 - Accessibility, done on 2026-12-06 and not yet tried with a real screen reader or in Safari: skip link, step buttons move the focus to their step, focused links stop clear of the bars, the arrow keys leave Shift and the open menu alone, accent text passes 4.5 to 1 on every surface, the switch's selected segment has a ring, alt text on the home page's pictures, a working Copy button. The case study pages and `/cv` were not part of the critique and have not had the same pass.
 - Desktop surface: sub-headings (26 to 30px) are larger than section titles (18px) because their sizes are hard-coded.
@@ -94,6 +93,7 @@ Mistakes step (home page), all five entries:
 - "I handed over pictures": that mock-ups showed only the happy path and edge states were decided in QA.
 - "I designed gestures only I could do": that guests in demos could not learn the gestures and that this led to the remote.
 - The intro line "These five cost the most".
+- The picture beside each mistake (added 2026-12-06): Claude chose all five from `public/work/` as candidates, and Jules picks. Each shows what came after the mistake, not the mistake, because no picture of a "before" is in the repo (the keyframe editor, the shared layout, the first Figma libraries). The pairings and the five captions are Claude's: the 2022 editor for Research, the 2021 three-device picture for Layout, the rebuilt buttons for Tokens, the right-click prototype for States, the remote in a hand for 3D. A real before and after for each would be stronger.
 
 Vision Pro case study (`/work/vision-pro`):
 - Lede: that the headset "reached people eight months later" (June 2023 to February 2024 is public; that the design was decided in between is drafted).

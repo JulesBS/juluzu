@@ -102,7 +102,7 @@ const range = [
 	{ title: 'Product design, end to end', text: 'Research, flows, UI, specs and QA for every release, with the founders and engineers.', img: { src: '/work/explore.webp', alt: 'The app’s Explore screen: a grid of 3D presentations, among them Coral Reef, Mars InSight and Jet Engine.' } },
 	{ title: 'Prototyping in code', text: 'SwiftUI, Unity UI Toolkit, HTML and CSS. This one runs: open it.', img: { src: '/work/proto-timeline.webp', alt: 'A prototype in the browser: six numbered steps in a timeline, above a 3D scene of a conveyor.' }, href: '/proto/conveyor-demo.html', out: true },
 	{ title: 'Designing with AI', text: 'A library renamed and split so AI agents pick the right component.', kind: 'renames', href: '/work/design-system' },
-	{ title: 'Design systems', text: 'From Adobe XD to Figma to tokens shared by Swift, Unity and the web.', img: { src: '/work/ds-buttons.webp', fit: true, alt: 'A sheet of button components: each colour of button, shown in several states.' }, href: '/work/design-system' },
+	{ title: 'Design systems', text: 'From Adobe XD to Figma to tokens shared by Swift, Unity and the web.', img: { src: '/work/ds-buttons.webp', fit: true, alt: 'The button components: eight styles, each drawn idle, hovered, pressed and disabled, with the text links below.' }, href: '/work/design-system' },
 	{ title: 'Brand and marketing', text: 'App Store pages, the website, pitch decks and launch visuals.', img: { src: '/work/store-iphone.webp', fit: true, alt: 'An App Store picture: “Create a 3D step-by-step product story”, above an iPhone showing a drone in the editor.' } },
 	{ title: 'Leading a team', text: 'Hired and mentored two designers. Set up critiques and developer handoff.', img: { src: '/work/design-system/check.webp', alt: 'A page of the component library laid out for review: buttons, links and icon buttons in every state.' } },
 ];
@@ -140,33 +140,40 @@ const cases = [
 // The mistakes, in the order of the build at the top of the page: each one is filed under the
 // stage of the hero animation it belongs to. DRAFTS: Claude wrote these from what the files and
 // Jules's pitch suggest, at his request, for him to correct (see BACKLOG.md).
+// `pic` is a real file beside each one. Each shows what came after the mistake, because no
+// picture of the "before" is in the repo. Claude chose them as candidates; Jules picks.
 const mistakes = [
 	{
 		stage: 'Research',
+		pic: { src: '/work/years/2022-steps.webp', alt: 'The editor in 2022: an industrial pump taken apart across five step tiles at the top of the screen.', caption: 'The editor in 2022: a presentation is a row of steps.' },
 		title: 'I designed the first editor for people like me.',
 		broke: 'It had keyframes and a timeline, because that is how I think about 3D. The people who needed it sell machines for a living, and most gave up before their first animation.',
 		now: 'I put the roughest version in front of someone who is not a designer before I draw the second one. The editor became steps, like slides.',
 	},
 	{
 		stage: 'Layout',
+		pic: { src: '/work/years/2021-devices.webp', alt: 'The same coral reef presentation on an iPad in a park in AR, on a MacBook in the editor, and on an iPhone.', caption: '2021: the same presentation on iPad, Mac and iPhone.' },
 		title: 'I made every platform look the same.',
 		broke: 'iPhone, desktop and web shared one layout. It was consistent on my screen and slightly wrong on everyone else’s device.',
 		now: 'I keep one set of tokens and one behaviour, and put them inside the shell each platform expects. This page is built the same way.',
 	},
 	{
 		stage: 'Tokens',
+		pic: { src: '/work/ds-buttons.webp', alt: 'The button components: eight styles, each drawn idle, hovered, pressed and disabled.', caption: 'The buttons in the rebuilt library: eight styles in four states.' },
 		title: 'I built the first design system for designers.',
 		broke: 'The Figma libraries were tidy, and their names matched nothing in the code. Every handoff was a translation, and the design and the code drifted apart.',
 		now: 'Each thing has one name, agreed with the engineers and used in Figma, Swift, Unity and CSS. That is also why AI agents can build from it.',
 	},
 	{
 		stage: 'States',
+		pic: { src: '/work/proto-right-click.webp', alt: 'A prototype in the browser: a cone, a truck and a tree in a 3D scene, beside a log of what was clicked.', caption: 'The right-click prototype, built to go with its written rules.' },
 		title: 'I handed over pictures.',
 		broke: 'The mock-ups showed the happy path. The awkward states were decided late, in QA, by whoever happened to find them.',
 		now: 'I write the behaviour as rules, build a prototype that runs, and ask someone to break both before anything is built.',
 	},
 	{
 		stage: '3D',
+		pic: { src: '/work/vision/remote-hand.webp', alt: 'A hand holds an iPhone showing the remote. Behind it, out of focus, a person wears a Vision Pro.', caption: 'The iPhone remote, in the presenter’s hand.' },
 		title: 'I designed gestures only I could do.',
 		broke: 'By launch my hands knew every Vision Pro gesture. A guest in a two-minute demo knew none, and the presenter could only watch.',
 		now: 'The app teaches one gesture at a time, and the presenter holds a remote. A first-timer never has to learn anything.',
@@ -437,6 +444,10 @@ const protos = [
 										<b>What I do now</b>
 										{m.now}
 									</p>
+									<figure class="mistake-pic">
+										<Pic src={m.pic.src} alt={m.pic.alt} sizes="(min-width: 880px) 18vw, (min-width: 600px) 40vw, 92vw" />
+										<figcaption>{m.pic.caption}</figcaption>
+									</figure>
 								</li>
 							))
 						}

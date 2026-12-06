@@ -913,6 +913,25 @@ button {
 	color: var(--ink-2);
 	font: 600 0.8125rem / 1.2 var(--ui-font);
 }
+/* A real file beside each mistake, shown whole at its own shape. */
+.mistake-pic {
+	margin: 0;
+	max-width: 26rem;
+}
+.mistake-pic img {
+	display: block;
+	width: 100%;
+	height: auto;
+	border-radius: min(var(--panel-radius), 0.75rem);
+	background: #fff;
+	box-shadow: 0 0 0 1px var(--panel-line);
+}
+.mistake-pic figcaption {
+	margin-top: 0.55rem;
+	color: var(--ink-2);
+	font: var(--body-weight) 0.8125rem / 1.35 var(--body-font);
+	text-wrap: pretty;
+}
 /* On a narrow screen: the button that opens a mistake's story. A thumb-sized line of text. */
 .mistake-more {
 	display: none;
@@ -2071,7 +2090,7 @@ button {
 .mistakes[data-folds] .mistake-more {
 	display: inline-flex;
 }
-.mistakes[data-folds] li:not([data-open]) :is(.mistake-what > p, .mistake-now) {
+.mistakes[data-folds] li:not([data-open]) :is(.mistake-what > p, .mistake-now, .mistake-pic) {
 	display: none;
 }
 .tile {
@@ -2122,8 +2141,12 @@ button {
 	.mistakes[data-folds] .mistake-more {
 		display: none;
 	}
-	.mistakes[data-folds] li:not([data-open]) :is(.mistake-what > p, .mistake-now) {
+	.mistakes[data-folds] li:not([data-open]) :is(.mistake-what > p, .mistake-now, .mistake-pic) {
 		display: block;
+	}
+	/* In between, the picture sits under "What I do now". */
+	.mistake-pic {
+		grid-column: 3;
 	}
 	.clients ul {
 		grid-template-columns: repeat(6, auto);
@@ -2215,10 +2238,13 @@ button {
 		padding: 2.25rem 0;
 	}
 	.mistakes li {
-		grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 1fr);
+		grid-template-columns: 7rem minmax(0, 1fr) minmax(0, 1fr) minmax(0, 15rem);
 		gap: 2.5rem;
 		align-items: start;
 		padding: 2rem 0;
+	}
+	.mistake-pic {
+		grid-column: auto;
 	}
 	.mistake-stage {
 		margin-top: 0.2rem;
