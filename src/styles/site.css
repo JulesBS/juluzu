@@ -579,7 +579,8 @@ button {
 	font: inherit;
 }
 .range .well-dark s {
-	color: rgb(255 255 255 / 0.4);
+	/* Struck out, but still readable: 0.55 keeps it above 4.5 to 1 on the dark tile. */
+	color: rgb(255 255 255 / 0.55);
 	text-decoration-color: var(--tint);
 }
 .range .well-dark b {
@@ -715,7 +716,8 @@ button {
 	padding: 0.45em 0.8em;
 	border-radius: 999px;
 	background: color-mix(in srgb, var(--tint) 12%, transparent);
-	color: var(--tint);
+	/* The tint alone is too pale on its own wash at this size: lean it towards the ink. */
+	color: color-mix(in srgb, var(--tint) 72%, var(--ink));
 	font: 650 0.8125rem / 1 var(--ui-font);
 }
 .mistakes h3 {

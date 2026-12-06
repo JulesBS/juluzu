@@ -261,7 +261,7 @@ const protos = [
 					{
 						steps.map((s, i) => (
 							<li>
-								<button type="button" data-goto={i} aria-label={`Step ${i + 1}: ${s.name}`} aria-current={i === 0 ? 'step' : undefined}>
+								<button type="button" data-goto={i} aria-label={`${i + 1} ${s.name}`} aria-current={i === 0 ? 'step' : undefined}>
 									<span class="steps-n">{i + 1}</span>
 									<span class="steps-t">{s.name}</span>
 								</button>
