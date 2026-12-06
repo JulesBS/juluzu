@@ -57,6 +57,8 @@ Fixed the same day: link preview card, CV page, hiring facts and visible address
 ## Drafted by Claude, for Jules to correct
 Jules's rule (2026-12-05): missing story gets written as a draft, he corrects later. Each line below is a claim Claude wrote without a source. Remove a line once it is confirmed or replaced.
 
+On 2026-12-06 Jules ran his deslop skill over the five pages: 26 sentences were reworded (fragments made into sentences, staged contrasts and sayings stated plainly), no fact or number changed, lines quoted from his files untouched. Some sentences quoted in this list are from before that pass and now read slightly differently on the page; the claims are the same.
+
 **Before any push:** the "How I work" step carries a made-up quote ("He was the only designer I worked with who handed me a prototype and the rules it follows…", signed "An engineer at JigSpace", labelled "Placeholder, not a real quote" on the page). Jules asked for it so he could see the page whole. Replace it with a real sentence from a real person, or remove the block, before the site is pushed.
 
 The six-step home page of 2026-12-06 (Jules will rewrite the whole copy himself):
@@ -109,7 +111,7 @@ Nine years case study (`/work/nine-years`):
 - 2021: that he went full-time that year (from his pitch text) and the one-Jig-on-every-device framing.
 - 2022: that the editor dropped keyframes for steps then, and that newcomers finished their first presentation.
 - 2023 and 2024: the wording; the keynote and the launch are public.
-- 2026: "third way of making it".
+- 2026: "the third way of making the same product".
 - The lede, the three lines under "What nine years gives you" (including "the audience changed three times"), and the closing line.
 
 What I do and How I work (home page):
