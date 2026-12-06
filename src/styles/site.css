@@ -2253,6 +2253,24 @@ button {
 		-webkit-backdrop-filter: blur(12px);
 		-webkit-mask-image: linear-gradient(to top, #000 68%, transparent);
 		mask-image: linear-gradient(to top, #000 68%, transparent);
+		transition: opacity 0.25s;
+	}
+	/* At the very top the first screen is left clean, as on a phone: on a laptop the four proof
+	   numbers sit where the strip and the floating controls would be. They come in with the
+	   first scroll. */
+	[data-surface='web'] :is(.stepper, .steps) {
+		transition:
+			translate 0.35s cubic-bezier(0.2, 0.8, 0.2, 1),
+			opacity 0.25s,
+			visibility 0.35s;
+	}
+	[data-top][data-surface='web'] :is(.stepper, .steps) {
+		translate: 0 130%;
+		opacity: 0;
+		visibility: hidden;
+	}
+	[data-top][data-surface='web'] .shell::after {
+		opacity: 0;
 	}
 	/* Off the first screen, where the big button is, the bar's Email me takes the primary colours:
 	   it is then the one way to write that is always in view. */

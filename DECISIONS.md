@@ -215,7 +215,8 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 ## 2026-12-06 — Text fades out under the floating controls; they do not move
 **Chose:** On the web surface on a wide screen, a strip along the bottom (`.shell::after`), the twin of the frosted top bar, blurs and pales the page before it reaches the Next bar and the step dots.
 **Over:** Docking the controls in a solid bottom bar; moving them to the centre; more padding (a floating bar covers scrolling text wherever it sits).
-**Because:** In the review a line half hidden behind the Next bar read as a layout mistake. The strip keeps the floating look Jules has and removes the collision. It stops short of the facts on the first screen (it is 6.5rem tall; the first step keeps 7rem of padding below).
+**Because:** In the review a line half hidden behind the Next bar read as a layout mistake. The strip keeps the floating look Jules has and removes the collision.
+**Changed the same day:** the strip did not stop short of the facts on the first screen, as this entry first said. On a laptop (1280x800, 1280x720, 1024x768) the first screen is taller than the window, so the four proof numbers sat under the strip, and the Next bar covered the first label; a detector measured 1.2 to 1 contrast there. Now, at the very top of the page, the strip, the Next bar and the step dashes are away, and they come in with the first scroll, which is what a phone already did. Rejected: shrinking the hero picture to make room (it cannot fit at 720 high, and Jules wants the build left alone).
 
 ## 2026-12-06 — The hero's empty beat is left as it is
 **Chose:** No change to the build's "Blank canvas" moment (about a second and a half with an empty frame, four to five seconds in).
