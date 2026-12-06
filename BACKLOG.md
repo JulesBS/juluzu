@@ -6,14 +6,14 @@
 - Hosting is Netlify (Jules connects the repo himself). Still open: point juluzu.com at it. Once it is live, paste the address into a message to yourself in Slack or iMessage and check the preview card shows.
 - Once `main` deploys live, reconsider direct-to-main.
 - Search engines are kept out by one switch, `indexable` in `src/components/Meta.astro`. Set it to true once Jules has corrected the drafted story below.
-- Contact: the last step shows Jules's Gmail address. Swap it for an address at juluzu.com once the domain is set up.
+- Contact: the home page (last step, top bar on a phone) and `/cv` show Jules's Gmail address, in five files (`index.astro`, `cv.astro` and the three case studies). Swap it for an address at juluzu.com once the domain is set up.
 - Copy was drafted by Claude from Jules's pitch and CV. Jules to check the wording, especially: "nominated for an Apple Design Award" (year and category unknown), "in my last year there" for the design-system rebuild (it was "five years in" until the review of 2026-12-06 found it clashing with "nine years later" in the case study), "a scan viewer for a children's hospital", "Snapchat's XR launch", and what the remote app does.
 - Client row: the Sauber logo is the Alfa Romeo Sauber F1 Team lockup from Jules's library, as a bitmap mask. A vector file would be sharper. Jules to name any other brands to add. Showing the logos at all is his call under his JigSpace permission.
 - Images in `public/work/` come from Jules's JigSpace asset library under his written permission (scope not seen). Jules to confirm each is fine in a public repo, and that his own photo is the one he wants.
 - Reduced-motion mode outside the hero (layers stay lifted, no surface morph, buttons jump instead of gliding) is written but has not been tested with the system setting on. The hero was checked on 2026-12-06 in headless Chrome with the setting forced: it plays to the end, as Jules decided.
 - The hero build cannot be paused or skipped, and plays even with reduced motion (Jules's call, DECISIONS.md 2026-12-06). If someone complains, or for an accessibility review: let a tap on the picture or the Escape key jump to the finished product, which adds no visible control.
 - Not yet tested on a real phone or in Safari. Check glass blur, the surface morph (View Transitions) and frame rate there.
-- Test plan agreed with Jules, not yet run: five-second test with founders or heads of product, side by side with the three reference sites, phone performance check.
+- Test with real people, not yet run: a five-second test with three to five founders, recruiters or heads of design (show the first screen, take it away, ask what he does and whether they would write), side by side with the three reference sites. The review of 2026-12-06 was a rehearsal of this with AI readers.
 - The Vision Pro room is drawn with gradients. A real blurred room photo would look closer to the device.
 - The prototypes in `public/proto/` load Three.js and the Inter font from public CDNs. Bundle them locally before the site goes live. Phones show a still poster of each; wide screens load the live one when it nears the screen. The posters in `public/work/proto-*.webp` were rendered with headless Chrome at 1280 by 800; render them again if a prototype changes.
 - Unused images left in `public/work/`: `pb560.webp`, `desktop-pump.webp`, `ipad-reef.webp`. Delete them if they are not coming back.
@@ -28,7 +28,7 @@
 - Hero build: the frame rate dips to about 55 for a moment while the token sheet types itself in. Fine on this Mac; check on slower machines.
 - iPhone surface: the status bar shows the time and the island only. Signal and battery icons would finish it.
 - Engine CAD look: the edge lines are one pixel wide (a WebGL limit), so on a very sharp screen they are fine. Thicker lines would need the fat-line helper from Three.js.
-- The hero was last checked on the iPhone, Vision Pro and Desktop surfaces before the flow, stage and engine changes of this afternoon. Recheck them.
+- The first and last steps were checked on the iPhone, Vision Pro and Desktop surfaces on 2026-12-06 (1440 wide). The steps in between were last checked there before the hero work of 2026-12-05: look through them once. On the Vision Pro surface the facts under the hero are cut by the panel's bottom edge until you scroll inside it.
 - Strong material found in `~/JigSpace` and not used yet: the Remote app in a hand with a Vision Pro wearer behind (`📱 Jig Remote /Marketing/1600x1200.jpg`), about 80 4K headset captures (`🥽 AVP/Renders : Imagery/AppStore Assets/Screenshots/Boosted`), the Vision Pro trailer (`Presskit/JigSpace_Presskit_2024-02`), and the web onboarding hand animations (`🎨 UI/Animations/WV Onboarding`).
 - Partner work: Jules to check the three one-line descriptions, which Claude wrote from little ("Built for the day the team showed its new car.", "3D guides, inside the Snapchat camera.", "Interactive tools to analyse a scan and explain it to the patient."). The St. Jude work has no picture; one would help.
 - More real frames can be rendered from Figma the same way as the Buttons sheet and Workshop screen (UIToolkit Components file, key in `~/JigSpace/SAVE FIGMA 2026/manifest.tsv`). Already seen and good: Popover menus (node 893:21643) and the Steps component (529:7402). How many renders the connector allows a month on Jules's seats is not known; five calls worked on 2026-12-05.
@@ -38,7 +38,14 @@
 - The remote's wireframes name two test headsets after colleagues by first name ("Sam's AVP", "Numa's AVP"), readable at full size in `public/work/vision/remote-wires.webp`. Jules to say whether that is fine in public or should be blurred.
 
 ## From the review of 2026-12-06, still open
-The question was whether the site gets Jules a job, and freelance work. Four readers were played by AI agents on screenshots (a recruiter, a head of design, a founder, a small-business owner): a rehearsal, not the test with real people. Fixed the same day: link preview card, CV page, hiring facts and visible address, a freelance offer, facts that contradicted each other, the Next bar over text, small contrast misses. Left:
+The question was whether the site gets Jules a job, and freelance work. Four readers were played by AI agents on screenshots of the built site: a rehearsal, not the test with real people. Their verdicts, before the fixes:
+- Recruiter, 60 seconds, laptop: would pass him on (about 75%), on the first paragraph and the four numbers. Looked for a CV, a way to check him outside the site, and whether he can be hired from where they are.
+- Head of design, 5 minutes, laptop, read the design system case study: would interview (about 65%), on the mistakes and the 78-component audit. Missed outcomes, other people, team context.
+- Founder, 2 minutes, phone: would write (about 70%), on "the designer does whatever the product needs" and the prototypes. Could not tell whether he takes a contract or when he is free.
+- Small-business owner, 2 minutes, phone: would not write (about 80% sure). "He wants a job, not clients."
+Also compared: three real job postings, his CV, two of the three reference portfolios (both put contact and a CV at the top; the third could not be read by a script).
+
+Fixed the same day: link preview card, CV page, hiring facts and visible address, a freelance offer, facts that contradicted each other, the Next bar over text, small contrast misses. Left:
 - No outcome and no other person in any story. Three of the four readers asked, and so did the two job postings that said what a portfolio should show (goal, decisions, outcome). Only Jules has these: one number or result per case study, and one sentence from a founder or an engineer he may quote.
 - The mistakes step is what persuaded the head of design and the founder, and all five are Claude's drafts (listed below). They are the first thing a reference call would test. Jules to confirm or rewrite each.
 - Order: what a founder needs ("In a small company the designer does whatever the product needs", the prototypes, how he works) sits in steps 5 to 7; the design system is step 2 and reads as designer talk to anyone else. Moving steps is Jules's call.

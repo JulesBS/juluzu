@@ -5,7 +5,7 @@
 @GOTCHAS.md
 
 ## What this is
-Jules's personal portfolio site, planned to live at juluzu.com. A creative, effects-heavy static site: Astro, with GSAP (the hero timeline) and Three.js (the hero's 3D engine). The site is one normally scrolling page: a presentation told in eight steps, in the step-by-step format Jules designed at JigSpace, and it can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop) that share one markup and differ only in tokens. Each project can have a case study page that tells how the work was made (three so far: `/work/vision-pro`, `/work/design-system` and `/work/nine-years`). Hosting: Netlify (Jules's choice, 2026-12-06), which he connects himself.
+Jules's personal portfolio site, planned to live at juluzu.com. A creative, effects-heavy static site: Astro, with GSAP (the hero timeline) and Three.js (the hero's 3D engine). The site is one normally scrolling page: a presentation told in eight steps, in the step-by-step format Jules designed at JigSpace, and it can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop) that share one markup and differ only in tokens. Each project can have a case study page that tells how the work was made (three so far: `/work/vision-pro`, `/work/design-system` and `/work/nine-years`), and `/cv` is his CV as a page. The site has two jobs: get Jules a design role, and freelance projects. Hosting: Netlify (Jules's choice, 2026-12-06), which he connects himself.
 
 ## Invariants
 - The repo is public (github.com/JulesBS/juluzu). Never commit secrets, env files, client work under NDA, or private contact details.
@@ -27,7 +27,7 @@ Needs Node 22.23.4 or newer (Astro 7 refuses older).
 - `npm install` — install dependencies.
 - `npm run dev` — dev server at http://localhost:4321 (also `.claude/launch.json`, name `juluzu-dev`).
 - `npm run check` — type-check `.astro` and TypeScript files.
-- `npm run build` — static build into `dist/`. `npm run preview` serves it.
+- `npm run build` — static build into `dist/`. `npm run preview` serves it (also `.claude/launch.json`, name `juluzu-preview`, at http://localhost:4322: use it to run Lighthouse on the built site).
 
 There are no tests and no deploy command. `netlify.toml` tells Netlify how to build; once Jules has connected the repo there, every push to `main` goes live. Until then `main` deploys nowhere.
 
@@ -38,7 +38,7 @@ There are no tests and no deploy command. `netlify.toml` tells Netlify how to bu
 - `BACKLOG.md` — deferred work. Read when picking up something new.
 - `public/proto/` — Jules's own HTML prototypes and written specifications, copied unchanged.
 - `src/pages/index.astro` — the whole site: step content, markup, the client list, the contact links (empty values hide a link) and the hiring facts of the last step (`terms`).
-- `src/components/Meta.astro` — the head tags every page shares: description, link preview card, and the one switch that keeps search engines out (`indexable`). `public/og.jpg` is the card's picture (1200 by 630): the headline beside the finished hero build. Make it again if either changes.
+- `src/components/Meta.astro` — the head tags every page shares: description, link preview card, and the one switch that keeps search engines out (`indexable`). `public/og.jpg` is the card's picture (1200 by 630): the headline beside the finished hero build. `tools/og-card.mjs` makes it again (how to run it is at the top of the file); do that when the headline or the look of the build changes.
 - `netlify.toml` — how Netlify builds the site. `astro.config.mjs` takes the site's address from Netlify at build time.
 - `src/logos/` — client logos as single-colour SVGs, inlined into the page. `public/logos/` holds logos that only exist as bitmaps, used as a CSS mask. A client with neither is set as text.
 - `src/pages/cv.astro`, `src/styles/cv.css` — Jules's CV as a page that prints cleanly (the print dialog's "Save as PDF" makes the file to send). He has no LinkedIn, so this is what a recruiter checks. Its lines come from his own CV text.

@@ -173,21 +173,16 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Over:** The slider that scrubbed the build from 0 to 1 (and a subtler version of it, which Jules offered as the other option).
 **Because:** Jules: "the slider for the animation carries too much weight, it's distracting". A control that moves for thirteen seconds beside the animation competes with it, and few visitors scrub. The nine-years case study keeps its slider: there the slider is the page.
 
-## 2026-12-05 — The first screen: the claim, big, and the build in close-up
-**Chose:** After Jules's "we need to make the landing more sexy for a first visit" (with a phone screenshot). The headline comes first and is set as large as two lines allow ("I take products / from zero to one."). The build has a camera: while the work is being made it is seen close and tilted, larger than its stage and fading at the edges (on a wide screen it runs off the right edge); as the components go in it pulls back, and the engine assembles in the whole product, flat, which is then usable as before. The intro is two sentences instead of three. On a phone the bottom bar stays away until the first scroll, so the first screen is the claim, the product and the two buttons.
-**Over:** The whole editor shown flat from start to finish, which on a phone is a 340-pixel picture of sticky notes and wireframes for the first eight seconds; the picture above the headline; a dark "keynote stage" hero (a bigger swing, and the rest of the site is light); a slider-like or counter-like element beside the build (Jules had just removed the slider for competing with it).
-**Because:** A first visitor gives it a few seconds. The claim has to be read at once and the proof of craft has to be legible at phone size from the first second; the close-up makes the notes, the cursors' names and the token sheet readable. The camera is CSS only (`--cam`, `--drift` on `.build-view`, set from `apply()`), so the build script itself is unchanged.
+## 2026-12-05 — The first screen: the claim first, and big
+**Chose:** After Jules's "we need to make the landing more sexy for a first visit". The headline comes first and is set as large as two lines allow ("I take products / from zero to one."). The intro is two sentences instead of three. On a phone the bottom bar stays away until the first scroll, so the first screen is the claim, the product and the two buttons.
+**Over:** The picture above the headline; a dark "keynote stage" hero (a bigger swing, and the rest of the site is light); a slider-like or counter-like element beside the build. A close-up camera on the build was also part of this and was removed the next day (see "The hero has no camera").
+**Because:** A first visitor gives it a few seconds, and the claim has to be read at once.
 
 ## 2026-12-06 — The hero build plays for everyone, reduced motion or not
 **Chose:** The hero build runs once on load whatever the visitor's reduced-motion setting, camera move and typing flash included. Reduced motion still stills the engine's idle sway once the build has finished, and every other effect on the site keeps its still fallback. This replaces "Reduced motion shows the finished, working product" in the two hero entries of 2026-12-05.
 **Over:** Showing those visitors the finished product straight away, with a button to play the build (the button was labelled "Play" for a few minutes; Jules: "Delete that").
 **Because:** Jules, asked whether visitors with reduced motion should see it play too: "Yes, always play". The build is the pitch; a still picture of the end leaves out the whole argument.
 **Cost, known:** about seventeen seconds of motion that starts by itself and cannot be paused, for people who asked their device for less of it. It falls short of the accessibility guideline on moving content (WCAG 2.2.2, Pause, Stop, Hide). A quiet way to skip it is in BACKLOG.md.
-
-## 2026-12-06 — The hero close-up is flat and stays inside its frame
-**Chose:** The build still starts close on the work and pulls back to the whole product, but as a plain zoom: no tilt, and nothing outside the picture's own frame. The stage hides what falls outside the frame and fades the last 1.25rem inside it; the fade opens as the camera pulls back so the finished product keeps its shadow.
-**Over:** The tilted close-up of 2026-12-05 (26 to 30 degrees back, 7 to 8 degrees of turn) that ran larger than its frame and, on a wide screen, off the right edge of the window.
-**Because:** Jules: "I don't like the 3D tilt you added", then "I don't like it going off screen either". The zoom is kept because it is what makes the notes and cursor names readable on a phone; if he wants the camera gone entirely, set `--cam-zoom` to 0 and remove the mask on `.build-stage`.
 
 ## 2026-12-06 — The hero has no camera
 **Chose:** The build is shown whole and flat from the first frame to the last, as it was before 2026-12-05. The stage wrapper, its mask and the `--cam` / `--drift` properties are deleted. What stays from the first-screen work: the bigger two-line headline above the picture, the shorter intro, and the phone's bottom bar waiting for the first scroll.
@@ -205,3 +200,23 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Over:** A PDF committed to the repo (it would go stale and nobody would remake it); a LinkedIn link (Jules has no LinkedIn); leaving the facts for the first email.
 **Because:** In the review of 2026-12-06 every reader looked for a CV, a way to check him outside the site, and whether he can be hired from where they are. The recruiter said they would leave the site to search for him.
 **Note:** where the CV text and the site disagreed, the page follows the site: two Apple keynotes, both named, because the third could never be identified (see the 2026-12-04 entry). Jules's own CV file still says three.
+
+## 2026-12-06 — The site has two readers: someone hiring, and someone with a project
+**Chose:** The page stays one presentation aimed at a design role, and ends with a separate, plainly worded offer for freelance projects ("Not hiring? I also take projects."), with its own email button whose subject says "A project". The line under the first buttons links to it. The example is Nouki's shop, not named.
+**Over:** A second page or a second site for freelance work; rewriting the whole page in plain words for both readers; naming or showing the shop.
+**Because:** Jules set the mission as "get me a job, and jobs, with an S - including the Nouki-like freelances". In the review the small-business reader concluded "he wants a job, not clients" and said one line and one small example would have changed that. The shop belongs to a friend's business, so it is not named until she agrees.
+
+## 2026-12-06 — "Led the design", two named keynotes, "in my last year there"
+**Chose:** Where two statements on the site contradicted each other, the one that survives a reference call: he "led the design" (not "owned all the design", which clashed with "hired and led the team"); two Apple keynotes, named (iPhone 12 launch 2020, Vision Pro reveal June 2023); the design system rebuild "in my last year there" (not "five years in", which clashed with "nine years later" in the case study); the seven platforms listed.
+**Over:** Following Jules's CV text word for word (it says "owned all" and "three keynotes"); leaving the numbers bare.
+**Because:** A recruiter in the review said of an unexplained claim "I would not dare repeat it", and a head of design listed these clashes as what they would probe. A claim that names its parts can be checked and repeated.
+
+## 2026-12-06 — Text fades out under the floating controls; they do not move
+**Chose:** On the web surface on a wide screen, a strip along the bottom (`.shell::after`), the twin of the frosted top bar, blurs and pales the page before it reaches the Next bar and the step dots.
+**Over:** Docking the controls in a solid bottom bar; moving them to the centre; more padding (a floating bar covers scrolling text wherever it sits).
+**Because:** In the review a line half hidden behind the Next bar read as a layout mistake. The strip keeps the floating look Jules has and removes the collision. It stops short of the facts on the first screen (it is 6.5rem tall; the first step keeps 7rem of padding below).
+
+## 2026-12-06 — The hero's empty beat is left as it is
+**Chose:** No change to the build's "Blank canvas" moment (about a second and a half with an empty frame, four to five seconds in).
+**Over:** Shortening or filling that beat, which the review suggested after two readers took a still of it for a broken picture.
+**Because:** The readers judged one frozen frame; in motion it is a beat between the flow and the first sketch. And Jules has rejected every change to the build itself (slider, tilt, bleed, zoom). The option is noted in BACKLOG.md if he wants it.
