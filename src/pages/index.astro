@@ -1,6 +1,7 @@
 ---
 import '@fontsource-variable/hanken-grotesk';
 import Meta from '../components/Meta.astro';
+import Pic from '../components/Pic.astro';
 import RangeTile from '../components/RangeTile.astro';
 import '../styles/tokens.css';
 import '../styles/site.css';
@@ -98,39 +99,39 @@ const partners = [
 // small team asks of its designer; the other six open under them. `kind` says what a tile shows
 // when it is not a picture: a playing gesture animation, or renames from the design system audit.
 const range = [
-	{ title: 'Product design, end to end', text: 'Research, flows, UI, specs and QA for every release, with the founders and engineers.', img: { src: '/work/explore.webp', w: 1300, h: 992, alt: 'The app’s Explore screen: a grid of 3D presentations, among them Coral Reef, Mars InSight and Jet Engine.' } },
-	{ title: 'Prototyping in code', text: 'SwiftUI, Unity UI Toolkit, HTML and CSS. This one runs: open it.', img: { src: '/work/proto-timeline.webp', w: 1280, h: 800, alt: 'A prototype in the browser: six numbered steps in a timeline, above a 3D scene of a conveyor.' }, href: '/proto/conveyor-demo.html', out: true },
+	{ title: 'Product design, end to end', text: 'Research, flows, UI, specs and QA for every release, with the founders and engineers.', img: { src: '/work/explore.webp', alt: 'The app’s Explore screen: a grid of 3D presentations, among them Coral Reef, Mars InSight and Jet Engine.' } },
+	{ title: 'Prototyping in code', text: 'SwiftUI, Unity UI Toolkit, HTML and CSS. This one runs: open it.', img: { src: '/work/proto-timeline.webp', alt: 'A prototype in the browser: six numbered steps in a timeline, above a 3D scene of a conveyor.' }, href: '/proto/conveyor-demo.html', out: true },
 	{ title: 'Designing with AI', text: 'A library renamed and split so AI agents pick the right component.', kind: 'renames', href: '/work/design-system' },
-	{ title: 'Design systems', text: 'From Adobe XD to Figma to tokens shared by Swift, Unity and the web.', img: { src: '/work/ds-buttons.webp', w: 1110, h: 510, fit: true, alt: 'A sheet of button components: each colour of button, shown in several states.' }, href: '/work/design-system' },
-	{ title: 'Brand and marketing', text: 'App Store pages, the website, pitch decks and launch visuals.', img: { src: '/work/store-iphone.webp', w: 1400, h: 647, fit: true, alt: 'An App Store picture: “Create a 3D step-by-step product story”, above an iPhone showing a drone in the editor.' } },
-	{ title: 'Leading a team', text: 'Hired and mentored two designers. Set up critiques and developer handoff.', img: { src: '/work/design-system/check.webp', w: 978, h: 1178, alt: 'A page of the component library laid out for review: buttons, links and icon buttons in every state.' } },
+	{ title: 'Design systems', text: 'From Adobe XD to Figma to tokens shared by Swift, Unity and the web.', img: { src: '/work/ds-buttons.webp', fit: true, alt: 'A sheet of button components: each colour of button, shown in several states.' }, href: '/work/design-system' },
+	{ title: 'Brand and marketing', text: 'App Store pages, the website, pitch decks and launch visuals.', img: { src: '/work/store-iphone.webp', fit: true, alt: 'An App Store picture: “Create a 3D step-by-step product story”, above an iPhone showing a drone in the editor.' } },
+	{ title: 'Leading a team', text: 'Hired and mentored two designers. Set up critiques and developer handoff.', img: { src: '/work/design-system/check.webp', alt: 'A page of the component library laid out for review: buttons, links and icon buttons in every state.' } },
 ];
 const more = [
-	{ title: '3D and spatial interaction', text: 'Editors, gestures and AR controls that people who are not 3D artists can use.', img: { src: '/work/editor-car.webp', w: 1300, h: 992, alt: 'The 3D editor: a car engine with its red cover selected and the colour picker open.' }, href: '/work/vision-pro' },
+	{ title: '3D and spatial interaction', text: 'Editors, gestures and AR controls that people who are not 3D artists can use.', img: { src: '/work/editor-car.webp', alt: 'The 3D editor: a car engine with its red cover selected and the colour picker open.' }, href: '/work/vision-pro' },
 	{ title: 'Motion', text: 'Lottie animations, transitions and onboarding. This is one of the Vision Pro hints.', kind: 'gesture' },
-	{ title: 'Illustration', text: 'In pencil first, then in colour. The 2019 welcome screen.', img: { src: '/work/years/2019-sketch.webp', w: 1616, h: 600, alt: 'The 2019 welcome screen twice: as a pencil drawing, and finished in colour.' }, href: '/work/nine-years' },
-	{ title: 'UX writing', text: 'In-app copy, the Help Center, and every release’s “What’s new”.', img: { src: '/work/range/whats-new.webp', w: 1200, h: 740, alt: 'A “What’s new” picture: a step in the timeline with its menu open, offering Duplicate step and Delete.' } },
-	{ title: '3D rendering', text: 'Product renders for launches, press kits and the App Store.', img: { src: '/work/range/render.webp', w: 1200, h: 675, alt: 'A render of a black and red Formula 1 car on a white ground.' } },
-	{ title: 'Things you can hold', text: 'Team merch, down to an engraved compass.', img: { src: '/work/range/merch.webp', w: 1200, h: 594, alt: 'An engraved brass compass, closed and open: a Latin motto on the lid, the Jig mark inside.' } },
+	{ title: 'Illustration', text: 'In pencil first, then in colour. The 2019 welcome screen.', img: { src: '/work/years/2019-sketch.webp', alt: 'The 2019 welcome screen twice: as a pencil drawing, and finished in colour.' }, href: '/work/nine-years' },
+	{ title: 'UX writing', text: 'In-app copy, the Help Center, and every release’s “What’s new”.', img: { src: '/work/range/whats-new.webp', alt: 'A “What’s new” picture: a step in the timeline with its menu open, offering Duplicate step and Delete.' } },
+	{ title: '3D rendering', text: 'Product renders for launches, press kits and the App Store.', img: { src: '/work/range/render.webp', alt: 'A render of a black and red Formula 1 car on a white ground.' } },
+	{ title: 'Things you can hold', text: 'Team merch, down to an engraved compass.', img: { src: '/work/range/merch.webp', alt: 'An engraved brass compass, closed and open: a Latin motto on the lid, the Jig mark inside.' } },
 ];
 
 // The three case studies, as the proof behind the claims above.
 const cases = [
 	{
 		href: '/work/design-system',
-		img: { src: '/work/ds-screen.webp', w: 1728, h: 1117, alt: 'The editor with an empty scene: settings on the left, object properties on the right.' },
+		img: { src: '/work/ds-screen.webp', alt: 'The editor with an empty scene: settings on the left, object properties on the right.' },
 		title: 'A design system, rebuilt for AI',
 		text: '78 components audited, renamed and split so an AI agent picks the right one.',
 	},
 	{
 		href: '/work/vision-pro',
-		img: { src: '/work/vision-f1.webp', w: 1800, h: 1014, alt: 'A Formula 1 car in a living room, seen in Vision Pro, with blue lines showing the air flowing over it.' },
+		img: { src: '/work/vision-f1.webp', alt: 'A Formula 1 car in a living room, seen in Vision Pro, with blue lines showing the air flowing over it.' },
 		title: 'Vision Pro, before it had conventions',
 		text: 'The app Apple showed in June 2023, the gestures it needed, and the iPhone remote that replaced them for guests.',
 	},
 	{
 		href: '/work/nine-years',
-		img: { src: '/work/years/2020-workshop.webp', w: 1500, h: 876, alt: 'The editor in 2020: a combine harvester with a label on its cooling system and the colour picker open.' },
+		img: { src: '/work/years/2020-workshop.webp', alt: 'The editor in 2020: a combine harvester with a label on its cooling system and the colour picker open.' },
 		title: 'Nine years, one product',
 		text: 'The real product from 2017 to 2026, year by year. Drag through it.',
 	},
@@ -287,6 +288,7 @@ const protos = [
 						<!-- A product that builds itself from 0 to 1. Drawn and driven by src/scripts/build.ts. -->
 						<div class="build" data-build>
 							<div class="build-view" data-build-view aria-hidden="true">
+								{/* The same file the build itself draws (build.ts), so it is fetched once. Not a Pic. */}
 								<img class="build-poster" src="/work/engine-engine.webp" alt="" width="1596" height="1365" />
 							</div>
 							<div class="build-bar">
@@ -364,7 +366,7 @@ const protos = [
 								<li class="tile">
 									<figure class="proto proto-mini" data-proto style="--pw:1280;--ph:800">
 										<div class="proto-view">
-											<img src={p.poster} alt={p.alt} width="1280" height="800" loading="lazy" />
+											<Pic src={p.poster} alt={p.alt} sizes="(min-width: 600px) 31vw, 92vw" />
 											<iframe data-src={p.src} title={p.title} tabindex="-1"></iframe>
 										</div>
 									</figure>
@@ -454,7 +456,7 @@ const protos = [
 							cases.map((c) => (
 								<li class="tile">
 									<figure>
-										<img src={c.img.src} alt={c.img.alt} width={c.img.w} height={c.img.h} loading="lazy" />
+										<Pic src={c.img.src} alt={c.img.alt} sizes="(min-width: 861px) 31vw, 92vw" />
 									</figure>
 									<h3>
 										<a href={c.href}>{c.title}</a>
@@ -521,7 +523,7 @@ const protos = [
 					<div class="visual">
 						<div class="world">
 							<figure class="portrait">
-								<img src="/work/jules.webp" alt="Jules Bertron, grinning at the camera." width="900" height="1197" loading="lazy" />
+								<Pic src="/work/jules.webp" alt="Jules Bertron, grinning at the camera." sizes="(min-width: 861px) 30vw, 52vw" />
 							</figure>
 						</div>
 					</div>

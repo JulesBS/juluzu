@@ -217,9 +217,12 @@ if (protos.length) {
 	protos.forEach((el) => fit.observe(el.querySelector('.proto-view')!));
 }
 
-if (!reduceMotion.matches && window.matchMedia('(pointer: fine)').matches) {
-	const tiltX = gsap.quickTo(root, '--px', { duration: 0.9, ease: 'power2.out' });
-	const tiltY = gsap.quickTo(root, '--py', { duration: 0.9, ease: 'power2.out' });
+// The tilt is written on the two things that lean, not on the page: a value changed on the root
+// makes the browser work out the style of every element again, on every pointer move.
+const leaning = [...document.querySelectorAll<HTMLElement>('.world, [data-build-view]')];
+if (leaning.length && !reduceMotion.matches && window.matchMedia('(pointer: fine)').matches) {
+	const tiltX = gsap.quickTo(leaning, '--px', { duration: 0.9, ease: 'power2.out' });
+	const tiltY = gsap.quickTo(leaning, '--py', { duration: 0.9, ease: 'power2.out' });
 	window.addEventListener('pointermove', (e) => {
 		tiltX((e.clientX / window.innerWidth - 0.5) * 9);
 		tiltY((0.5 - e.clientY / window.innerHeight) * 6);

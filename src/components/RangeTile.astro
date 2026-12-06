@@ -1,4 +1,6 @@
 ---
+import Pic from './Pic.astro';
+
 // One tile of "What you get": a thing the job covered, with a real artefact from Jules's files.
 // `kind` says what the tile shows when it is not a picture: a playing gesture animation, or
 // renames from the design system audit.
@@ -6,7 +8,7 @@ interface Props {
 	item: {
 		title: string;
 		text: string;
-		img?: { src: string; w: number; h: number; fit?: boolean; alt: string };
+		img?: { src: string; fit?: boolean; alt: string };
 		kind?: string;
 		href?: string;
 		out?: boolean;
@@ -19,7 +21,7 @@ const { item: r } = Astro.props;
 	{
 		r.img && (
 			<figure class:list={{ fit: r.img.fit }}>
-				<img src={r.img.src} alt={r.img.alt} width={r.img.w} height={r.img.h} loading="lazy" />
+				<Pic src={r.img.src} alt={r.img.alt} sizes="(min-width: 600px) 31vw, 92vw" />
 			</figure>
 		)
 	}

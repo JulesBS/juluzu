@@ -1,0 +1,25 @@
+---
+// A picture from public/work, served at the size the screen needs. The file in public/ is the
+// only source and is never changed: Astro makes the smaller copies when the site is built, so
+// replacing a picture needs no other step.
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+
+interface Props {
+	/** The picture's address on the site, as before: "/work/explore.webp". */
+	src: string;
+	alt: string;
+	/** How wide it is shown, as the browser's `sizes`: "(min-width: 600px) 31vw, 92vw". */
+	sizes: string;
+}
+const { src, alt, sizes } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../../public/work/**/*.webp');
+const load = files[`../../public${src}`];
+if (!load) throw new Error(`Pic: no file at public${src}`);
+const file = (await load()).default;
+// A phone at three device pixels per point needs about 1100; a wider screen gets the full file.
+const widths = [520, 800, 1100].filter((w) => w < file.width);
+---
+
+<Image src={file} alt={alt} widths={[...widths, file.width]} sizes={sizes} loading="lazy" />

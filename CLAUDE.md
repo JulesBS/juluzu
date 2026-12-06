@@ -40,6 +40,7 @@ There are no tests and no deploy command: pushing is the deploy. Netlify builds 
 - `public/proto/` — Jules's own HTML prototypes and written specifications, copied unchanged.
 - `src/pages/index.astro` — the whole site: step content, markup, the client list, the contact links (empty values hide a link) and the hiring facts of the last step (`terms`).
 - `src/components/RangeTile.astro` — one tile of the "What you get" step (used for the six shown and the six behind the toggle).
+- `src/components/Pic.astro` — a picture from `public/work/`, served at the size the screen needs. Astro makes the smaller copies at build time; the file in `public/` is the only source, so replacing a picture needs no other step. The home page's pictures go through it.
 - `src/components/Meta.astro` — the head tags every page shares: description, link preview card, and the one switch that keeps search engines out (`indexable`). `public/og.jpg` is the card's picture (1200 by 630): the headline beside the finished hero build. `tools/og-card.mjs` makes it again (how to run it is at the top of the file); do that when the headline or the look of the build changes.
 - `netlify.toml` — how Netlify builds the site. `astro.config.mjs` takes the site's address from Netlify at build time.
 - `src/logos/` — client logos as single-colour SVGs, inlined into the page. `public/logos/` holds logos that only exist as bitmaps, used as a CSS mask. A client with neither is set as text.
