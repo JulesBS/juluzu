@@ -7,7 +7,7 @@
 - Once `main` deploys live, reconsider direct-to-main.
 - Search engines are kept out by one switch, `indexable` in `src/components/Meta.astro`. Set it to true once Jules has corrected the drafted story below.
 - Contact: the last step shows Jules's Gmail address. Swap it for an address at juluzu.com once the domain is set up.
-- Copy was drafted by Claude from Jules's pitch and CV. Jules to check the wording, especially: "nominated for an Apple Design Award" (year and category unknown), "five years in" for the design-system rebuild, "a scan viewer for a children's hospital", "Snapchat's XR launch", and what the remote app does.
+- Copy was drafted by Claude from Jules's pitch and CV. Jules to check the wording, especially: "nominated for an Apple Design Award" (year and category unknown), "in my last year there" for the design-system rebuild (it was "five years in" until the review of 2026-12-06 found it clashing with "nine years later" in the case study), "a scan viewer for a children's hospital", "Snapchat's XR launch", and what the remote app does.
 - No outcomes or numbers yet (users, downloads, deals). Ask Jules again.
 - Client row: the Sauber logo is the Alfa Romeo Sauber F1 Team lockup from Jules's library, as a bitmap mask. A vector file would be sharper. Jules to name any other brands to add. Showing the logos at all is his call under his JigSpace permission.
 - Images in `public/work/` come from Jules's JigSpace asset library under his written permission (scope not seen). Jules to confirm each is fine in a public repo, and that his own photo is the one he wants.
@@ -33,7 +33,8 @@
 - Partner work: Jules to check the three one-line descriptions, which Claude wrote from little ("Built for the day the team showed its new car.", "3D guides, inside the Snapchat camera.", "Interactive tools to analyse a scan and explain it to the patient."). The St. Jude work has no picture; one would help.
 - More real frames can be rendered from Figma the same way as the Buttons sheet and Workshop screen (UIToolkit Components file, key in `~/JigSpace/SAVE FIGMA 2026/manifest.tsv`). Already seen and good: Popover menus (node 893:21643) and the Steps component (529:7402). How many renders the connector allows a month on Jules's seats is not known; five calls worked on 2026-12-05.
 - More case studies in the same form as the three that exist. Candidates: the St. Jude CT tools, the F1 launch.
-- The home page says Apple showed JigSpace in two keynotes. Jules's own pitch text (in his private profile export) says three, including the iPhone 12 launch and the Vision Pro reveal. Jules to say which is right.
+- The site says Apple showed JigSpace in two keynotes and now names them (the iPhone 12 launch in 2020, the Vision Pro reveal in June 2023). Jules's own CV text still says three. A recruiter reads both: either name the third keynote here, or change the CV to two.
+- The logo row says "Worked closely with". Audi and Medtronic appear there and nowhere else on the site; in the review a recruiter said they "would not dare repeat it". Jules to say what the work with each was, or to pick a label that is exactly true (for example "Brands that used what I designed").
 - The remote's wireframes name two test headsets after colleagues by first name ("Sam's AVP", "Numa's AVP"), readable at full size in `public/work/vision/remote-wires.webp`. Jules to say whether that is fine in public or should be blurred.
 
 ## Drafted by Claude, for Jules to correct
@@ -88,6 +89,9 @@ What I do and How I work (home page):
 - What I do: the three added skills (Illustration, 3D rendering, Things you can hold) and their lines; that the render, the compass and the "What's new" visual are his own work; "Team merch, down to an engraved compass"; and using the review board as the picture for Leading a team.
 - How I work: "The work goes through the same four moves every time"; that a reviewer checks every set of rules; "Three that came out of those rules" for the prototypes. The quoted lines are real: the rules are from `public/proto/right-click-rules.html` and `timeline-rules.html`, the reviewer's lines from his reviewer skill file, the brief from the `CLAUDE.md` of his step-viewer prototype.
 - Next step: "in English or French" and "happiest in a small team making something new" moved here from the old How I work list.
+
+Who he worked with (the "Worked with" fact at the top of two case studies):
+- Vision Pro: "The founders, and the engineers who built the visionOS app". Design system: "The engineers on each platform, and the two designers on my team". Both are Claude's reading of the CV's "working directly with leadership and engineering". No names, no quotes.
 
 Hiring facts (home page first and last step, and `/cv`):
 - "Available now": from the date in his job preferences (1 October 2026) and the CV's "2017 – 2026".
