@@ -2122,6 +2122,21 @@ button {
 	[data-surface='web'] .step-hello {
 		padding-bottom: 7rem;
 	}
+	/* The floating controls sit over the text. A strip along the bottom, the twin of the top bar,
+	   blurs and pales what passes under them, so a half-covered line never reads as a mistake. */
+	[data-surface='web'] .shell::after {
+		content: '';
+		position: fixed;
+		z-index: 4;
+		inset: auto 0 0 0;
+		height: 6.5rem;
+		pointer-events: none;
+		background: linear-gradient(to top, rgb(255 255 255 / 0.92) 62%, rgb(255 255 255 / 0));
+		backdrop-filter: blur(12px);
+		-webkit-backdrop-filter: blur(12px);
+		-webkit-mask-image: linear-gradient(to top, #000 68%, transparent);
+		mask-image: linear-gradient(to top, #000 68%, transparent);
+	}
 	[data-surface='web'] .steps {
 		position: fixed;
 		z-index: 5;

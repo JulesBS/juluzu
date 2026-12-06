@@ -24,6 +24,7 @@
 - Hero build ideas not done: tabs and tools in the finished product do nothing yet; it could end by splitting into iPhone, Vision Pro and desktop versions.
 - The 3D engine is procedural and simplified (fan, two compressors, combustor, turbine, casing, cowl). A real model from Jules would look better.
 - `site.css` holds styles nothing uses any more: the old flat engine picture (`.engine`, `.eng-*`), the drawn skill pictures (`.tile-art`, `.art-*`, `.tile-product` and its siblings) and the old How I work list (`.how`). Remove them.
+- Hero build, about four to five and a half seconds in: between the user flow and the first sketch the frame is empty for about a second and a half ("v0.0 Blank canvas"). In the review of 2026-12-06 two readers, judging a still taken at that moment, took it for a picture that had failed to load. Left alone, because Jules wants the build as it is; if it matters, shorten that beat in `build.ts` (the `0.7` to `2.25` stretch of `tl`).
 - Hero build is about twenty-two seconds long. That is long for a first screen. If people leave before the engine, shorten research, layout and the dark-mode hold (`HOLD` in `build.ts`) first.
 - Hero build: the frame rate dips to about 55 for a moment while the token sheet types itself in. Fine on this Mac; check on slower machines.
 - iPhone surface: the status bar shows the time and the island only. Signal and battery icons would finish it.
