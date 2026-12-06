@@ -37,10 +37,11 @@ There are no tests and no deploy command. `netlify.toml` tells Netlify how to bu
 - `DECISIONS.md` — why things are the way they are. Read before changing an existing approach.
 - `BACKLOG.md` — deferred work. Read when picking up something new.
 - `public/proto/` — Jules's own HTML prototypes and written specifications, copied unchanged.
-- `src/pages/index.astro` — the whole site: step content, markup, the client list and the contact links (empty values hide a link).
+- `src/pages/index.astro` — the whole site: step content, markup, the client list, the contact links (empty values hide a link) and the hiring facts of the last step (`terms`).
 - `src/components/Meta.astro` — the head tags every page shares: description, link preview card, and the one switch that keeps search engines out (`indexable`). `public/og.jpg` is the card's picture (1200 by 630): the headline beside the finished hero build. Make it again if either changes.
 - `netlify.toml` — how Netlify builds the site. `astro.config.mjs` takes the site's address from Netlify at build time.
 - `src/logos/` — client logos as single-colour SVGs, inlined into the page. `public/logos/` holds logos that only exist as bitmaps, used as a CSS mask. A client with neither is set as text.
+- `src/pages/cv.astro`, `src/styles/cv.css` — Jules's CV as a page that prints cleanly (the print dialog's "Save as PDF" makes the file to send). He has no LinkedIn, so this is what a recruiter checks. Its lines come from his own CV text.
 - `src/pages/work/` — case study pages: how one piece of work was made, in the order it happened, with Jules's own working files. `src/styles/case.css` is their layout. Their pictures are in `public/work/<name>/`.
 - `src/styles/tokens.css` — one set of token names, four sets of values (one per surface). `src/styles/site.css` — components and one layout per surface, written only against tokens.
 - `src/scripts/gestures.ts` — plays the Vision Pro gesture animations (Lottie) while they are on screen; used by the home page and the case study.

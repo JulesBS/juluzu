@@ -199,3 +199,9 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Chose:** Netlify, connected by Jules himself. The repo carries `netlify.toml` (build command, Node version, long caching for hashed files) and the site's address is read from Netlify at build time, so link preview tags are right on a `netlify.app` address and on juluzu.com alike. Every page keeps `noindex`, now behind one switch in `src/components/Meta.astro`.
 **Over:** Leaving hosting open; hard-coding juluzu.com as the address (preview pictures would break until the domain points there); removing `noindex` at the same time as going live.
 **Because:** Jules: "imma host it on netlify". `noindex` stays because the page still carries story parts Claude drafted and Jules has not checked (BACKLOG.md); a link he sends works the same either way, only search engines wait. Flip `indexable` when he has corrected the drafts.
+
+## 2026-12-06 — A CV page instead of LinkedIn, and the hiring facts on the page
+**Chose:** `/cv`, a page built from Jules's own CV text that prints on one or two sheets, linked from the top bar, the last step and the phone menu. The last step now states when, where, how and in which languages he works, and shows his address as text; the first screen says he is available in one line.
+**Over:** A PDF committed to the repo (it would go stale and nobody would remake it); a LinkedIn link (Jules has no LinkedIn); leaving the facts for the first email.
+**Because:** In the review of 2026-12-06 every reader looked for a CV, a way to check him outside the site, and whether he can be hired from where they are. The recruiter said they would leave the site to search for him.
+**Note:** where the CV text and the site disagreed, the page follows the site: two Apple keynotes, both named, because the third could never be identified (see the 2026-12-04 entry). Jules's own CV file still says three.

@@ -1,0 +1,189 @@
+/* =====================================================================
+ * The CV page: one column of facts with its headings in the margin, written against the
+ * same tokens as the site. Printed, it is black on white on one or two sheets.
+ * ===================================================================== */
+
+.cv {
+	max-width: 58rem;
+}
+.cv-head h1 {
+	margin: 0;
+	font: var(--title-weight) var(--title-size) / var(--title-leading) var(--title-font);
+	letter-spacing: var(--title-track);
+}
+.cv-title {
+	margin: 0.6rem 0 0;
+	color: var(--ink-2);
+	font: var(--body-weight) clamp(1.125rem, 1.6vw, 1.375rem) / 1.4 var(--body-font);
+}
+.cv-contact {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.35rem 1.75rem;
+	margin: 1.25rem 0 0;
+	padding: 0;
+	list-style: none;
+	font: 600 1rem / 1.4 var(--body-font);
+}
+.cv a {
+	color: inherit;
+	text-decoration: underline;
+	text-decoration-thickness: 1px;
+	text-underline-offset: 0.2em;
+}
+.cv-print {
+	margin: 1.5rem 0 0;
+}
+.cv-print .btn {
+	--control-h: 2.5rem;
+}
+
+.cv-part {
+	display: grid;
+	gap: 0.75rem;
+	margin-top: 2.5rem;
+	padding-top: 1.25rem;
+	border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+}
+.cv-part h2 {
+	margin: 0;
+	color: var(--ink-2);
+	font: var(--body-weight) 0.9375rem / 1.4 var(--body-font);
+}
+.cv-body p,
+.cv-body li {
+	max-width: 38em;
+	font: var(--body-weight) 1.0625rem / 1.5 var(--body-font);
+	text-wrap: pretty;
+}
+.cv-body p {
+	margin: 0;
+}
+.cv-body p + p {
+	margin-top: 0.7rem;
+}
+.cv-role h3 {
+	margin: 0;
+	font: var(--title-weight) 1.375rem / 1.2 var(--title-font);
+	letter-spacing: var(--title-track);
+}
+.cv-body .cv-when {
+	margin-top: 0.35rem;
+	color: var(--ink-2);
+	font-size: 0.9375rem;
+}
+.cv-body .cv-what {
+	margin-top: 0.7rem;
+}
+.cv-body ul {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+.cv-role ul {
+	margin-top: 0.9rem;
+}
+.cv-role li {
+	position: relative;
+	padding-left: 1.1rem;
+}
+.cv-role li + li {
+	margin-top: 0.55rem;
+}
+.cv-role li::before {
+	content: '';
+	position: absolute;
+	left: 0;
+	top: 0.68em;
+	width: 0.35rem;
+	height: 0.35rem;
+	border-radius: 50%;
+	background: var(--tint);
+}
+.cv-links li + li,
+.cv-list li + li {
+	margin-top: 0.3rem;
+}
+.cv-links a {
+	font-weight: 600;
+}
+
+@media (min-width: 861px) {
+	.cv-part {
+		grid-template-columns: 11rem minmax(0, 1fr);
+		gap: 2rem;
+	}
+	/* Short lists run in two columns so the page stays short. */
+	.cv-list {
+		columns: 2;
+		column-gap: 2.5rem;
+	}
+	.cv-list li {
+		break-inside: avoid;
+	}
+}
+
+@media print {
+	@page {
+		margin: 14mm 16mm;
+	}
+	html,
+	body {
+		background: #fff !important;
+	}
+	.env,
+	.case-bar,
+	.cv-print {
+		display: none !important;
+	}
+	.cv {
+		max-width: none;
+		padding: 0;
+		color: #000;
+		--ink-2: #444;
+	}
+	.cv-head h1 {
+		font-size: 26pt;
+	}
+	.cv-title {
+		font-size: 12pt;
+	}
+	.cv-contact {
+		font-size: 10pt;
+	}
+	.cv-part {
+		grid-template-columns: 30mm minmax(0, 1fr);
+		gap: 6mm;
+		margin-top: 6mm;
+		padding-top: 4mm;
+		break-inside: avoid;
+	}
+	.cv-part h2,
+	.cv-body .cv-when {
+		font-size: 9pt;
+	}
+	.cv-body p,
+	.cv-body li {
+		max-width: none;
+		font-size: 10pt;
+		line-height: 1.4;
+	}
+	.cv-role h3 {
+		font-size: 13pt;
+	}
+	.cv-role li + li {
+		margin-top: 1.5mm;
+	}
+	.cv-list {
+		columns: 2;
+	}
+	/* On paper a link is only useful if its address can be read. */
+	.cv-links a::after {
+		content: ' (' attr(href) ')';
+		font-weight: 400;
+		color: #444;
+	}
+	.cv a {
+		text-decoration: none;
+	}
+}

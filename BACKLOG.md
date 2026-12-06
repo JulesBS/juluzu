@@ -89,4 +89,13 @@ What I do and How I work (home page):
 - How I work: "The work goes through the same four moves every time"; that a reviewer checks every set of rules; "Three that came out of those rules" for the prototypes. The quoted lines are real: the rules are from `public/proto/right-click-rules.html` and `timeline-rules.html`, the reviewer's lines from his reviewer skill file, the brief from the `CLAUDE.md` of his step-viewer prototype.
 - Next step: "in English or French" and "happiest in a small team making something new" moved here from the old How I work list.
 
+Hiring facts (home page first and last step, and `/cv`):
+- "Available now": from the date in his job preferences (1 October 2026) and the CV's "2017 – 2026".
+- "As an employee or a contractor": Claude's guess at what he accepts.
+- "I have worked remotely since 2017": the CV gives JigSpace's location as "Remote" for the whole period.
+- "Tokyo in person when it helps": from "Tokyo hybrid as fallback" in his preferences.
+- "English and French, both fluent. Basic Japanese.": from the CV ("bilingual", "basic conversational").
+- Not said anywhere, and recruiters asked: whether he may work for a foreign company from Japan without sponsorship, and which hours overlap he offers. Jules to add one sentence if he wants.
+- `/cv`: the summary is rewritten from the CV's; the one-line description of JigSpace is Claude's; "Design lead" as the title follows the CV (his older notes say "main designer"). Education and languages are copied from the CV: Jules to say if he would rather not show them.
+
 Left as gaps on purpose (not drafted): any number, any quote from a customer or colleague, any result for a named company.

@@ -15,11 +15,24 @@ import snapLogo from '../logos/snap.svg?raw';
 // It can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop). The markup never
 // changes between them: only the tokens in src/styles/tokens.css do.
 
-// Shown in the last step. Leave a value empty to hide its link.
+// Shown in the top bar, the first step and the last. Leave a value empty to hide its link.
 const contact = {
 	email: 'bertron.simpson@gmail.com',
 	github: 'https://github.com/JulesBS',
+	cv: '/cv',
 };
+// A link that opens an email with its subject already written, so Jules can tell a role from a project.
+const mail = (subject: string) => `mailto:${contact.email}?subject=${encodeURIComponent(subject)}`;
+
+// What someone needs to know before they write: said once in the first step, in full in the last.
+// DRAFTS: "employee or contractor", "since 2017" and "Tokyo in person" are Claude's reading of
+// Jules's CV and job preferences, for him to correct (see BACKLOG.md).
+const terms = [
+	{ label: 'When', text: 'Now. I finished nine years at JigSpace in 2026.' },
+	{ label: 'Where', text: 'Remote from Osaka, Japan (UTC+9). I have worked remotely since 2017. Tokyo in person when it helps.' },
+	{ label: 'How', text: 'As an employee or a contractor.' },
+	{ label: 'Languages', text: 'English and French, both fluent. Basic Japanese.' },
+];
 
 // The page is one presentation in steps. Each step is a normal section of the page.
 const steps = [
@@ -224,15 +237,19 @@ const protos = [
 		<header class="bar">
 			<a href="/" class="mark">Jules Bertron</a>
 			<div class="bar-tools">
+				{contact.cv && <a class="bar-link" href={contact.cv}>CV</a>}
 				{contact.email && <a class="btn btn-quiet bar-mail" href={`mailto:${contact.email}`}>Email me</a>}
-				<div class="switch" role="group" aria-label="Surface" data-switch>
-					{
-						surfaces.map((s) => (
-							<button type="button" data-surface-to={s.id} aria-pressed={s.id === 'web' ? 'true' : 'false'}>
-								{s.label}
-							</button>
-						))
-					}
+				<div class="bar-switch">
+					<span id="bar-surface">See this site as</span>
+					<div class="switch" role="group" aria-labelledby="bar-surface" data-switch>
+						{
+							surfaces.map((s) => (
+								<button type="button" data-surface-to={s.id} aria-pressed={s.id === 'web' ? 'true' : 'false'}>
+									{s.label}
+								</button>
+							))
+						}
+					</div>
 				</div>
 			</div>
 		</header>
@@ -270,6 +287,7 @@ const protos = [
 							{contact.email && <a class="btn btn-primary" href={`mailto:${contact.email}`}>Email me</a>}
 							<button type="button" class="btn btn-quiet" data-goto="1">See the work</button>
 						</p>
+						<p class="avail">Available now, as an employee or a contractor. Remote from Osaka, Japan (UTC+9).</p>
 					</div>
 					<div class="visual visual-hero">
 						<!-- A product that builds itself from 0 to 1. Drawn and driven by src/scripts/build.ts. -->
@@ -627,14 +645,31 @@ const protos = [
 					<div class="text">
 						<h2>Next step: talk.</h2>
 						<p>
-							I’m open to founding, lead and senior product design roles, remote from Osaka, in English or French. I am
-							happiest in a small team making something new. If you are going from zero to one, I have already made the
-							mistakes.
+							I’m looking for a founding, lead or senior product design role. I am happiest in a small team making something
+							new. If you are going from zero to one, I have already made the mistakes.
 						</p>
+						<dl class="terms">
+							{
+								terms.map((t) => (
+									<div>
+										<dt>{t.label}</dt>
+										<dd>{t.text}</dd>
+									</div>
+								))
+							}
+						</dl>
 						<p class="actions">
-							{contact.email && <a class="btn btn-primary" href={`mailto:${contact.email}`}>Email me</a>}
+							{contact.email && <a class="btn btn-primary" href={mail('A design role')}>Email me</a>}
+							{contact.cv && <a class="btn btn-quiet" href={contact.cv}>Read my CV</a>}
 							{contact.github && <a class="btn btn-quiet" href={contact.github}>GitHub</a>}
 						</p>
+						{
+							contact.email && (
+								<p class="address">
+									Or copy the address: <a href={`mailto:${contact.email}`}>{contact.email}</a>
+								</p>
+							)
+						}
 					</div>
 					<div class="visual" aria-hidden="true">
 						<div class="world">
@@ -701,6 +736,7 @@ const protos = [
 				</div>
 				<p class="menu-actions">
 					{contact.email && <a class="btn btn-primary" href={`mailto:${contact.email}`}>Email me</a>}
+					{contact.cv && <a class="btn btn-quiet" href={contact.cv}>CV</a>}
 					{contact.github && <a class="btn btn-quiet" href={contact.github}>GitHub</a>}
 				</p>
 			</div>

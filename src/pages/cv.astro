@@ -1,0 +1,162 @@
+---
+import '@fontsource-variable/hanken-grotesk';
+import Meta from '../components/Meta.astro';
+import '../styles/tokens.css';
+import '../styles/site.css';
+import '../styles/case.css';
+import '../styles/cv.css';
+
+// Jules's CV as a page: what a recruiter looks for when there is no LinkedIn to check.
+// It prints on one or two sheets, so "Save as PDF" in the print dialog gives the file to send.
+// Every line comes from Jules's own CV text. Where the CV and the site disagreed, the site's
+// version is used (two Apple keynotes, both named; see DECISIONS.md).
+
+const email = 'bertron.simpson@gmail.com';
+
+const role = {
+	company: 'JigSpace',
+	what: 'A 3D presentation app for showing how things work, on phones, computers and headsets.',
+	title: 'Design lead',
+	dates: '2017 to 2026',
+	place: 'Remote',
+	note: 'Freelance from 2017, full-time from 2021.',
+	did: [
+		'Led all product design, from first concept to shipped interface, working directly with the founders and the engineers.',
+		'Apple showed the app in two keynotes, the iPhone 12 launch (2020) and the Vision Pro reveal (WWDC 2023), and nominated it for an Apple Design Award.',
+		'Designed the product on seven platforms: native iOS, visionOS for Apple Vision Pro, the Unity app on PC, Mac and Android, the web viewer and the web dashboard.',
+		'Grew the design system with the company: from Adobe XD, to Figma libraries, to tokens shared by native Apple UI, Unity UI Toolkit and the web.',
+		'Rebuilt it so AI agents can build interface from it: three layers in Figma (tokens, core components and their states, product screens), connected to agents through MCP and the Figma REST API.',
+		'Grew the design team from one to three: ran the hiring (brief, interviews, decision), mentored the designers day to day, and set up critiques and developer handoff.',
+		'Designed the interaction rules of a 3D editor, such as its right-click menus across objects, parts, steps and transitions, written as rules with a running prototype for the engineers.',
+		'Built AI knowledge bases and reusable AI skills for the Help Center and the release notes.',
+	],
+};
+
+const work = [
+	{ href: '/work/design-system', title: 'A design system rebuilt for a reader that is not human' },
+	{ href: '/work/vision-pro', title: 'Designing for Vision Pro before it had conventions' },
+	{ href: '/work/nine-years', title: 'Nine years, one product' },
+];
+
+const lists = [
+	{
+		title: 'Skills',
+		items: [
+			'End-to-end product design',
+			'Design systems and design tokens',
+			'Design systems AI agents can use',
+			'Interface for iOS, visionOS, desktop, Android and web',
+			'3D and spatial interaction',
+			'Prototyping in code',
+			'Hiring and mentoring designers',
+			'UX writing',
+			'Motion (Lottie)',
+		],
+	},
+	{
+		title: 'Tools',
+		items: ['Figma, with its MCP server and REST API', 'Xcode and SwiftUI', 'Unity UI Toolkit', 'Affinity Designer', 'Adobe Illustrator', 'Claude Code', 'Codex'],
+	},
+	{ title: 'Languages', items: ['English, fluent', 'French, fluent', 'Japanese, basic conversation'] },
+	{ title: 'Education', items: ['BTS Design Graphique, IPESAA, 2014 to 2016'] },
+];
+---
+
+<html lang="en" data-surface="web">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<meta name="theme-color" content="#ffffff" />
+		<Meta
+			title="CV of Jules Bertron, design lead"
+			description="Jules Bertron, design lead in Osaka. Nine years leading the design of JigSpace on seven platforms, from the first sketch to Apple Vision Pro and a design system AI agents build from."
+		/>
+	</head>
+	<body>
+		<div class="env" aria-hidden="true"></div>
+
+		<header class="bar case-bar">
+			<a href="/" class="mark">Jules Bertron</a>
+			<a class="btn btn-quiet" href="/">Back to the presentation</a>
+		</header>
+
+		<main class="case cv">
+			<header class="cv-head">
+				<h1>Jules Bertron</h1>
+				<p class="cv-title">Design lead. I take products from zero to one.</p>
+				<ul class="cv-contact">
+					<li>Osaka, Japan (UTC+9), remote</li>
+					<li><a href={`mailto:${email}`}>{email}</a></li>
+					<li><a href="/" data-site>{Astro.site?.host}</a></li>
+				</ul>
+				<p class="cv-print">
+					<button type="button" class="btn btn-quiet" data-print hidden>Print, or save as PDF</button>
+				</p>
+			</header>
+
+			<section class="cv-part">
+				<h2>Summary</h2>
+				<div class="cv-body">
+					<p>
+						Design lead with nine years leading the design of one product, JigSpace, from its first screens to Apple Vision
+						Pro. I design the whole product on every platform, write its behaviour as rules, prototype in code, and built
+						the design system twice: once for people, once for AI agents. Happiest in a small team making something new.
+					</p>
+					<p>Available now, as an employee or a contractor.</p>
+				</div>
+			</section>
+
+			<section class="cv-part">
+				<h2>Experience</h2>
+				<div class="cv-body">
+					<div class="cv-role">
+						<h3>{role.title}, {role.company}</h3>
+						<p class="cv-when">{role.dates}. {role.place}. {role.note}</p>
+						<p class="cv-what">{role.what}</p>
+						<ul>
+							{role.did.map((d) => <li>{d}</li>)}
+						</ul>
+					</div>
+				</div>
+			</section>
+
+			<section class="cv-part">
+				<h2>Work to read</h2>
+				<div class="cv-body">
+					<ul class="cv-links">
+						{
+							work.map((w) => (
+								<li>
+									<a href={w.href}>{w.title}</a>
+								</li>
+							))
+						}
+					</ul>
+				</div>
+			</section>
+
+			{
+				lists.map((l) => (
+					<section class="cv-part">
+						<h2>{l.title}</h2>
+						<div class="cv-body">
+							<ul class="cv-list">
+								{l.items.map((i) => <li>{i}</li>)}
+							</ul>
+						</div>
+					</section>
+				))
+			}
+		</main>
+
+		<script>
+			// The button only makes sense where a script can open the print dialog.
+			const print = document.querySelector<HTMLButtonElement>('[data-print]');
+			if (print) {
+				print.hidden = false;
+				print.addEventListener('click', () => window.print());
+			}
+		</script>
+	</body>
+</html>
