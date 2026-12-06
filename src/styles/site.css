@@ -33,6 +33,23 @@ button {
 	outline: 2.5px solid var(--focus);
 	outline-offset: 3px;
 }
+/* The first stop for a keyboard: past the bar and the step controls, to the content. */
+.skip {
+	position: fixed;
+	z-index: 10;
+	top: 0.75rem;
+	left: 0.75rem;
+	padding: 0.85rem 1.1rem;
+	border-radius: 0.75rem;
+	background: var(--btn-bg);
+	color: var(--btn-ink);
+	font: var(--ui-weight) 0.9375rem / 1 var(--ui-font);
+	text-decoration: none;
+	translate: 0 -300%;
+}
+.skip:focus {
+	translate: 0 0;
+}
 .env {
 	position: fixed;
 	inset: 0;
@@ -232,6 +249,11 @@ button {
 .step {
 	position: relative;
 	scroll-margin-top: var(--bar-h, 4.5rem);
+}
+/* A step button moves the keyboard's place to its step. The step itself is not a control,
+   so it shows no ring. */
+.step:focus {
+	outline: none;
 }
 .text {
 	min-width: 0;
@@ -619,7 +641,7 @@ button {
 .tile-go {
 	margin-top: auto;
 	padding-top: 0.9rem;
-	color: var(--tint);
+	color: var(--tint-ink);
 	font: 600 0.9375rem / 1.2 var(--ui-font);
 }
 /* It answers the pointer and the keyboard as one thing: the whole tile lifts and is ringed. */
@@ -690,7 +712,7 @@ button {
 }
 .cases-go {
 	margin-top: 0.9rem;
-	color: var(--tint);
+	color: var(--tint-ink);
 	font: 600 0.9375rem / 1.2 var(--ui-font);
 }
 /* the one-offs made with a partner, under the case studies */
@@ -767,7 +789,7 @@ button {
 .habits h3::before {
 	content: counter(habit);
 	margin-right: 0.6em;
-	color: var(--tint);
+	color: var(--tint-ink);
 	font-size: 0.7em;
 	font-variant-numeric: tabular-nums;
 }
@@ -781,7 +803,7 @@ button {
 .habit-text a {
 	display: inline-block;
 	margin-top: 0.8rem;
-	color: var(--tint);
+	color: var(--tint-ink);
 	font: 600 0.9375rem / 1.2 var(--ui-font);
 	text-underline-offset: 0.2em;
 }
@@ -1238,7 +1260,7 @@ button {
 }
 .proto figcaption a,
 .proto-links a {
-	color: var(--tint);
+	color: var(--tint-ink);
 	text-underline-offset: 0.2em;
 }
 .proto-view {
@@ -1310,6 +1332,17 @@ button {
 	margin-top: 1rem;
 	font-size: 0.9375rem;
 }
+/* Shown by player.ts when the browser can copy. */
+.copy {
+	--control-h: 2.25rem;
+	--control-pad: 0.9rem;
+	margin-left: 0.5rem;
+	font-size: 0.875rem;
+	vertical-align: middle;
+}
+.copy[hidden] {
+	display: none;
+}
 .avail a {
 	color: var(--ink);
 	text-underline-offset: 0.2em;
@@ -1369,7 +1402,7 @@ button {
 	margin-bottom: 0.9rem;
 	border-radius: 50%;
 	background: color-mix(in srgb, var(--tint) 14%, transparent);
-	color: var(--tint);
+	color: var(--tint-ink);
 	font: 700 0.8125rem / 1 var(--ui-font);
 }
 .rule-example {
@@ -1522,7 +1555,7 @@ button {
 	font-variant-numeric: tabular-nums;
 }
 .menu-steps [aria-current] {
-	color: var(--tint);
+	color: var(--tint-ink);
 }
 .menu-steps [aria-current] .menu-n {
 	background: var(--tint);
@@ -2357,6 +2390,17 @@ button {
 	[data-surface='web'] .step-hello {
 		padding-bottom: 7rem;
 	}
+	/* A link that takes the focus, or a step that is jumped to, stops clear of the top bar and
+	   of the strip along the bottom. The bar's room moves from each step to the page. */
+	[data-surface='web'] {
+		scroll-padding-block: var(--bar-h, 4.5rem) 7rem;
+	}
+	[data-surface='web'] .step {
+		scroll-margin-top: 0;
+	}
+	[data-surface='web'] .projects {
+		scroll-margin-top: 1rem;
+	}
 	/* The floating controls sit over the text. A strip along the bottom, the twin of the top bar,
 	   blurs and pales what passes under them, so a half-covered line never reads as a mistake. */
 	[data-surface='web'] .shell::after {
@@ -2780,6 +2824,8 @@ button {
 	   the page and scrolls away with it. The surface switch moves into the menu. */
 	:root {
 		--bar-h: 3.75rem;
+		/* A link that takes the focus stops above the bar under the thumb. */
+		scroll-padding-bottom: 5.5rem;
 	}
 	.bar {
 		position: absolute;

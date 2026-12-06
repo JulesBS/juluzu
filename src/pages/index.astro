@@ -98,39 +98,39 @@ const partners = [
 // small team asks of its designer; the other six open under them. `kind` says what a tile shows
 // when it is not a picture: a playing gesture animation, or renames from the design system audit.
 const range = [
-	{ title: 'Product design, end to end', text: 'Research, flows, UI, specs and QA for every release, with the founders and engineers.', img: { src: '/work/explore.webp', w: 1300, h: 992 } },
-	{ title: 'Prototyping in code', text: 'SwiftUI, Unity UI Toolkit, HTML and CSS. This one runs: open it.', img: { src: '/work/proto-timeline.webp', w: 1280, h: 800 }, href: '/proto/conveyor-demo.html', out: true },
+	{ title: 'Product design, end to end', text: 'Research, flows, UI, specs and QA for every release, with the founders and engineers.', img: { src: '/work/explore.webp', w: 1300, h: 992, alt: 'The app’s Explore screen: a grid of 3D presentations, among them Coral Reef, Mars InSight and Jet Engine.' } },
+	{ title: 'Prototyping in code', text: 'SwiftUI, Unity UI Toolkit, HTML and CSS. This one runs: open it.', img: { src: '/work/proto-timeline.webp', w: 1280, h: 800, alt: 'A prototype in the browser: six numbered steps in a timeline, above a 3D scene of a conveyor.' }, href: '/proto/conveyor-demo.html', out: true },
 	{ title: 'Designing with AI', text: 'A library renamed and split so AI agents pick the right component.', kind: 'renames', href: '/work/design-system' },
-	{ title: 'Design systems', text: 'From Adobe XD to Figma to tokens shared by Swift, Unity and the web.', img: { src: '/work/ds-buttons.webp', w: 1110, h: 510, fit: true }, href: '/work/design-system' },
-	{ title: 'Brand and marketing', text: 'App Store pages, the website, pitch decks and launch visuals.', img: { src: '/work/store-iphone.webp', w: 1400, h: 647, fit: true } },
-	{ title: 'Leading a team', text: 'Hired and mentored two designers. Set up critiques and developer handoff.', img: { src: '/work/design-system/check.webp', w: 978, h: 1178 } },
+	{ title: 'Design systems', text: 'From Adobe XD to Figma to tokens shared by Swift, Unity and the web.', img: { src: '/work/ds-buttons.webp', w: 1110, h: 510, fit: true, alt: 'A sheet of button components: each colour of button, shown in several states.' }, href: '/work/design-system' },
+	{ title: 'Brand and marketing', text: 'App Store pages, the website, pitch decks and launch visuals.', img: { src: '/work/store-iphone.webp', w: 1400, h: 647, fit: true, alt: 'An App Store picture: “Create a 3D step-by-step product story”, above an iPhone showing a drone in the editor.' } },
+	{ title: 'Leading a team', text: 'Hired and mentored two designers. Set up critiques and developer handoff.', img: { src: '/work/design-system/check.webp', w: 978, h: 1178, alt: 'A page of the component library laid out for review: buttons, links and icon buttons in every state.' } },
 ];
 const more = [
-	{ title: '3D and spatial interaction', text: 'Editors, gestures and AR controls that people who are not 3D artists can use.', img: { src: '/work/editor-car.webp', w: 1300, h: 992 }, href: '/work/vision-pro' },
+	{ title: '3D and spatial interaction', text: 'Editors, gestures and AR controls that people who are not 3D artists can use.', img: { src: '/work/editor-car.webp', w: 1300, h: 992, alt: 'The 3D editor: a car engine with its red cover selected and the colour picker open.' }, href: '/work/vision-pro' },
 	{ title: 'Motion', text: 'Lottie animations, transitions and onboarding. This is one of the Vision Pro hints.', kind: 'gesture' },
-	{ title: 'Illustration', text: 'In pencil first, then in colour. The 2019 welcome screen.', img: { src: '/work/years/2019-sketch.webp', w: 1616, h: 600 }, href: '/work/nine-years' },
-	{ title: 'UX writing', text: 'In-app copy, the Help Center, and every release’s “What’s new”.', img: { src: '/work/range/whats-new.webp', w: 1200, h: 740 } },
-	{ title: '3D rendering', text: 'Product renders for launches, press kits and the App Store.', img: { src: '/work/range/render.webp', w: 1200, h: 675 } },
-	{ title: 'Things you can hold', text: 'Team merch, down to an engraved compass.', img: { src: '/work/range/merch.webp', w: 1200, h: 594 } },
+	{ title: 'Illustration', text: 'In pencil first, then in colour. The 2019 welcome screen.', img: { src: '/work/years/2019-sketch.webp', w: 1616, h: 600, alt: 'The 2019 welcome screen twice: as a pencil drawing, and finished in colour.' }, href: '/work/nine-years' },
+	{ title: 'UX writing', text: 'In-app copy, the Help Center, and every release’s “What’s new”.', img: { src: '/work/range/whats-new.webp', w: 1200, h: 740, alt: 'A “What’s new” picture: a step in the timeline with its menu open, offering Duplicate step and Delete.' } },
+	{ title: '3D rendering', text: 'Product renders for launches, press kits and the App Store.', img: { src: '/work/range/render.webp', w: 1200, h: 675, alt: 'A render of a black and red Formula 1 car on a white ground.' } },
+	{ title: 'Things you can hold', text: 'Team merch, down to an engraved compass.', img: { src: '/work/range/merch.webp', w: 1200, h: 594, alt: 'An engraved brass compass, closed and open: a Latin motto on the lid, the Jig mark inside.' } },
 ];
 
 // The three case studies, as the proof behind the claims above.
 const cases = [
 	{
 		href: '/work/design-system',
-		img: { src: '/work/ds-screen.webp', w: 1728, h: 1117 },
+		img: { src: '/work/ds-screen.webp', w: 1728, h: 1117, alt: 'The editor with an empty scene: settings on the left, object properties on the right.' },
 		title: 'A design system, rebuilt for AI',
 		text: '78 components audited, renamed and split so an AI agent picks the right one.',
 	},
 	{
 		href: '/work/vision-pro',
-		img: { src: '/work/vision-f1.webp', w: 1800, h: 1014 },
+		img: { src: '/work/vision-f1.webp', w: 1800, h: 1014, alt: 'A Formula 1 car in a living room, seen in Vision Pro, with blue lines showing the air flowing over it.' },
 		title: 'Vision Pro, before it had conventions',
 		text: 'The app Apple showed in June 2023, the gestures it needed, and the iPhone remote that replaced them for guests.',
 	},
 	{
 		href: '/work/nine-years',
-		img: { src: '/work/years/2020-workshop.webp', w: 1500, h: 876 },
+		img: { src: '/work/years/2020-workshop.webp', w: 1500, h: 876, alt: 'The editor in 2020: a combine harvester with a label on its cooling system and the colour picker open.' },
 		title: 'Nine years, one product',
 		text: 'The real product from 2017 to 2026, year by year. Drag through it.',
 	},
@@ -195,9 +195,9 @@ const surfaces = [
 // Working prototypes Jules built. Each file in public/proto is his original, unchanged.
 // A poster is a still of the prototype: phones show only that, wide screens load the live one over it.
 const protos = [
-	{ src: '/proto/conveyor-demo.html', poster: '/work/proto-timeline.webp', title: 'Step timeline', text: 'Steps, transitions and animation groups, with a 3D scene to test them on.', spec: '/proto/timeline-rules.html' },
-	{ src: '/proto/right-click.html', poster: '/work/proto-right-click.webp', title: 'Right-click menus', text: 'Every menu of a 3D editor, driven by written rules.', spec: '/proto/right-click-rules.html' },
-	{ src: '/proto/pivot-properties.html', poster: '/work/proto-properties.webp', title: 'Object properties panel', text: 'Every state of the panel, switchable, built from the Figma component.' },
+	{ src: '/proto/conveyor-demo.html', poster: '/work/proto-timeline.webp', alt: 'Six numbered steps in a timeline, above a 3D scene of a conveyor.', title: 'Step timeline', text: 'Steps, transitions and animation groups, with a 3D scene to test them on.', spec: '/proto/timeline-rules.html' },
+	{ src: '/proto/right-click.html', poster: '/work/proto-right-click.webp', alt: 'A cone, a truck and a tree in a 3D scene, beside a log of what was clicked.', title: 'Right-click menus', text: 'Every menu of a 3D editor, driven by written rules.', spec: '/proto/right-click-rules.html' },
+	{ src: '/proto/pivot-properties.html', poster: '/work/proto-properties.webp', alt: 'The object properties panel, beside the switches that change its state.', title: 'Object properties panel', text: 'Every state of the panel, switchable, built from the Figma component.' },
 ];
 ---
 
@@ -222,6 +222,7 @@ const protos = [
 		</noscript>
 	</head>
 	<body>
+		<a class="skip" href="#content">Skip to the content</a>
 		<div class="env" aria-hidden="true"></div>
 
 		<header class="bar">
@@ -261,9 +262,9 @@ const protos = [
 				</ol>
 			</nav>
 
-			<main class="app" data-app tabindex="-1">
+			<main class="app" id="content" data-app tabindex="-1">
 				<!-- Step 1: the pitch. -->
-				<section class="step step-hello" id="hello" data-step>
+				<section class="step step-hello" id="hello" data-step tabindex="-1">
 					<h1><span>I take products</span> <span>from zero to one.</span></h1>
 					<div class="text">
 						<p>
@@ -327,7 +328,7 @@ const protos = [
 				</section>
 
 				<!-- Step 2: what a small team gets. Six things up front, six more behind a toggle. -->
-				<section class="step step-range" id="get" data-step>
+				<section class="step step-range" id="get" data-step tabindex="-1">
 					<div class="text">
 						<h2>In a small company, the designer does whatever the product needs.</h2>
 						<p>
@@ -349,7 +350,7 @@ const protos = [
 				</section>
 
 				<!-- Step 3: it gets built. Prototypes that run, the rules behind them, and a word from the CTO who built from them. -->
-				<section class="step step-how" id="runs" data-step>
+				<section class="step step-how" id="runs" data-step tabindex="-1">
 					<div class="text">
 						<h2>I hand over something that runs.</h2>
 						<p>
@@ -363,7 +364,7 @@ const protos = [
 								<li class="tile">
 									<figure class="proto proto-mini" data-proto style="--pw:1280;--ph:800">
 										<div class="proto-view">
-											<img src={p.poster} alt="" width="1280" height="800" loading="lazy" />
+											<img src={p.poster} alt={p.alt} width="1280" height="800" loading="lazy" />
 											<iframe data-src={p.src} title={p.title} tabindex="-1"></iframe>
 										</div>
 									</figure>
@@ -409,7 +410,7 @@ const protos = [
 				</section>
 
 				<!-- Step 4: the mistakes. The pitch promises them; this is where they are. -->
-				<section class="step step-mistakes" id="mistakes" data-step>
+				<section class="step step-mistakes" id="mistakes" data-step tabindex="-1">
 					<div class="text">
 						<h2>The mistakes, in the order I made them.</h2>
 						<p>
@@ -441,7 +442,7 @@ const protos = [
 				</section>
 
 				<!-- Step 5: the proof. Three case studies, then the one-offs made with a partner. -->
-				<section class="step step-work" id="work" data-step>
+				<section class="step step-work" id="work" data-step tabindex="-1">
 					<div class="text">
 						<h2>The work, and how it was made.</h2>
 						<p>
@@ -453,7 +454,7 @@ const protos = [
 							cases.map((c) => (
 								<li class="tile">
 									<figure>
-										<img src={c.img.src} alt="" width={c.img.w} height={c.img.h} loading="lazy" />
+										<img src={c.img.src} alt={c.img.alt} width={c.img.w} height={c.img.h} loading="lazy" />
 									</figure>
 									<h3>
 										<a href={c.href}>{c.title}</a>
@@ -484,7 +485,7 @@ const protos = [
 				</section>
 
 				<!-- Step 6: Jules, how to hire him, and the offer for projects. -->
-				<section class="step" id="next" data-step>
+				<section class="step" id="next" data-step tabindex="-1">
 					<div class="text">
 						<h2>Next step: talk.</h2>
 						<p>
@@ -510,14 +511,17 @@ const protos = [
 							contact.email && (
 								<p class="address">
 									Or copy the address: <a href={`mailto:${contact.email}`}>{contact.email}</a>
+									{/* Shown by player.ts when the browser can copy; the line under it tells a screen reader it worked. */}
+									<button type="button" class="btn btn-quiet copy" data-copy={contact.email} hidden>Copy</button>
+									<span class="sr" role="status" data-copy-status></span>
 								</p>
 							)
 						}
 					</div>
-					<div class="visual" aria-hidden="true">
+					<div class="visual">
 						<div class="world">
 							<figure class="portrait">
-								<img src="/work/jules.webp" alt="" width="900" height="1197" loading="lazy" />
+								<img src="/work/jules.webp" alt="Jules Bertron, grinning at the camera." width="900" height="1197" loading="lazy" />
 							</figure>
 						</div>
 					</div>

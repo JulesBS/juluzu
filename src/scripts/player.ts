@@ -107,20 +107,24 @@ function setStep(i: number) {
 
 /* ---------- buttons and keys: the only things that move the page ---------- */
 
-function goTo(i: number) {
+// `land` also moves the keyboard's place to the step, so the next Tab goes into its content.
+// Previous and Next keep the focus, so they can be pressed again.
+function goTo(i: number, land = false) {
 	const target = clamp(i, 0, N - 1);
 	if (menu.open) menu.close();
 	sections[target].scrollIntoView({ block: 'start', behavior: reduceMotion.matches ? 'instant' : 'smooth' });
+	if (land) sections[target].focus({ preventScroll: true });
 }
 
 prev.addEventListener('click', () => goTo(step - 1));
 next.addEventListener('click', () => goTo(step + 1));
-gotos.forEach((b) => b.addEventListener('click', () => goTo(Number(b.dataset.goto))));
+gotos.forEach((b) => b.addEventListener('click', () => goTo(Number(b.dataset.goto), true)));
 
 window.addEventListener('keydown', (e) => {
-	if (e.metaKey || e.ctrlKey || e.altKey) return;
+	// Shift with an arrow selects text, and in the open menu the arrows belong to the menu.
+	if (e.metaKey || e.ctrlKey || e.altKey || e.shiftKey || menu.open) return;
 	const t = e.target as HTMLElement;
-	if (t.closest('input, textarea, select')) return;
+	if (t.closest('input, textarea, select, [contenteditable]')) return;
 	if (e.key === 'ArrowRight') {
 		e.preventDefault();
 		goTo(step + 1);
@@ -150,6 +154,29 @@ if (mistakes) {
 		if (!b) return;
 		const open = b.closest('li')!.toggleAttribute('data-open');
 		b.setAttribute('aria-expanded', String(open));
+	});
+}
+
+/* ---------- the last step: copy the address ---------- */
+
+const copy = document.querySelector<HTMLButtonElement>('[data-copy]');
+const copied = document.querySelector<HTMLElement>('[data-copy-status]');
+if (copy && navigator.clipboard) {
+	copy.hidden = false;
+	let back = 0;
+	copy.addEventListener('click', async () => {
+		try {
+			await navigator.clipboard.writeText(copy.dataset.copy!);
+		} catch {
+			return; // The browser refused: the address beside the button can still be selected.
+		}
+		copy.textContent = 'Copied';
+		if (copied) copied.textContent = 'Address copied.';
+		clearTimeout(back);
+		back = window.setTimeout(() => {
+			copy.textContent = 'Copy';
+			if (copied) copied.textContent = '';
+		}, 2500);
 	});
 }
 

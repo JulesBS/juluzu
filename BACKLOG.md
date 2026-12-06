@@ -66,13 +66,9 @@ The full list (43 findings) is in `.impeccable/critique/`, a folder Impeccable k
 - Belief: the four numbers are inputs (years, platforms, keynotes, team size) and the case studies start two thirds down the page. Needs one outcome per case study from Jules (same as the review above).
 - Phone: done on 2026-12-06 (tiles in one column, one prototype shown and two as links, each mistake's story folded under its title). The page is still about 12.9 screens long at 375 wide: the larger pictures took what the folding saved. What is left is under "For launch day".
 - The Mistakes step is text only. A still of that build stage, or the real before and after, beside each mistake.
-- Contrast on the other surfaces: Desktop primary button 3.50 to 1 (white on `#f0541f` at 13px), iPhone orange link 4.10 to 1, Vision tint links about 3.5 to 3.8 to 1. `--brand-deep` would pass.
-- Keyboard: no skip link (12 tab stops before the content); the step buttons scroll but leave focus in the nav; no `scroll-padding`, so a focused link can sit under the bar or the bottom strip; the arrow-key handler ignores Shift and fires inside the open menu (`player.ts`).
-- Every content image has empty alt text, including the work that is the proof.
 - Weight: the hero poster is 285 KB and hidden once scripts run; tile pictures are 1200 to 1800px sources shown at about 300px (Lighthouse: about 537 KB to save). On a phone the hero's setup blocks the main thread for about a second, and the pointer tilt writes to `:root`.
+- Accessibility, done on 2026-12-06 and not yet tried with a real screen reader or in Safari: skip link, step buttons move the focus to their step, focused links stop clear of the bars, the arrow keys leave Shift and the open menu alone, accent text passes 4.5 to 1 on every surface, the switch's selected segment has a ring, alt text on the home page's pictures, a working Copy button. The case study pages and `/cv` were not part of the critique and have not had the same pass.
 - Desktop surface: sub-headings (26 to 30px) are larger than section titles (18px) because their sizes are hard-coded.
-- "Or copy the address" in the last step is a mail link; nothing is copied.
-- The surface switch's selected segment is 1.11 to 1 against its track on the web surface.
 - Inside the hero build, Jules's call, not asked for: the caption still says "Research" while the flow chart draws (one number in the `phases` table); the circled note gets no hold before it fades; cursor name tags cover the notes.
 - Mobbin: its connector refused searches with "requires a paid plan" on 2026-12-06, so the critique had no Mobbin references.
 
@@ -88,6 +84,8 @@ The six-step home page of 2026-12-06 (Jules will rewrite the whole copy himself)
 - The work: "Three stories from those nine years, each told with my own working files: the sketches, the wrong turns and what shipped"; the three card titles and lines; "And one-offs, made with a partner, under their name and to their date."
 - The design system card's picture (the empty Workshop screen) is pale next to the other two. A stronger frame from the Figma file would help.
 - Design system case study, new step 8, "An agent gets a brief, like a junior designer": "A tidy system is half of it. The other half is the brief." The quoted lines are his.
+
+- Alt text on the home page's seventeen pictures: Claude wrote each line from looking at the picture, without knowing what Jules would call the screen. Check the names ("the Explore screen", "the editor in 2020", "the component library laid out for review") and the portrait's line, "Jules Bertron, grinning at the camera."
 
 Mistakes step (home page), all five entries:
 - "I designed the first editor for people like me": that the first editor had keyframes and a timeline, that its users sell machines and gave up before their first animation, and that this is why the editor became steps.

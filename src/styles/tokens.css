@@ -25,6 +25,9 @@
 	--ink: #131014;
 	--ink-2: rgb(19 16 20 / 0.62);
 	--tint: #d93b12;
+	/* The accent as the colour of text. It has to reach 4.5 to 1 on this surface's backgrounds,
+	   which the accent itself does not on every surface. */
+	--tint-ink: var(--tint);
 	--grid: rgb(19 16 20 / 0.07);
 
 	--app-bg: transparent;
@@ -77,7 +80,8 @@
 	--seg-ink: rgb(19 16 20 / 0.66);
 	--seg-on-bg: #fff;
 	--seg-on-ink: #131014;
-	--seg-on-shadow: 0 1px 3px rgb(19 16 20 / 0.16), 0 0 0 1px rgb(19 16 20 / 0.04);
+	/* A white pill on a 5% track is 1.1 to 1: the ring is what says which segment is on. */
+	--seg-on-shadow: inset 0 0 0 1.5px #131014;
 	--focus: var(--tint);
 }
 
@@ -89,6 +93,7 @@
 	--ink: #000;
 	--ink-2: rgb(60 60 67 / 0.86);
 	--tint: #d93b12;
+	--tint-ink: var(--brand-deep); /* 5.9 to 1 on the grey page, where the accent is 4.1 */
 	--grid: rgb(60 60 67 / 0.14);
 
 	--app-bg: #f2f2f7;
@@ -157,6 +162,7 @@
 	--ink: #fff;
 	--ink-2: rgb(255 255 255 / 0.82);
 	--tint: #ff6a3d;
+	--tint-ink: #ffc4ab; /* on glass the accent is about 3 to 1; this stays close to the white ink */
 	--grid: transparent;
 
 	--app-bg: rgb(128 128 132 / 0.34);
@@ -221,6 +227,7 @@
 	--ink: #e9e9eb;
 	--ink-2: #b4b5ba;
 	--tint: #f0541f;
+	--tint-ink: #f6693a; /* 5.2 to 1 on a panel, where the accent is 4.48 */
 	--grid: rgb(255 255 255 / 0.09);
 
 	--app-bg: #17181a;
@@ -254,7 +261,7 @@
 	--control-h: 1.875rem;
 	--control-radius: 6px;
 	--control-pad: 0.8rem;
-	--btn-bg: var(--tint);
+	--btn-bg: var(--brand); /* white on the brighter accent is 3.5 to 1 at this size; on this, 4.6 */
 	--btn-ink: #fff;
 	--btn-border: transparent;
 	--btn2-bg: #34363b;

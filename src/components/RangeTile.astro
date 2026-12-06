@@ -6,7 +6,7 @@ interface Props {
 	item: {
 		title: string;
 		text: string;
-		img?: { src: string; w: number; h: number; fit?: boolean };
+		img?: { src: string; w: number; h: number; fit?: boolean; alt: string };
 		kind?: string;
 		href?: string;
 		out?: boolean;
@@ -19,7 +19,7 @@ const { item: r } = Astro.props;
 	{
 		r.img && (
 			<figure class:list={{ fit: r.img.fit }}>
-				<img src={r.img.src} alt="" width={r.img.w} height={r.img.h} loading="lazy" />
+				<img src={r.img.src} alt={r.img.alt} width={r.img.w} height={r.img.h} loading="lazy" />
 			</figure>
 		)
 	}
