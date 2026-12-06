@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/hanken-grotesk';
+import Meta from '../../components/Meta.astro';
 import '../../styles/tokens.css';
 import '../../styles/site.css';
 import '../../styles/case.css';
@@ -82,13 +83,11 @@ const learned = [
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="robots" content="noindex" />
 		<meta name="theme-color" content="#ffffff" />
-		<meta
-			name="description"
-			content="How Jules Bertron rebuilt a nine-year-old design system so AI agents can read it: tokens in three modes, an audit of 78 components, one name per thing, and prototypes built from it."
+		<Meta
+			title="A design system rebuilt for a reader that is not human, by Jules Bertron"
+			description="How Jules Bertron rebuilt a nine-year-old design system so AI agents can read it: tokens in three modes, an audit of 78 components, one name per thing, and prototypes built from it."
 		/>
-		<title>A design system rebuilt for a reader that is not human, by Jules Bertron</title>
 	</head>
 	<body>
 		<div class="env" aria-hidden="true"></div>

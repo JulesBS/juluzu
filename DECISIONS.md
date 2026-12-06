@@ -194,3 +194,8 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Over:** The close-up camera in all three forms: tilted and bleeding off the screen (2026-12-05), then flat and contained in its frame (earlier this day).
 **Because:** Jules, in order: "I don't like the 3D tilt you added", "I don't like it going off screen either", "Remove the zoom". Lesson for the hero: he wants the build left as it is; make the first screen better with what is around it, not by moving the picture.
 **Cost, known:** on a phone the first seconds of the build (notes, flow, wireframes) are small again. If that needs fixing, do it inside the build (bigger notes and labels on a narrow screen, like the cursor names already are), not with a camera.
+
+## 2026-12-06 — Hosting on Netlify; search engines stay out for now
+**Chose:** Netlify, connected by Jules himself. The repo carries `netlify.toml` (build command, Node version, long caching for hashed files) and the site's address is read from Netlify at build time, so link preview tags are right on a `netlify.app` address and on juluzu.com alike. Every page keeps `noindex`, now behind one switch in `src/components/Meta.astro`.
+**Over:** Leaving hosting open; hard-coding juluzu.com as the address (preview pictures would break until the domain points there); removing `noindex` at the same time as going live.
+**Because:** Jules: "imma host it on netlify". `noindex` stays because the page still carries story parts Claude drafted and Jules has not checked (BACKLOG.md); a link he sends works the same either way, only search engines wait. Flip `indexable` when he has corrected the drafts.

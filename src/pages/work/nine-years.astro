@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/hanken-grotesk';
+import Meta from '../../components/Meta.astro';
 import '../../styles/tokens.css';
 import '../../styles/site.css';
 import '../../styles/case.css';
@@ -84,13 +85,11 @@ const learned = [
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="robots" content="noindex" />
 		<meta name="theme-color" content="#ffffff" />
-		<meta
-			name="description"
-			content="Nine years of one product, from a gallery of 3D explainers in 2017 to Apple Vision Pro and a design system rebuilt for AI agents. Drag through it, year by year."
+		<Meta
+			title="Nine years, one product, by Jules Bertron"
+			description="Nine years of one product, from a gallery of 3D explainers in 2017 to Apple Vision Pro and a design system rebuilt for AI agents. Drag through it, year by year."
 		/>
-		<title>Nine years, one product, by Jules Bertron</title>
 	</head>
 	<body>
 		<div class="env" aria-hidden="true"></div>

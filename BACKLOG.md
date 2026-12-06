@@ -3,9 +3,9 @@
 <!-- Write-trigger: something was found and deliberately deferred.
      Removal: delete when done or when it stops mattering. Not a promise, not a roadmap. -->
 
-- Choose hosting and confirm the juluzu.com domain ("probably", not yet settled).
+- Hosting is Netlify (Jules connects the repo himself). Still open: point juluzu.com at it. Once it is live, paste the address into a message to yourself in Slack or iMessage and check the preview card shows.
 - Once `main` deploys live, reconsider direct-to-main.
-- Remove `noindex` from the page head when the real site is ready to be found.
+- Search engines are kept out by one switch, `indexable` in `src/components/Meta.astro`. Set it to true once Jules has corrected the drafted story below.
 - Contact: the last step shows Jules's Gmail address. Swap it for an address at juluzu.com once the domain is set up.
 - Copy was drafted by Claude from Jules's pitch and CV. Jules to check the wording, especially: "nominated for an Apple Design Award" (year and category unknown), "five years in" for the design-system rebuild, "a scan viewer for a children's hospital", "Snapchat's XR launch", and what the remote app does.
 - No outcomes or numbers yet (users, downloads, deals). Ask Jules again.

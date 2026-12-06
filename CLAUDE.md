@@ -5,7 +5,7 @@
 @GOTCHAS.md
 
 ## What this is
-Jules's personal portfolio site, planned to live at juluzu.com. A creative, effects-heavy static site: Astro, with GSAP (the hero timeline) and Three.js (the hero's 3D engine). The site is one normally scrolling page: a presentation told in eight steps, in the step-by-step format Jules designed at JigSpace, and it can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop) that share one markup and differ only in tokens. Each project can have a case study page that tells how the work was made (three so far: `/work/vision-pro`, `/work/design-system` and `/work/nine-years`). Hosting is not chosen.
+Jules's personal portfolio site, planned to live at juluzu.com. A creative, effects-heavy static site: Astro, with GSAP (the hero timeline) and Three.js (the hero's 3D engine). The site is one normally scrolling page: a presentation told in eight steps, in the step-by-step format Jules designed at JigSpace, and it can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop) that share one markup and differ only in tokens. Each project can have a case study page that tells how the work was made (three so far: `/work/vision-pro`, `/work/design-system` and `/work/nine-years`). Hosting: Netlify (Jules's choice, 2026-12-06), which he connects himself.
 
 ## Invariants
 - The repo is public (github.com/JulesBS/juluzu). Never commit secrets, env files, client work under NDA, or private contact details.
@@ -29,7 +29,7 @@ Needs Node 22.23.4 or newer (Astro 7 refuses older).
 - `npm run check` — type-check `.astro` and TypeScript files.
 - `npm run build` — static build into `dist/`. `npm run preview` serves it.
 
-There are no tests and no deploy command. `main` deploys nowhere.
+There are no tests and no deploy command. `netlify.toml` tells Netlify how to build; once Jules has connected the repo there, every push to `main` goes live. Until then `main` deploys nowhere.
 
 ## Where things live
 - `STATE.md` — where we are right now. Read this first.
@@ -38,6 +38,8 @@ There are no tests and no deploy command. `main` deploys nowhere.
 - `BACKLOG.md` — deferred work. Read when picking up something new.
 - `public/proto/` — Jules's own HTML prototypes and written specifications, copied unchanged.
 - `src/pages/index.astro` — the whole site: step content, markup, the client list and the contact links (empty values hide a link).
+- `src/components/Meta.astro` — the head tags every page shares: description, link preview card, and the one switch that keeps search engines out (`indexable`). `public/og.jpg` is the card's picture (1200 by 630): the headline beside the finished hero build. Make it again if either changes.
+- `netlify.toml` — how Netlify builds the site. `astro.config.mjs` takes the site's address from Netlify at build time.
 - `src/logos/` — client logos as single-colour SVGs, inlined into the page. `public/logos/` holds logos that only exist as bitmaps, used as a CSS mask. A client with neither is set as text.
 - `src/pages/work/` — case study pages: how one piece of work was made, in the order it happened, with Jules's own working files. `src/styles/case.css` is their layout. Their pictures are in `public/work/<name>/`.
 - `src/styles/tokens.css` — one set of token names, four sets of values (one per surface). `src/styles/site.css` — components and one layout per surface, written only against tokens.

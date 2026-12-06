@@ -1,5 +1,6 @@
 ---
 import '@fontsource-variable/hanken-grotesk';
+import Meta from '../components/Meta.astro';
 import '../styles/tokens.css';
 import '../styles/site.css';
 import '../styles/build.css';
@@ -202,13 +203,11 @@ const protos = [
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-		<meta name="robots" content="noindex" />
 		<meta name="theme-color" content="#ffffff" />
-		<meta
-			name="description"
-			content="Jules Bertron, design lead in Osaka. I take products from zero to one: nine years owning the design of a 3D app on every platform, shown in two Apple keynotes."
+		<Meta
+			title="Jules Bertron, design lead"
+			description="Jules Bertron, design lead in Osaka. I take products from zero to one: nine years owning the design of a 3D app on every platform, shown in two Apple keynotes."
 		/>
-		<title>Jules Bertron, design lead</title>
 		<noscript>
 			<style>
 				.stepper,
