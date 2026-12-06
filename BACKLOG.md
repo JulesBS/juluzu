@@ -8,7 +8,6 @@
 - Search engines are kept out by one switch, `indexable` in `src/components/Meta.astro`. Set it to true once Jules has corrected the drafted story below.
 - Contact: the last step shows Jules's Gmail address. Swap it for an address at juluzu.com once the domain is set up.
 - Copy was drafted by Claude from Jules's pitch and CV. Jules to check the wording, especially: "nominated for an Apple Design Award" (year and category unknown), "in my last year there" for the design-system rebuild (it was "five years in" until the review of 2026-12-06 found it clashing with "nine years later" in the case study), "a scan viewer for a children's hospital", "Snapchat's XR launch", and what the remote app does.
-- No outcomes or numbers yet (users, downloads, deals). Ask Jules again.
 - Client row: the Sauber logo is the Alfa Romeo Sauber F1 Team lockup from Jules's library, as a bitmap mask. A vector file would be sharper. Jules to name any other brands to add. Showing the logos at all is his call under his JigSpace permission.
 - Images in `public/work/` come from Jules's JigSpace asset library under his written permission (scope not seen). Jules to confirm each is fine in a public repo, and that his own photo is the one he wants.
 - Reduced-motion mode outside the hero (layers stay lifted, no surface morph, buttons jump instead of gliding) is written but has not been tested with the system setting on. The hero was checked on 2026-12-06 in headless Chrome with the setting forced: it plays to the end, as Jules decided.
@@ -37,6 +36,17 @@
 - The site says Apple showed JigSpace in two keynotes and now names them (the iPhone 12 launch in 2020, the Vision Pro reveal in June 2023). Jules's own CV text still says three. A recruiter reads both: either name the third keynote here, or change the CV to two.
 - The logo row says "Worked closely with". Audi and Medtronic appear there and nowhere else on the site; in the review a recruiter said they "would not dare repeat it". Jules to say what the work with each was, or to pick a label that is exactly true (for example "Brands that used what I designed").
 - The remote's wireframes name two test headsets after colleagues by first name ("Sam's AVP", "Numa's AVP"), readable at full size in `public/work/vision/remote-wires.webp`. Jules to say whether that is fine in public or should be blurred.
+
+## From the review of 2026-12-06, still open
+The question was whether the site gets Jules a job, and freelance work. Four readers were played by AI agents on screenshots (a recruiter, a head of design, a founder, a small-business owner): a rehearsal, not the test with real people. Fixed the same day: link preview card, CV page, hiring facts and visible address, a freelance offer, facts that contradicted each other, the Next bar over text, small contrast misses. Left:
+- No outcome and no other person in any story. Three of the four readers asked, and so did the two job postings that said what a portfolio should show (goal, decisions, outcome). Only Jules has these: one number or result per case study, and one sentence from a founder or an engineer he may quote.
+- The mistakes step is what persuaded the head of design and the founder, and all five are Claude's drafts (listed below). They are the first thing a reference call would test. Jules to confirm or rewrite each.
+- Order: what a founder needs ("In a small company the designer does whatever the product needs", the prototypes, how he works) sits in steps 5 to 7; the design system is step 2 and reads as designer talk to anyone else. Moving steps is Jules's call.
+- Words a non-designer did not follow: "zero to one", "design system", "tokens", "AI agents", the tool names. The freelance offer is in plain words; the rest of the page is not.
+- The closing photo: three readers said it undercuts "lead", two also found it warm. Jules's call.
+- The surface switch now says "See this site as" in the top bar. Before that none of the four readers understood it; whether the label is enough is not tested.
+- Phone performance: Lighthouse on the built home page gave 74 and then 85 on two runs with no change in between (page responds to touch after about 600 to 800 ms of blocked time, from the hero script). Not worked on: the only cheap lever is to load the 3D engine later, which would move its stutter into the middle of the animation.
+- Contrast inside the hero build (white on the purple and teal name tags) is still under 4.5 to 1. The build is decorative and hidden from screen readers, and Jules wants it left alone.
 
 ## Drafted by Claude, for Jules to correct
 Jules's rule (2026-12-05): missing story gets written as a draft, he corrects later. Each line below is a claim Claude wrote without a source. Remove a line once it is confirmed or replaced.
