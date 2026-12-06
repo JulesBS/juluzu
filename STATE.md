@@ -2,10 +2,10 @@
 
 <!-- Write-trigger: every commit. OVERWRITE, don't append. Keep it short. -->
 
-phase: live, with a new home page waiting on this Mac
-focus: the live site (https://juluzu.netlify.app) still shows the eight-step home page pushed on 2026-12-06. On localhost the home page has been rebuilt as six steps in a founder's order (Jules: "focus on founder first, declutter main page"): Hello, What you get, How I work, Mistakes, The work, Talk. See DECISIONS.md, last entry. Checked in the browser pane at 375, 834 and 1440 wide and on all four surfaces, no sideways overflow; check and build pass. The same day Jules ran his deslop skill over all five pages (26 sentences reworded, its own commit, so `git revert` undoes it alone). Not checked: a real phone, Safari.
-next: Jules looks at http://localhost:4321 beside the live site and says what to change. He will rewrite the whole copy himself; every sentence Claude drafted is listed at the end of BACKLOG.md. Then his word to push.
-blocked: do not push yet. Pushing costs Netlify credits and waits for Jules's word (CLAUDE.md, Workflow), and the How I work step carries a made-up placeholder quote that must be replaced or removed first. `git status -sb` shows how many commits are waiting.
+phase: live
+focus: the six-step home page is live at https://juluzu.netlify.app since 2026-12-06 (pushed on Jules's word). Steps: Hello, What you get, How I work, Mistakes, The work, Talk (DECISIONS.md, last entry). His deslop pass reworded 26 sentences across the five pages. The quote in How I work is real: he supplied it and confirmed JigSpace's CTO agreed to it. Checked before the push: 375, 834 and 1440 wide, all four surfaces, check and build. Not checked: a real phone, Safari, juluzu.com (the domain does not answer yet).
+next: Jules rewrites the copy himself (every sentence Claude drafted is listed at the end of BACKLOG.md), gives one outcome per case study, names what "Worked closely with" means, and points juluzu.com at Netlify. Once he has settled on the page, remove the styles the old steps left behind (BACKLOG.md). Search engines stay out until the drafts are checked (`indexable` in `src/components/Meta.astro`).
+blocked: nothing. Pushing still waits for Jules's word each time (it costs Netlify credits: CLAUDE.md, Workflow).
 
 ## In flight
 - nothing

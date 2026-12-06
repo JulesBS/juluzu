@@ -59,12 +59,10 @@ Jules's rule (2026-12-05): missing story gets written as a draft, he corrects la
 
 On 2026-12-06 Jules ran his deslop skill over the five pages: 26 sentences were reworded (fragments made into sentences, staged contrasts and sayings stated plainly), no fact or number changed, lines quoted from his files untouched. Some sentences quoted in this list are from before that pass and now read slightly differently on the page; the claims are the same.
 
-**Before any push:** the "How I work" step carries a made-up quote ("He was the only designer I worked with who handed me a prototype and the rules it follows…", signed "An engineer at JigSpace", labelled "Placeholder, not a real quote" on the page). Jules asked for it so he could see the page whole. Replace it with a real sentence from a real person, or remove the block, before the site is pushed.
-
 The six-step home page of 2026-12-06 (Jules will rewrite the whole copy himself):
 - Hello: JigSpace is "a 3D presentation app for people who sell and teach complex machines".
 - What you get: the heading is his own line moved up; "For nine years that was me: one person for the product, the system behind it, the prototype, the launch page, and later the team"; which six tiles lead and which six sit behind "Six more things I did".
-- How I work: "These three are mine, and each one opens"; "With the rules it follows, written down" and "an engineer can build without asking me what happens next".
+- How I work: the quote is real (Jules supplied it on 2026-12-06 and confirmed JigSpace's CTO agreed to it, signed "JigSpace CTO"); the rest is drafted: "These three are mine, and each one opens"; "With the rules it follows, written down" and "an engineer can build without asking me what happens next".
 - The work: "Three stories from those nine years, each told with my own working files: the sketches, the wrong turns and what shipped"; the three card titles and lines; "And one-offs, made with a partner, under their name and to their date."
 - The design system card's picture (the empty Workshop screen) is pale next to the other two. A stronger frame from the Figma file would help.
 - Design system case study, new step 8, "An agent gets a brief, like a junior designer": "A tidy system is half of it. The other half is the brief." The quoted lines are his.
