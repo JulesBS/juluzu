@@ -8,7 +8,7 @@
 **Chose:** Personal docs (one `STATE.md`), commit and push straight to `main`.
 **Over:** Team mode with per-person state files; reviewed pull requests.
 **Because:** One person works here, so a mistake costs one `git revert`.
-**Since 2026-12-06** `main` is the live site (Netlify publishes every push). Kept as it is for now, with one rule added in CLAUDE.md: check, build and look before pushing. The alternative, working on a branch that Netlify shows at a preview address and merging when Jules has looked, is his to choose.
+**Since 2026-12-06** `main` is the live site, and pushing is no longer part of each commit: see "Push only when Jules says" below.
 
 ## 2026-12-04 — Public repo named `juluzu`
 **Chose:** Public GitHub repo `JulesBS/juluzu`.
@@ -221,3 +221,9 @@ Every word in it is typed letter by letter (Jules's instruction). A line of Jule
 **Chose:** No change to the build's "Blank canvas" moment (about a second and a half with an empty frame, four to five seconds in).
 **Over:** Shortening or filling that beat, which the review suggested after two readers took a still of it for a broken picture.
 **Because:** The readers judged one frozen frame; in motion it is a beat between the flow and the first sketch. And Jules has rejected every change to the build itself (slider, tilt, bleed, zoom). The option is noted in BACKLOG.md if he wants it.
+
+## 2026-12-06 — Push only when Jules says, or at a major version
+**Chose:** Work and check on localhost, commit locally, and push to GitHub only when Jules says to or when a major version is finished. One push carries every waiting commit.
+**Over:** Pushing after every commit, as before the site was live; a preview branch that Netlify builds at its own address (that also builds, so it also costs).
+**Because:** Jules: Netlify takes credits every time it picks up changes from GitHub, "and I don't have unlimited credits". Two notes-only pushes on 2026-12-06 each set off a build before this rule existed.
+**Cost, known:** commits that are not pushed exist only on this Mac until the next push. If that becomes a worry, the options are a marker in the commit message that tells Netlify to skip the build, or a separate branch that Netlify publishes from; neither is set up, and whether a skipped build is free on his plan is not checked.
