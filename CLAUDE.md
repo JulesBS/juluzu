@@ -5,7 +5,7 @@
 @GOTCHAS.md
 
 ## What this is
-Jules's personal portfolio site, planned to live at juluzu.com. A creative, effects-heavy static site: Astro, with GSAP (the hero timeline) and Three.js (the hero's 3D engine). The site is one normally scrolling page: a presentation told in eight steps, in the step-by-step format Jules designed at JigSpace, and it can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop) that share one markup and differ only in tokens. Each project can have a case study page that tells how the work was made (three so far: `/work/vision-pro`, `/work/design-system` and `/work/nine-years`), and `/cv` is his CV as a page. The site has two jobs: get Jules a design role, and freelance projects. Hosting: Netlify (Jules's choice, 2026-12-06), which he connects himself.
+Jules's personal portfolio site, live at https://juluzu.netlify.app since 2026-12-06 and planned to move to juluzu.com. A creative, effects-heavy static site: Astro, with GSAP (the hero timeline) and Three.js (the hero's 3D engine). The site is one normally scrolling page: a presentation told in eight steps, in the step-by-step format Jules designed at JigSpace, and it can be shown on four "surfaces" (web, iPhone, Vision Pro, desktop) that share one markup and differ only in tokens. Each project can have a case study page that tells how the work was made (three so far: `/work/vision-pro`, `/work/design-system` and `/work/nine-years`), and `/cv` is his CV as a page. The site has two jobs: get Jules a design role, and freelance projects. Hosting: Netlify, connected to this repo by Jules: every push to `main` is published.
 
 ## Invariants
 - The repo is public (github.com/JulesBS/juluzu). Never commit secrets, env files, client work under NDA, or private contact details.
@@ -16,9 +16,9 @@ Jules's personal portfolio site, planned to live at juluzu.com. A creative, effe
 - `.claude/hooks/sk-*.sh` are copied from the starter kit unchanged. Don't edit them here.
 
 ## Workflow
-Everything is committed and pushed straight to `main`. No feature branches, no pull requests.
+Everything is committed and pushed straight to `main`. No feature branches, no pull requests. `main` is the live site: a push is public within a minute or two.
 - Start of a session: `git pull --rebase`.
-- One change per commit, with a plain-language message saying what changed and why. Push right after.
+- One change per commit, with a plain-language message saying what changed and why. Before pushing, `npm run check` and `npm run build` must pass, and a change you can see must have been looked at in the browser. Then push.
 - To undo something, `git revert` the commit. Never force-push, never rewrite history on `main`.
 - A revert cannot undo actions outside the repo (domain or DNS settings, hosting config, published content, sent messages, deleted data). Confirm with Jules before any of those.
 
@@ -29,7 +29,7 @@ Needs Node 22.23.4 or newer (Astro 7 refuses older).
 - `npm run check` — type-check `.astro` and TypeScript files.
 - `npm run build` — static build into `dist/`. `npm run preview` serves it (also `.claude/launch.json`, name `juluzu-preview`, at http://localhost:4322: use it to run Lighthouse on the built site).
 
-There are no tests and no deploy command. `netlify.toml` tells Netlify how to build; once Jules has connected the repo there, every push to `main` goes live. Until then `main` deploys nowhere.
+There are no tests and no deploy command: Netlify builds every push to `main` with the settings in `netlify.toml` and publishes it. If its build fails, the last good version stays up; Jules sees the failure in Netlify, Claude cannot.
 
 ## Where things live
 - `STATE.md` — where we are right now. Read this first.

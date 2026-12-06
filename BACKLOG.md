@@ -3,8 +3,8 @@
 <!-- Write-trigger: something was found and deliberately deferred.
      Removal: delete when done or when it stops mattering. Not a promise, not a roadmap. -->
 
-- Hosting is Netlify (Jules connects the repo himself). Still open: point juluzu.com at it. Once it is live, paste the address into a message to yourself in Slack or iMessage and check the preview card shows.
-- Once `main` deploys live, reconsider direct-to-main.
+- The site is live at https://juluzu.netlify.app. Still open: point juluzu.com at it in Netlify (the domain did not answer on 2026-12-06); the preview tags follow by themselves. And paste the address into a message to yourself in Slack or iMessage to see the preview card in a real chat: the tags and the picture are served correctly, but no chat app has been tried.
+- `main` now publishes straight to the live site. Jules to say whether that stays, or whether work should go to a branch with a Netlify preview address that he looks at before it is merged.
 - Search engines are kept out by one switch, `indexable` in `src/components/Meta.astro`. Set it to true once Jules has corrected the drafted story below.
 - Contact: the home page (last step, top bar on a phone) and `/cv` show Jules's Gmail address, in five files (`index.astro`, `cv.astro` and the three case studies). Swap it for an address at juluzu.com once the domain is set up.
 - Copy was drafted by Claude from Jules's pitch and CV. Jules to check the wording, especially: "nominated for an Apple Design Award" (year and category unknown), "in my last year there" for the design-system rebuild (it was "five years in" until the review of 2026-12-06 found it clashing with "nine years later" in the case study), "a scan viewer for a children's hospital", "Snapchat's XR launch", and what the remote app does.

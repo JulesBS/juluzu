@@ -7,7 +7,8 @@
 ## 2026-12-04 — Personal mode, direct to main
 **Chose:** Personal docs (one `STATE.md`), commit and push straight to `main`.
 **Over:** Team mode with per-person state files; reviewed pull requests.
-**Because:** One person works here and `main` deploys nowhere yet, so a mistake costs one `git revert`. Revisit when `main` starts deploying to juluzu.com.
+**Because:** One person works here, so a mistake costs one `git revert`.
+**Since 2026-12-06** `main` is the live site (Netlify publishes every push). Kept as it is for now, with one rule added in CLAUDE.md: check, build and look before pushing. The alternative, working on a branch that Netlify shows at a preview address and merging when Jules has looked, is his to choose.
 
 ## 2026-12-04 — Public repo named `juluzu`
 **Chose:** Public GitHub repo `JulesBS/juluzu`.
