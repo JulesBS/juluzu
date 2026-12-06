@@ -135,7 +135,10 @@ const learned = [
 					<div class="years-track">
 						<input type="range" min="0" max={stops.length - 1} step="1" value="0" aria-label="Year" data-years-range />
 						<ol aria-hidden="true">
-							{stops.map((s, i) => <li data-tick={i}>{s.year}</li>)}
+							{
+								// Two stops can share a year: the second shows a dot, so no year is printed twice.
+								stops.map((s, i) => <li data-tick={i}>{i > 0 && stops[i - 1].year === s.year ? '·' : s.year}</li>)
+							}
 						</ol>
 					</div>
 					<button type="button" class="btn btn-quiet btn-icon" data-years-next aria-label="Later">

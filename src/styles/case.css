@@ -501,6 +501,11 @@
 	font: 600 0.6875rem / 1 var(--ui-font);
 	font-variant-numeric: tabular-nums;
 }
+/* Every label is as wide as a year, so a dot standing in for a repeated year keeps its place. */
+.years-track li {
+	min-width: 4ch;
+	text-align: center;
+}
 .years-track li[data-on] {
 	color: var(--ink);
 }
