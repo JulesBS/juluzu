@@ -1133,6 +1133,34 @@ button {
 	margin-top: 1rem;
 	font-size: 0.9375rem;
 }
+.avail a {
+	color: var(--ink);
+	text-underline-offset: 0.2em;
+}
+/* The offer for someone with a project instead of a job to fill, under the last step. */
+.projects {
+	display: grid;
+	gap: 1.25rem;
+	padding-top: 1.75rem;
+	border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent);
+	scroll-margin-top: calc(var(--bar-h, 4.5rem) + 1rem);
+}
+.projects h3 {
+	margin: 0;
+	font: var(--title-weight) clamp(1.375rem, 2.6cqw, 1.875rem) / 1.15 var(--title-font);
+	letter-spacing: var(--title-track);
+	text-wrap: balance;
+}
+.projects p {
+	margin: 0.8em 0 0;
+	max-width: 38em;
+	color: var(--ink-2);
+	font: var(--body-weight) var(--body-size) / var(--body-leading) var(--body-font);
+	text-wrap: pretty;
+}
+.projects .btn {
+	justify-self: start;
+}
 .address a {
 	color: var(--ink);
 	font-weight: 600;
@@ -1939,6 +1967,12 @@ button {
 		grid-column: 1 / -1;
 		grid-template-columns: 11rem minmax(0, 1fr) auto;
 		gap: 2rem;
+	}
+	.projects {
+		grid-column: 1 / -1;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 2rem;
+		align-items: center;
 	}
 	.caselink .btn {
 		grid-column: auto;

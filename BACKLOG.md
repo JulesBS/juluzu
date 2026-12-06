@@ -98,4 +98,11 @@ Hiring facts (home page first and last step, and `/cv`):
 - Not said anywhere, and recruiters asked: whether he may work for a foreign company from Japan without sponsorship, and which hours overlap he offers. Jules to add one sentence if he wants.
 - `/cv`: the summary is rewritten from the CV's; the one-line description of JigSpace is Claude's; "Design lead" as the title follows the CV (his older notes say "main designer"). Education and languages are copied from the CV: Jules to say if he would rather not show them.
 
+Freelance offer (home page, under the last step, and the line under the first buttons):
+- That he takes freelance projects at all, and which kinds ("a shop, a website, an app idea, a brand").
+- "I design it and I build it, so you deal with one person from the first sketch to the day it is online."
+- "Recently I helped a small travel business design and build its online shop": this is Nouki's shop, not named. Claude saw the project on this Mac but could not tell which parts are Jules's. Jules to correct the wording, and to ask Nouki before the shop is named or shown.
+- "You do not need a brief" and the promise to answer with how he would start, how long it takes and what it costs.
+- A picture or a link for that project would do more than the sentence. It needs Nouki's agreement.
+
 Left as gaps on purpose (not drafted): any number, any quote from a customer or colleague, any result for a named company.

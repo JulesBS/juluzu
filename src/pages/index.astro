@@ -30,7 +30,7 @@ const mail = (subject: string) => `mailto:${contact.email}?subject=${encodeURICo
 const terms = [
 	{ label: 'When', text: 'Now. I finished nine years at JigSpace in 2026.' },
 	{ label: 'Where', text: 'Remote from Osaka, Japan (UTC+9). I have worked remotely since 2017. Tokyo in person when it helps.' },
-	{ label: 'How', text: 'As an employee or a contractor.' },
+	{ label: 'How', text: 'As an employee or a contractor. Shorter freelance projects too.' },
 	{ label: 'Languages', text: 'English and French, both fluent. Basic Japanese.' },
 ];
 
@@ -287,7 +287,9 @@ const protos = [
 							{contact.email && <a class="btn btn-primary" href={`mailto:${contact.email}`}>Email me</a>}
 							<button type="button" class="btn btn-quiet" data-goto="1">See the work</button>
 						</p>
-						<p class="avail">Available now, as an employee or a contractor. Remote from Osaka, Japan (UTC+9).</p>
+						<p class="avail">
+							Available now for a role or <a href="#projects">a freelance project</a>. Remote from Osaka, Japan (UTC+9).
+						</p>
 					</div>
 					<div class="visual visual-hero">
 						<!-- A product that builds itself from 0 to 1. Drawn and driven by src/scripts/build.ts. -->
@@ -677,6 +679,23 @@ const protos = [
 								<img src="/work/jules.webp" alt="" width="900" height="1197" loading="lazy" />
 							</figure>
 						</div>
+					</div>
+					<!-- For someone with a project, not a job to fill. Plain words: this reader is not a designer.
+					     DRAFT: Claude wrote this offer and its example for Jules to correct (see BACKLOG.md). -->
+					<div class="projects" id="projects">
+						<div class="projects-text">
+							<h3>Not hiring? I also take projects.</h3>
+							<p>
+								A shop, a website, an app idea, a brand. I design it and I build it, so you deal with one person from the
+								first sketch to the day it is online. Recently I helped a small travel business design and build its
+								online shop.
+							</p>
+							<p>
+								You do not need a brief. Write two lines about what you need, and I’ll answer with how I’d start, how long
+								it takes and what it costs.
+							</p>
+						</div>
+						{contact.email && <a class="btn btn-quiet" href={mail('A project')}>Tell me about your project</a>}
 					</div>
 				</section>
 			</main>
